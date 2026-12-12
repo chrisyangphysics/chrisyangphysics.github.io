@@ -5,12 +5,7 @@ const sub=s=>'<span class="zh sub" lang="zh">'+s+'</span>';
 const bi=(en,cn)=>en+sub(cn);
 const arrow='<svg class="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>';
 const book='<svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></svg>';
-const labs=[
- ['mass','Mass defect','质量亏损与结合能','Why is the mass of a nucleus less than the sum of its nucleon masses?','为什么原子核的质量小于组成它的自由核子质量之和？','23.1 · 1, 3','Compare free and bound masses. Convert the difference into the energy needed to separate the nucleus.','比较结合前后的质量，用质能方程计算拆散原子核所需的能量。'],
- ['curve','3D nuclear reactions','核反应与结合能曲线','How can both joining nuclei and splitting them release energy?','为什么聚变和裂变都可能释放能量？','23.1 · 2, 4–7','Sketch the curve, balance a nuclear equation and calculate the energy released in a reaction.','画出平均结合能曲线，配平核方程，计算核反应释放的能量。'],
- ['random','Random decay','随机衰变与活度','Can you predict which nucleus will decay next?','能预测下一个发生衰变的原子核吗？','23.2 · 1–3','Compare repeated counts over equal times. Distinguish randomness from spontaneity and relate activity to the number of nuclei.','比较等时计数，分清随机性与自发性，理解活度与未衰变核数的关系。'],
- ['half','Half-life','半衰期与指数衰减','What happens to a count rate after three half-lives?','经过三个半衰期，计数率会变成多少？','23.2 · 4–6','Vary the half-life and read an exponential graph for population, activity or count rate.','改变半衰期，从指数曲线读取未衰变核数、活度或计数率。']
-];
+const labs=courseUI.nuclear;
 function tileArt(i){
  const hue=i%2?'var(--rust)':'var(--teal)';
  let shapes='';
@@ -65,8 +60,7 @@ function landing(){
  </figure>
  </div></section>
  <section class="wrap labs" id="labs" tabindex="-1">
- <div class="heading"><h2>Interactive labs ${z('互动实验')}</h2><a class="more" href="quantum.html">← 22　Quantum physics ${z('量子物理')}</a></div>
- <div class="tiles">${labs.map(([key,title,cn],i)=>`<a class="tile" href="#${key}"><div class="row"><span class="eyebrow">23.${i<2?1:2}　/　Lab 0${i+1}</span>${arrow}</div>${tileArt(i)}<div class="desc"><h3>${title}</h3>${sub(cn)}</div></a>`).join('')}</div></section>
+ ${courseUI.tiles(23,tileArt)}</section>
  ${decayStory()}`;
  $('explore').onclick=e=>{
    $('labs').scrollIntoView({behavior:quietMotion.matches?'instant':'smooth',block:'start'});
@@ -93,20 +87,12 @@ function chips(id,names,onChange,initial=0){
  choose(initial);
 }
 function lesson(i){
- const [key,title,cn,question,zh]=labs[i],next=labs[i+1];
- $('app').innerHTML=`<article class="wrap sheet">
- <div class="row"><a class="back" href="#nuclear">← Nuclear physics ${z('核物理')}</a><span class="eyebrow">23.${i<2?1:2} · Lab 0${i+1} / 04</span></div>
- <h1>${title} ${z(cn)}</h1><div class="lead">${bi(question,zh)}</div>
- <div id="experiment"></div>${writtenCheck(i)}
- <div class="row next"><a href="#${i?labs[i-1][0]:'nuclear'}">← ${i?labs[i-1][1]:'Overview'}</a><a href="#cards-23">Flashcards ${z('知识卡片')}</a><a href="#${next?next[0]:'workbook-23'}">${next?next[1]:'Workbook'} →</a></div></article>`;
+ $('app').innerHTML=`<article class="wrap sheet course-lesson">
+ ${courseUI.lessonHead(23,i)}<div id="experiment"></div>
+ ${courseUI.lessonFoot(23,i,writtenCheck(i))}</article>`;
  return [massLab,curveLab,randomLab,halfLab][i]();
 }
 let cleanup;
-function menu(open){
- $('options').hidden=!open;
- $('chapters').setAttribute('aria-expanded',open);
-}
-hoverMenu(document.querySelector('.picker'),$('chapters'),menu,() => !$('options').hidden);
 $('guide').querySelector('button').onclick=()=>$('guide').close();
 function preferences(){
  $('theme').innerHTML=themeIcon();
@@ -116,21 +102,17 @@ function preferences(){
 $('lang').onclick=()=>{pref('zh',root.classList.toggle('english')?'0':'1');preferences()};
 $('theme').onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';pref('theme',root.dataset.theme);preferences()};
 function render(){
- if (['#home','#intro','#lab','#diffraction','#spectra'].includes(location.hash)){location.replace('quantum.html'+location.hash);return}
+ if (['#home','#photon','#intro','#lab','#diffraction','#spectra'].includes(location.hash)){location.replace('quantum.html'+location.hash);return}
  cleanup?.();cleanup=null;
- $('guide').close();menu(false);
+ $('guide').close();
  const key=location.hash.slice(1),i=labs.findIndex(l=>l[0]===key);
  const study=/^(workbook|cards)-(22|23)$/.exec(key);
- ['workbook','cards'].forEach(id=>{
-   $(id).classList.toggle('active',id===study?.[1]);
-   $(id).href='#'+id+'-'+(study?.[2]||23);
- });
- $('chapters').classList.toggle('active',!study);
+ courseUI.navigation(Number(study?.[2]||23),key||'nuclear');
  document.title=(study?(study[1]==='cards'?'Flashcards':'Workbook'):i>=0?labs[i][1]:'Nuclear physics')+' · Physics Lab';
  if(study)studyPage(study[1],study[2]);
  else cleanup=i>=0?lesson(i):landing();
  if(key==='nuclear'||!key) $('app').setAttribute('data-home','');else $('app').removeAttribute('data-home');
- if(key==='chapters'){menu(true);history.replaceState(null,'','#nuclear')}
+ if(key==='chapters'){$('chapters').click();history.replaceState(null,'','#nuclear')}
  window.scrollTo(0,0);
  observePage($('app'));
 }
@@ -196,18 +178,38 @@ function graph(xmax,ymax,xticks,yticks,points,marker,xlabel,ylabel,color,labels=
  <path d="M52 ${y(marker[1])}H${x(marker[0])}V271" stroke="var(--orange)" fill="none" stroke-dasharray="6 5"/>
  <circle cx="${x(marker[0])}" cy="${y(marker[1])}" r="6" fill="var(--orange)" stroke="var(--surface)" stroke-width="2"/>${labels}</svg>`;
 }
+function bindingSketch(){
+ // A=56 lies 56/250 of the way along the axis. Both curves meet with a horizontal tangent.
+ return `<svg class="plot binding-sketch" viewBox="0 0 500 288" role="img"
+   aria-label="Binding energy per nucleon rises steeply to a single peak near iron at A about 56, then falls gently.">
+   <path d="M36 36V230H482" fill="none" stroke="var(--muted)" stroke-width="1.6"/>
+   <text x="10" y="21">B / A (MeV per nucleon)</text>
+   <text x="28" y="250" text-anchor="end">0</text>
+   <text x="476" y="250" text-anchor="middle">250</text>
+   <text x="256" y="280" text-anchor="middle">Nucleon number A</text>
+   <path d="M135 69V230" stroke="var(--rust)" stroke-dasharray="4 5" opacity=".7"/>
+   <path d="M38 230 C44 114 64 69 135 69 C222 69 366 88 476 104"
+     fill="none" stroke="var(--green)" stroke-width="3.8" stroke-linecap="round"/>
+   <circle cx="135" cy="69" r="5.5" fill="var(--rust)" stroke="var(--surface)" stroke-width="2"/>
+   <text class="selected" x="135" y="55" text-anchor="middle">Fe</text>
+   <text class="selected" x="135" y="250" text-anchor="middle">≈ 56</text>
+ </svg>`;
+}
 function curveLab(){
  const points=[[1,0,'¹H'],[2,1.11,'²H'],[3,2.83,'³H'],[4,7.07,'⁴He'],[6,5.33,'⁶Li'],[9,6.46,'⁹Be'],[12,7.68,'¹²C'],[16,7.98,'¹⁶O'],[24,8.26,'²⁴Mg'],[40,8.55,'⁴⁰Ca'],[56,8.79,'⁵⁶Fe'],[62,8.795,'⁶²Ni'],[84,8.72,'⁸⁴Kr'],[120,8.50,'¹²⁰Sn'],[160,8.20,'¹⁶⁰Gd'],[208,7.87,'²⁰⁸Pb'],[238,7.57,'²³⁸U']];
  $('experiment').innerHTML=`<section id="reaction" aria-label="3D reactions"></section>
  <div class="split"><div class="panel">
  <h3>Binding energy per nucleon ${z('平均结合能')}</h3>
- <div id="bindingPlot"></div>
+ <div id="curveMode" class="controls" role="group" aria-label="Graph view"></div>
+ <div id="examPlot">${bindingSketch()}
+ <p>${bi('Rise steeply, reach one peak near Fe (A ≈ 56), then fall gently.','左侧陡升，在铁（Fe，A ≈ 56）附近形成一个峰，右侧缓降。')}</p>
+ <p class="note">${bi('For a sketch, omit the small fluctuations. Add any points requested in the question.','画趋势图时省略轻核区的小起伏。若题目指定了核素，再标出相应位置。')}</p></div>
+ <div id="samplePlot" hidden><div id="bindingPlot"></div>
  <label for="point">Select a nucleus ${z('选择核素')}</label>
  <input id="point" type="range" min="0" max="${points.length-1}" value="10">
- <div id="pointValue"></div><p class="note">${bi('Approximate values for selected isotopes. The line connects samples.','图中为部分核素的近似值，折线连接各样本点。')}</p></div>
+ <div id="pointValue"></div><p class="note">${bi('The line joins approximate values for selected nuclides. Use this view to compare nuclei.','折线连接部分核素的近似值，供比较核素时参考。')}</p></div></div>
  <div class="panel"><h3>Read the curve ${z('读图')}</h3>
  <div class="controls" id="process"></div><div id="comparison"></div>
- <p>${bi('For a sketch, start near zero, rise steeply with small peaks, reach a broad maximum near iron and nickel, then slope gently down.','作图时从接近零处陡升，轻核区有局部起伏，在铁、镍附近达到宽峰，随后缓慢下降。')}</p>
  <span class="formula">Q = ΣB<sub>final</sub> − ΣB<sub>initial</sub></span>
  <p>${bi('A higher average binding energy per nucleon means tighter binding. With the total nucleon number fixed, a gain in total binding energy is released. Count free nucleons with zero binding energy.','平均结合能越高，核子结合越紧。总核子数守恒时，总结合能增加多少，就释放多少能量。游离核子的结合能按零计算。')}</p>
  </div></div>
@@ -226,13 +228,17 @@ function curveLab(){
    $('pointValue').innerHTML=readings([['Nuclide',p[2]],['A',p[0]],['B / A',p[1]+' MeV']]);
  }
  $('point').oninput=update;
+ chips('curveMode',['Exam sketch '+z('考试简图'),'Data '+z('核素数据')],i=>{
+   $('examPlot').hidden=i!==0;
+   $('samplePlot').hidden=i===0;
+ });
  const reaction=mountReaction();
  chips('process',['Fusion '+z('聚变'),'Fission '+z('裂变')],i=>{
    reaction.activate(i);
    $('point').value=i?16:3;update();
    $('comparison').innerHTML=i?
-     '<p>'+bi('A heavy nucleus splits into smaller nuclei. Medium-mass fragments lie higher on the curve than the heavy parent. Move the slider left from uranium towards tin.','一个重核分裂为较小的核。中等质量的碎片在曲线上比原来的重核高。将滑块从铀向左移到锡附近。')+'</p>':
-     '<p>'+bi('Light nuclei join to form a heavier nucleus. Compare hydrogen-2 and hydrogen-3 with helium-4. The helium nucleus lies much higher on the curve.','轻核结合成较重的核。对比氘、氚与氦-4，可以看到氦-4 在曲线上的位置高得多。')+'</p>';
+     '<p>'+bi('Start on the right. When a heavy nucleus splits, its medium-mass fragments lie further left and higher on the curve.','从右侧的重核出发。裂变产生的中等质量原子核在图上更靠左，平均结合能更高。')+'</p>':
+     '<p>'+bi('Start on the left. When deuterium and tritium fuse, the helium nucleus lies further right and higher on the curve.','从左侧的轻核出发。氘和氚聚变生成的氦核在图上更靠右，平均结合能更高。')+'</p>';
  });
  [...$('balance').children].forEach((b,i)=>b.onclick=()=>{
    $('unknown').textContent=b.textContent;
@@ -336,7 +342,7 @@ function halfLab(){
 render();
 
 function writtenCheck(i){
- const [en,zh,ans,cn]=[
+ return [
    ['A student says that a ¹²C nucleus must be three times as tightly bound per nucleon as ⁴He because it contains three times as many nucleons. Use the model to test this claim.',
     '有人认为碳-12 的核子数是氦-4 的三倍，所以平均结合能也是三倍。用模型检验这一说法。',
     'For carbon, 92.162 / 12 ≈ 7.68 MeV per nucleon. For helium, 28.296 / 4 ≈ 7.07 MeV per nucleon. Carbon has only about 9% more binding energy per nucleon.',
@@ -354,7 +360,5 @@ function writtenCheck(i){
     'Divide by A₀ and take natural logarithms. ln(0.30) = −18λ, so λ ≈ 0.0669 s⁻¹ and T½ = ln 2 / λ ≈ 10.4 s.',
     '先将活度除以初值，再取自然对数。衰变常量为 −ln(0.30) / 18，半衰期约 10.4 秒。']
  ][i];
- return `<section class="panel strip try"><h3>Check your understanding ${z('随堂思考')}</h3>
- <p>${bi(en,zh)}</p><details><summary>Worked answer ${z('查看解析')}</summary>
- <div class="answer">${bi(ans,cn)}</div></details></section>`;
+
 }

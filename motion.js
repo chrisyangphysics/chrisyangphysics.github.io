@@ -40,6 +40,95 @@ function hoverMenu(box,button,toggle,isOpen){
    }
  });
 }
+// Both chapters use one navigation menu, lesson structure and set of study links.
+const courseUI=(()=>{
+ const zh=s=>'<span class="zh" lang="zh">'+s+'</span>';
+ const pair=(a,b)=>a+' '+zh(b);
+ const quantum=[
+  ['intro','Photoelectric effect','光电效应','Why does red light fail to eject electrons from some metals, even at high intensity?','为什么对有些金属，即使增强红光也打不出电子？','22.2'],
+  ['lab','Photoelectric lab','光电效应实验','How do frequency and intensity affect the stopping potential and photocurrent?','频率和光强分别怎样影响遏止电压和光电流？','22.2–22.3'],
+  ['diffraction','Electron diffraction','电子衍射','What happens to the rings when electrons move faster?','电子速度增大时，衍射环如何变化？','22.3'],
+  ['spectra','Line spectra','线状光谱','Why does hydrogen emit light at only certain wavelengths?','为什么氢原子只发出特定波长的光？','22.4']
+ ];
+ const nuclear=[
+ ['mass','Mass defect','质量亏损与结合能','Why is the mass of a nucleus less than the sum of its nucleon masses?','为什么原子核的质量小于组成它的自由核子质量之和？','23.1 · 1, 3','Compare free and bound masses. Convert the difference into the energy needed to separate the nucleus.','比较结合前后的质量，用质能方程计算拆散原子核所需的能量。'],
+ ['curve','3D nuclear reactions','核反应与结合能曲线','How can both joining nuclei and splitting them release energy?','为什么聚变和裂变都可能释放能量？','23.1 · 2, 4–7','Sketch the curve, balance a nuclear equation and calculate the energy released in a reaction.','画出平均结合能曲线，配平核方程，计算核反应释放的能量。'],
+ ['random','Random decay','随机衰变与活度','Can you predict which nucleus will decay next?','能预测下一个发生衰变的原子核吗？','23.2 · 1–3','Compare repeated counts over equal times. Distinguish randomness from spontaneity and relate activity to the number of nuclei.','比较等时计数，分清随机性与自发性，理解活度与未衰变核数的关系。'],
+ ['half','Half-life','半衰期与指数衰减','What happens to a count rate after three half-lives?','经过三个半衰期，计数率会变成多少？','23.2 · 4–6','Vary the half-life and read an exponential graph for population, activity or count rate.','改变半衰期，从指数曲线读取未衰变核数、活度或计数率。']
+];
+ const courses={22:quantum,23:nuclear};
+ const names={22:pair('Quantum physics','量子物理'),23:pair('Nuclear physics','核物理')};
+ const isQuantum=document.querySelector('header').dataset.topic==='22';
+ const path=topic=>(topic===22)===isQuantum?'':topic===22?'quantum.html':'index.html';
+ const overview=topic=>path(topic)+(topic===22?'#home':'#nuclear');
+ const study=(type,topic)=>path(23)+'#'+type+'-'+topic;
+ const bar=document.querySelector('header');
+ const id=s=>document.getElementById(s);
+ const topicColumn=t=>`<div><a class="topic-link" href="${overview(t)}"><b>${t}</b> ${names[t]}</a>
+ ${t===22?`<a href="${path(22)}#photon">Photon energy ${zh("光子能量与动量")}</a>`:""}
+ ${courses[t].map(([slug,en,cn])=>`<a href="${path(t)}#${slug}">${pair(en,cn)}</a>`).join('')}</div>`;
+ bar.innerHTML=`<div class="course-width course-top">
+ <a class="course-brand" href="${overview(23)}" aria-label="Physics Lab · Home"><svg viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><ellipse cx="21" cy="21" rx="19" ry="7.5"/><ellipse cx="21" cy="21" rx="19" ry="7.5" transform="rotate(60 21 21)"/><ellipse cx="21" cy="21" rx="19" ry="7.5" transform="rotate(120 21 21)"/><circle cx="21" cy="21" r="2.6" fill="currentColor"/></svg>Physics Lab</a>
+ <div role="navigation" aria-label="Course" class="course-nav">
+ <div class="picker"><button id="chapters" aria-expanded="false" aria-controls="options">${pair('Chapters','章节')}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></button>
+ <div id="options" hidden>${topicColumn(22)}${topicColumn(23)}</div></div>
+ <a id="workbook">${pair('Workbook','练习册')}</a><a id="cards">${pair('Flashcards','知识卡片')}</a>
+ </div>
+ <div class="course-tools"><button id="lang" role="switch" aria-label="中文辅助">中文 <i></i></button>
+ <button id="theme" aria-label="Switch theme">${themeIcon()}</button></div></div>`;
+ function menu(open){
+   id('options').hidden=!open;
+   id('chapters').setAttribute('aria-expanded',open);
+ }
+ hoverMenu(bar.querySelector('.picker'),id('chapters'),menu,()=>!id('options').hidden);
+ function navigation(topic,slug){
+   menu(false);
+   for(const key of ['workbook','cards']){
+     id(key).href=study(key,topic);
+     id(key).classList.toggle('active',slug===key+'-'+topic);
+   }
+   id('chapters').classList.toggle('active',!/^(cards|workbook)-/.test(slug));
+   for(const link of id('options').querySelectorAll('a')){
+     if(link.hash==='#'+slug)link.setAttribute('aria-current','page');
+     else link.removeAttribute('aria-current');
+   }
+ }
+ function tiles(t,art){
+   const other=t===22?23:22;
+   return `<div class="lab-heading"><h2>${pair('Interactive labs','互动实验')}</h2>
+   <a href="${overview(other)}">${other===22?'← ':''}${other}　${names[other]}${other===23?' →':''}</a></div>
+   <div class="lab-grid">${courses[t].map(([slug,en,cn],i)=>`<a href="#${slug}" class="lab-link ${t===22?'module':'tile'}">
+    <div class="lab-number">${code(t,i)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></div>
+    ${art(i)}<h3>${en}</h3>${zh(cn)}</a>`).join('')}</div>`;
+ }
+ function code(t,i){return (t===22?quantum[i][5]:i<2?'23.1':'23.2')+'　/　Lab 0'+(i+1)}
+ const keyIdeas={
+ intro:['hf₀ = Φ','One photon must supply at least the work function.','单个光子的能量至少要达到逸出功。'],
+ lab:['eVₛ = hf − Φ','Above threshold, frequency sets the maximum kinetic energy for a given metal.','对同一种金属，超过阈频后，频率决定光电子的最大初动能。'],
+ diffraction:['λ = h / p','Greater momentum means a shorter wavelength and smaller diffraction rings.','动量越大，波长越短，衍射环越小。'],
+ spectra:['hf = |ΔE|','The energy gap sets the photon frequency.','两能级的能量差决定光子频率。'],
+ mass:['B = Δmc²','Divide the binding energy by A to compare binding per nucleon.','总结合能除以核子数 A，得到平均结合能。'],
+ curve:['B / A','Sketch one peak near Fe. The rise is steeper than the fall.','铁附近只有一个峰，左侧陡升，右侧缓降。'],
+ random:['A = λN','Activity is the expected number of decays per second.','活度是每秒发生衰变的平均次数。'],
+ half:['T½ = ln 2 / λ','Each half-life halves the expected number still undecayed.','每过一个半衰期，未衰变核数的期望值减半。']
+ };
+ function lessonHead(t,i){
+   const [slug,en,cn,q,question]=courses[t][i], [eq,idea,translation]=keyIdeas[slug];
+   return `<div class="lesson-head"><div class="lesson-meta"><a href="${overview(t)}">← ${names[t]}</a><span>${code(t,i)} / 04</span></div>
+   <h1>${pair(en,cn)}</h1><p>${pair(q,question)}</p>
+   <details class="key-idea"><summary>${pair('Key idea','核心知识')} <strong>${eq}</strong></summary><p>${pair(idea,translation)}</p></details></div>`;
+ }
+ function lessonFoot(t,i,[en,cn,ans,explain]){
+   const prev=courses[t][i-1],next=courses[t][i+1];
+   return `<section class="self-check"><h3>${pair('Check your understanding','随堂思考')}</h3>
+   <p>${pair(en,cn)}</p><details><summary>${pair('Worked answer','查看解析')}</summary><p>${pair(ans,explain)}</p></details></section>
+   <div class="lesson-next"><a href="${prev?'#'+prev[0]:overview(t)}">← ${prev?prev[1]:'Overview'}</a>
+   <a href="${study('cards',t)}">${pair('Flashcards','知识卡片')}</a>
+   <a href="${next?'#'+next[0]:study('workbook',t)}">${next?next[1]:'Workbook'} →</a></div>`;
+ }
+ return {navigation,tiles,lessonHead,lessonFoot,nuclear,quantum};
+})();
+
 const observePage=(()=>{
  const progress=document.createElement('div');
  progress.className='reader-progress';
@@ -78,7 +167,7 @@ const observePage=(()=>{
    reveal.disconnect();
    story=container.querySelector('.sequence');stage=-1;
    targets=story?[...story.querySelectorAll('.phase')]:[];
-   const items=container.querySelectorAll('.tile,.module,.try,.sequence,.strip,.feature-title,.heading');
+   const items=container.querySelectorAll('.lab-link,.lab-heading,.self-check,.sequence,.strip,.feature-title,.heading');
    items.forEach((el,i)=>{
      el.classList.add('reveal');
      el.style.setProperty('--lag',el.matches('.tile,.module')?(i%4*55)+'ms':'0ms');

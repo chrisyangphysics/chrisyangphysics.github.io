@@ -16,7 +16,7 @@ const studyData={
  ['mass','What is mass defect?','什么是质量亏损？','The sum of the masses of the free nucleons minus the rest mass of the bound nucleus.','各自由核子质量之和减去原子核的静质量。'],
  ['mass','What does binding energy measure?','结合能衡量什么？','The minimum energy needed to separate a nucleus fully into free nucleons. B = Δmc².','把原子核完全分离为自由核子所需的最小能量。'],
  ['curve','Which totals balance in a nuclear equation?','核方程要配平哪两项？','Total nucleon number A and electric charge Z in units of e.','总核子数与总电荷分别守恒。'],
- ['curve','How do you sketch B/A against A?','平均结合能曲线怎么画？','Rise rapidly at low A, peak broadly near A ≈ 56–62, then fall gradually.','轻核区陡升，在铁、镍附近达到宽峰，重核区缓降。'],
+ ['curve','How do you sketch B/A against A?','平均结合能曲线怎么画？','Rise steeply to a single peak near Fe (A ≈ 56), then fall gently. Omit small fluctuations.','左侧陡升，在铁（Fe，A ≈ 56）附近画一个峰，右侧缓降。省略局部起伏。'],
  ['curve','Why can fusion and fission both release energy?','聚变和裂变为什么都可能释能？','Light nuclei can join and heavy nuclei can split to give products with greater total binding energy. Q = (mᵢ − m_final)c².','轻核结合或重核分裂后，若总结合能增大，静质量差对应的能量就会释放。'],
  ['random','Random or spontaneous?','随机性和自发性如何区分？','Random means the decay time cannot be predicted. Spontaneous means no external trigger is needed.','随机指时刻不可预测，自发指无需外界触发。'],
  ['random','What is the decay constant λ?','什么是衰变常量？','Probability of decay per unit time for an undecayed nucleus. Its SI unit is s⁻¹.','每个未衰变核在单位时间内发生衰变的概率，国际单位为 s⁻¹。'],
@@ -26,13 +26,13 @@ const studyData={
  ]},
  22:{
  workbook:[
- ['home','A photon has frequency 6.0 × 10¹⁴ Hz. Find its energy using h = 6.63 × 10⁻³⁴ J s.','光子频率为 6.0 × 10¹⁴ Hz，求能量。','E = hf = 3.978 × 10⁻¹⁹ J.','用普朗克常量乘以频率，取两位有效数字。',['1.1 × 10⁻⁴⁸ J','4.0 × 10⁻¹⁹ J','2.0 × 10⁻²⁵ J'],1],
+ ['photon','A photon has frequency 6.0 × 10¹⁴ Hz. Find its energy using h = 6.63 × 10⁻³⁴ J s.','光子频率为 6.0 × 10¹⁴ Hz，求能量。','E = hf = 3.978 × 10⁻¹⁹ J.','用普朗克常量乘以频率，取两位有效数字。',['1.1 × 10⁻⁴⁸ J','4.0 × 10⁻¹⁹ J','2.0 × 10⁻²⁵ J'],1],
  ['lab','Photons of energy 4.5 eV strike a metal with a work function of 2.0 eV. Find the stopping potential.','光子能量为 4.5 eV，金属逸出功为 2.0 eV。求遏止电压的大小。','Maximum kinetic energy = 4.5 − 2.0 = 2.5 eV. Use eVₛ = Kmax.','最大初动能为 2.5 eV，对应遏止电压为 2.5 V。',['6.5 V','4.5 V','2.5 V'],2],
  ['diffraction','An electron’s momentum doubles. What happens to its de Broglie wavelength?','电子动量变为原来的两倍，德布罗意波长如何变化？','λ = h/p, so doubling p halves λ.','波长与动量成反比。',['λ / 2','2λ','4λ'],0],
  ['spectra','An electron falls from −1.51 eV to −3.40 eV. Find the emitted photon energy.','电子从 −1.51 eV 跃迁到 −3.40 eV，求发射的光子能量。','E = Eᵢ − E_final = −1.51 − (−3.40) = 1.89 eV.','用初态能量减去末态能量。',['4.91 eV','1.89 eV','−1.89 eV'],1]
  ],
  cards:[
- ['home','How are photon energy and momentum related?','光子的能量和动量有何关系？','E = hf = hc/λ and p = h/λ = E/c in vacuum.','真空中光子能量和动量均与波长成反比。'],
+ ['photon','How are photon energy and momentum related?','光子的能量和动量有何关系？','E = hf = hc/λ and p = h/λ = E/c in vacuum.','真空中光子能量和动量均与波长成反比。'],
  ['intro','What is the work function Φ?','什么是逸出功？','The minimum energy needed to remove an electron from a metal surface. Φ = hf₀.','电子从金属表面逸出所需的最小能量。'],
  ['lab','What sets the maximum photoelectron energy?','光电子最大初动能由什么决定？','Kmax = hf − Φ for f ≥ f₀. For a given metal it depends on frequency.','频率达到阈值后，入射光子能量减去逸出功就是最大初动能。'],
  ['diffraction','Why do electrons diffract?','电子为什么能发生衍射？','Electrons have wave properties. Diffraction is pronounced when λ = h/p is comparable to the lattice spacing.','电子具有波动性。当德布罗意波长与晶格间距相近时，衍射明显。'],
