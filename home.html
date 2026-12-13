@@ -123,7 +123,7 @@ const models=[
  ['Physics','物理','Atomic model','原子模型','#dceee8','#007965','Electron paths are illustrative.','示意模型，轨道不代表电子的实际路径。'],
  ['Chemistry','化学','NaCl lattice','氯化钠晶格','#f0e7f6','#83459c','Na⁺ and Cl⁻ alternate in three dimensions.','钠离子和氯离子在空间中交替排列。'],
  ['Biology','生物','DNA double helix','DNA 双螺旋','#e7efdb','#56772f','Base pairs connect the two strands.','碱基对连接两条链。'],
- ['Economics','经济学','Supply & demand','供需均衡','#f8e7d3','#aa481e','Demand shifts move the equilibrium.','需求变动，均衡价格和数量随之改变。']
+ ['Economics','经济学','Coin shower','金币雨','#f9ebcf','#aa481e','What would you do if it rained coins?','如果天上下金币雨，你会怎么花？']
 ];
 const chapters=[['19','Capacitance','电容','capacitance.html#capacitance'],['22','Quantum physics','量子物理','quantum.html#home'],['23','Nuclear physics','核物理','index.html#nuclear']];
 const resources=[['IGCSE','Physics downloads','物理资料下载','downloads.html'],['A Level','Interactive labs','互动实验','labs.html#all']];
@@ -284,7 +284,7 @@ function pose(k,t){
   case 1:return rotation(.12+.26*sin(t*1.5),-.72*t,.12*cos(t));
   case 2:return rotation(.39+.22*sin(1.7*t),.63+.92*t,-.09+.13*sin(t*2));
   case 3:return rotation(-1.8*t,.22*sin(1.4*t),.87+.11*cos(t*1.7));
-  case 4:return rotation(.07+.06*sin(t*2),.18*cos(2*t),0)
+  case 4:return rotation(.034*sin(t*8),.155*sin(t*5),.032*cos(t*7))
  }
 }
 function paint(canvas,k,t=0,small=false){
@@ -300,8 +300,9 @@ function paint(canvas,k,t=0,small=false){
  }else{raster.data.fill(0);depth.fill(0)}
  const turn=pose(k,t),hand=rotation(small?0:pitch,small?0:yaw,0);
  const transform=p=>hand(turn(p)),[a,b,c]=[[1,0,0],[0,1,0],[0,0,1]].map(transform);
- const scale=size/(k===2?6.96:small?7.65:8.1),eye=13;
- function render({data,rows,cols},offset=[0,0,0],radius=1,color=null){
+ const scale=size/(k===2?6.96:small?7.65:k===4?8.28:8.1),eye=13;
+ function render(mesh,offset=[0,0,0],radius=1,color=null){
+  const {data,rows,cols}=mesh;
   for(let i=0,j=0;i<data.length;i+=9,j+=6){
    const x=data[i]*radius+offset[0],y=data[i+1]*radius+offset[1],z=data[i+2]*radius+offset[2];
    const Z=a[2]*x+b[2]*y+c[2]*z,f=eye/(eye-Z);
@@ -311,10 +312,18 @@ function paint(canvas,k,t=0,small=false){
    const X=data[i+3],Y=data[i+4],N=data[i+5];
    const nx=a[0]*X+b[0]*Y+c[0]*N,ny=a[1]*X+b[1]*Y+c[1]*N,nz=a[2]*X+b[2]*Y+c[2]*N;
    const light=Math.max(0,-.45*nx+.68*ny+.58*nz);
+   if(mesh===cloud){
+    const sun=Math.max(0,Math.min(1,.55*light+.36+.45*ny+.1*nz));
+    const shade=.46*sun+.54/(1+Math.exp(-28*(sun-.39)));
+    verts[j+3]=157+100*shade;
+    verts[j+4]=187+65*shade;
+    verts[j+5]=222+12*shade;
+    continue
+   }
    const gloss=Math.max(0,-.25*nx+.38*ny+.89*nz);
    const rim=Math.max(0,.75*nx-.48*ny-.45*nz);
-   const value=(.53+.59*light+.24*rim)*(1+.066*Z)+(night?.09:0);
-   const shine=92*gloss**28+23*light**5+30*rim**4;
+   const value=k===4 ? .84+.23*light : (.53+.59*light+.24*rim)*(1+.066*Z)+(night?.09:0);
+   const shine=k===4 ? (mesh===spunCoin?48*gloss**10:0) : 92*gloss**28+23*light**5+30*rim**4;
    for(let ch=0;ch<3;ch++)verts[j+3+ch]=(color?color[ch]:data[i+6+ch])*value+shine
   }
   const step=(cols+1)*6;
@@ -323,7 +332,6 @@ function paint(canvas,k,t=0,small=false){
   }
  }
  const ball=(p,r,col)=>render(small||r<.18?bead:pearl,p,r,col);
- const labels=[];
  if(k===0)render(trefoil);
  if(k===1){
   tracks.forEach((track,i)=>{
@@ -347,7 +355,7 @@ function paint(canvas,k,t=0,small=false){
   helix.forEach(mesh=>render(mesh));
   for(const s of [0,PI])for(let j=0;j<=20;j++)ball(strand(j/20,s),.161,s?blue:teal)
  }
- if(k===4)market(t,render,ball,labels,night);
+ if(k===4){sky(g,edge*(small?.481:.445),t,night,small);rain(t,render,ball)}
  if(!small){
   g.save();g.strokeStyle=night?'#9fcdc54a':'#1a686839';g.lineWidth=.85;
   const radius=edge*.445;
@@ -360,29 +368,147 @@ function paint(canvas,k,t=0,small=false){
  }
  ctx.putImageData(raster,0,0);g.imageSmoothingQuality='high';
  g.drawImage(buffer,-edge/2,-edge/2,edge,edge);
- if(!small)for(const [name,p,color] of labels){
-  const [x,y,z]=transform(p),s=edge/8.1*eye/(eye-z);
-  g.fillStyle=color;g.textAlign='center';g.textBaseline='middle';g.font='italic bold '+Math.max(14,edge*.046)+'px Georgia';
-  g.fillText(name,x*s,-y*s)
+}
+// A single soft silhouette made from overlapping, smoothly joined puffs.
+function makeCloud(){
+ const puffs=[[0,-.14,.12,1.92,1.02,1.04],[-.34,.53,-.08,1.24,1.21,1.09],
+  [1.04,.36,-.1,.91,.94,.92],[-1.42,.22,-.18,.83,.81,.8],
+  [-1.86,-.25,0,.84,.79,.79],[1.8,-.2,0,.9,.86,.82],
+  [-.96,-.51,.08,.86,.67,.89],[.86,-.56,.04,.8,.61,.9]];
+ function field(x,y,z){
+  let d=10;
+  for(const [cx,cy,cz,w,h,b] of puffs){
+   const q=Math.sqrt(((x-cx)/w)**2+((y-cy)/h)**2+((z-cz)/b)**2)-1;
+   d=Math.min(d,q)-Math.max(.19-Math.abs(d-q),0)**2/.76
+  }
+  return d
+ }
+ return surface(136,76,(u,v)=>{
+  const a=cos(T*u)*sin(PI*v),b=cos(PI*v),c=-sin(T*u)*sin(PI*v);
+  let l=0,r=3;
+  for(let n=0;n<14;n++){
+   const m=(l+r)/2;
+   if(field(m*a,m*b,m*c)<0)l=m;else r=m
+  }
+  const x=r*a,y=r*b,z=r*c,h=.01;
+  const normal=unit([field(x+h,y,z)-field(x-h,y,z),field(x,y+h,z)-field(x,y-h,z),field(x,y,z+h)-field(x,y,z-h)]);
+  return [x,y,z,...normal,255,250,231]
+ })
+}
+const ink=[53,47,48],blush=[254,148,121];
+function oval(w,h,b){
+ return surface(20,12,(u,v)=>{
+  const x=cos(T*u)*sin(PI*v),y=sin(T*u)*sin(PI*v),z=cos(PI*v);
+  return [w*x,h*y,b*z,...unit([x/w,y/h,z/b]),1,1,1]
+ })
+}
+let cloud;
+const cheek=oval(.228,.104,.122),openEye=oval(.091,.146,.078),closedEye=oval(.115,.026,.068);
+const smileAt=u=>[(u-.5)*.46,-.33+.47*(u-.5)**2,1.152];
+const smile=tube(smileAt,.034,ink,20,8);
+const bronze=[192,100,20],honey=[255,180,39],sunlit=[255,226,100];
+// Turn the edge profile around the coin axis. Each face has a raised star.
+const profile=[[0,.24,sunlit],[.57,.24,sunlit],[.6,.13,bronze],[.73,.13,honey],
+ [.76,.2,bronze],[.9,.21,sunlit],[1,.12,gold],[1,-.12,bronze]];
+const rings=profile.concat(profile.slice(0,6).reverse().map(([r,z,c])=>[r,-z,c]));
+const coin=surface(40,rings.length-1,(u,v)=>{
+ const j=Math.round(v*(rings.length-1)),[r,z,col]=rings[j],x=cos(T*u),y=sin(T*u);
+ // Interpolate straight edges between five tips and five inner corners.
+ const step=Math.round(u*40),point=Math.floor(step/4),mix=step%4/4;
+ const tip=m=>{const angle=PI/2+T*m/10,len=m%2 ? .49 : 1;return [len*cos(angle),len*sin(angle)]};
+ const p=tip(point),q=tip(point+1);
+ const sx=r<=.6?p[0]+mix*(q[0]-p[0]):-y,sy=r<=.6?p[1]+mix*(q[1]-p[1]):x;
+ const radial=j===6||j===7 ? 1 : j===5||j===8 ? .55 : 0;
+ return [sx*r,sy*r,z,...unit([-y*radial,x*radial,Math.sign(z)*(1-radial)]),...col]
+});
+const spunCoin={...coin,data:coin.data.slice()};
+function spinCoin(ax,ay){
+ const cx=cos(ax),sx=sin(ax),cy=cos(ay),sy=sin(ay),src=coin.data,out=spunCoin.data;
+ for(let i=0;i<src.length;i+=9)for(const j of [i,i+3]){
+  const x=src[j],y=src[j+1],z=src[j+2],w=sx*y+cx*z;
+  out[j]=cy*x+sy*w;out[j+1]=cx*y-sx*z;out[j+2]=cy*w-sy*x
+ }
+ return spunCoin
+}
+function leaf(side){
+ return surface(16,16,(u,v)=>{
+  const mid=Math.sin(PI*u),arch=.16*mid;
+  const x=side*u*(side===1?.59:.5),y=(side===1?.32:.2)*u+arch;
+  const w=.125*mid,h=.058*mid;
+  const a=T*v,off=w*cos(a);
+  const normal=unit([-.4*side*cos(a)-side*.42*cos(PI*u),cos(a),side*sin(a)]);
+  return [x-.36*side*off,y+off,h*side*sin(a),...normal,...(cos(a)>0?[137,189,72]:[69,142,81])]
+ })
+}
+const leaves=[leaf(1),leaf(-1)],stem=rod([0,0,0],[.04,.27,0],.026,[62,122,70]);
+const lanes=[-1.8,-.92,.04,.96,1.81,-1.35,1.39],delays=[.44,.75,.55,.81,.35,.095,.065],spins=[.07,.56,.96,.46,.31,.52,.77];
+function rain(t,render,ball){
+ const time=t/.24,x=.14*sin(time*1.46),y=1.055+.08*sin(time*2.55);
+ const at=(dx,dy,z)=>[x+dx,y+dy,z],blink=(time+1.4)%3.85<.16;
+ cloud??=makeCloud();
+ render(cloud,at(0,0,0));
+ const sway=.06*sin(time*3.2);
+ render(stem,at(-.31+sway,1.61,0));
+ leaves.forEach((mesh,i)=>render(mesh,at(-.27+sway,1.865,0),1+(i?-1:1)*sway*1.5));
+ for(const side of [-1,1]){
+  render(cheek,at(.99*side,-.32,.967),1,blush);
+  render(blink?closedEye:openEye,at(.64*side,-.059,1.104),1,ink);
+  if(!blink)ball(at(.64*side-.021,-.012,1.175),.029,[255,255,247])
+ }
+ render(smile,at(0,0,0));
+ for(const end of [0,1])ball(at(...smileAt(end)),.034,ink);
+ for(let i=0;i<lanes.length;i++){
+  const lane=lanes[i],u=(time*.51+delays[i])%1;
+  const fade=Math.min(1,u*7,(1-u)*7);
+  const dx=lane+.105*sin(5*u+i),dy=.24-(3.6-.24*lane*lane)*(.48*u+.52*u*u);
+  const r=(i<5?.33:.225)*fade;
+  if(r<.005)continue;
+  const flip=PI*(u*2+spins[i])*(i%2?1:-1);
+  render(spinCoin(.28*sin(i+u*8),flip),[dx,dy,.29*sin(i*4)],r)
  }
 }
-function market(t,render,ball,labels,night){
- const ink=night?[158,204,199]:[49,84,88],text=night?'#d9f9ee':'#234848';
- const line=(a,b,r,c)=>{render(rod(a,b,r,c));ball(a,r,c);ball(b,r,c)};
- const point=(x,y)=>[x,y,0],origin=point(-2.16,-2);
- line(origin,point(-2.16,2.32),.035,ink);line(origin,point(2.49,-2),.035,ink);
- const slope=.77,shift=.7*sin(2.25*t),x=shift/(2*slope),y=slope*x;
- for(let j=0;j<2;j++){
-  const at=u=>point(j?x:-2.16+u*(x+2.16),j?-2+u*(y+2):y);
-  for(let i=0;i<9;i++)render(rod(at(i/9),at((i+.52)/9),.016,ink))
+// Fixed grain keeps the paper texture still while the wind moves the clouds.
+const grain=document.createElement('canvas');
+grain.width=grain.height=128;
+const paper=grain.getContext('2d'),noise=paper.createImageData(128,128);
+let seed=31;
+for(let i=0;i<noise.data.length;i+=4){
+ seed=(seed*16807)%2147483647;
+ noise.data[i]=noise.data[i+1]=noise.data[i+2]=seed%2?255:26;
+ noise.data[i+3]=seed%16
+}
+paper.putImageData(noise,0,0);
+function sky(g,r,t,night,small){
+ g.save();g.scale(r,r);
+ if(!small){g.beginPath();g.arc(0,0,1,0,T);g.clip()}
+ const wash=g.createLinearGradient(0,-1,0,1);
+ const colors=night?['#344575','#637eb0','#cc9ca1']:['#74c2dc','#b6e2e9','#fff0c7'];
+ colors.forEach((col,i)=>wash.addColorStop(i/2,col));
+ g.fillStyle=wash;g.fillRect(-4,-1.2,8,2.4);
+ function patch(x,y,w,h,col){
+  g.fillStyle=col;g.beginPath();g.ellipse(x,y,w,h,0,0,T);g.fill()
  }
- const supply=u=>point(u,slope*u);
- line(supply(-1.73),supply(2.03),.071,teal);
- const demand=u=>point(u+x,shift-slope*(u+x));
- line(demand(-1.53),demand(1.53),.071,coral);
- ball(point(x,y),.22,gold);
- labels.push(['P',point(-2.16,2.61),text],['Q',point(2.79,-2),text],
-  ['S',point(2.27,1.83),night?'#7ce4ce':'#007569'],['D',point(x+1.88,y-1.18),night?'#ffa689':'#b84121'],['E',point(x,y+.5),text])
+ const breeze=.042*sin(t*3);
+ for(const [x,y,w] of [[-.84,-.32,.35],[.91,-.04,.36],[-.91,.32,.43],[.8,.49,.38]]){
+  for(let i=0;i<6;i++)patch(x+breeze+(i-3)*w*.27,y-.014*sin(i*2),w*.34,.023+.016*cos(3*i),night?'#f9dfcb40':'#fffced9c')
+ }
+ for(let j=0;j<3;j++){
+  g.beginPath();g.moveTo(-4,1.2);
+  for(let i=small?-270:0;i<=(small?450:180);i++){
+   const x=i/90-1,y=.68+j*.105-.28*Math.min(1,x*x)+.076*sin(x*5+2*j)+.038*cos(x*12+j)+.009*sin(x*61)+.006*cos(x*93);
+   g.lineTo(x,y)
+  }
+  g.lineTo(4,1.2);g.closePath();
+  g.fillStyle=(night?['#596887','#344f69','#173e50']:['#91bec0','#5b9e99','#357774'])[j];g.fill()
+ }
+ for(const [x,y,s] of [[-.63,-.53,.05],[.6,-.58,.035],[.78,.25,.066],[-.76,.07,.045],[-.2,.48,.036],[.27,.69,.025]]){
+  const a=s*(.83+.28*sin(t*13+x*10));
+  g.fillStyle='#fff8c7';g.beginPath();g.moveTo(x,y-a);
+  g.quadraticCurveTo(x,y,x+a*.7,y);g.quadraticCurveTo(x,y,x,y+a);
+  g.quadraticCurveTo(x,y,x-a*.7,y);g.quadraticCurveTo(x,y,x,y-a);g.fill()
+ }
+ g.scale(1/r,1/r);g.fillStyle=g.createPattern(grain,'repeat');g.fillRect(-4*r,-1.2*r,8*r,2.4*r);
+ g.restore()
 }
 function draw(){paint(art,model,angle)}
 function redraw(){document.querySelectorAll('.card canvas').forEach((c,i)=>paint(c,i,0,true));draw()}
@@ -394,7 +520,7 @@ function tick(now){
 function animate(){if(!frame&&visible&&run&&!document.hidden&&!drag)frame=requestAnimationFrame(tick)}
 function play(value){
  run=value;checkView();$('pause').innerHTML='<svg viewBox="0 0 24 24"><path d="'+(run?'M9 5v14M15 5v14':'M7 5l11 7-11 7Z')+'"/></svg>';
- $('pause').setAttribute('aria-label',run?'Pause rotation':'Play rotation');animate()
+ $('pause').setAttribute('aria-label',run?'Pause animation':'Play animation');animate()
 }
 function show(n,auto=false){
  if(!auto)touring=false;
@@ -409,11 +535,6 @@ $('pause').onclick=()=>play(!run);
 art.onpointerdown=e=>{touring=false;art.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
 function rotate(dx,dy){
  yaw+=dx;pitch+=dy;
- // Keep labels legible and axes in order on the economics diagram.
- if(model===4){
-  yaw=Math.max(-.48,Math.min(.48,yaw));
-  pitch=Math.max(-.35,Math.min(.35,pitch))
- }
  draw()
 }
 art.onpointermove=e=>{if(drag){rotate((e.clientX-drag[0])*.012,(e.clientY-drag[1])*.012);drag=[e.clientX,e.clientY]}};
