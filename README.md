@@ -1,10 +1,15 @@
-# Physics Lab
+# Chris’s Utopia
 
-**跨电脑接手请先读 [HANDOFF.md](HANDOFF.md)**。正式网站使用 `main`。Chris’s Utopia 多学科首页在 [preview 分支](https://github.com/chrisyangphysics/chrisyangphysics.github.io/tree/preview) 的 [home.html](https://github.com/chrisyangphysics/chrisyangphysics.github.io/blob/preview/home.html)，仍在预览阶段。只下载 `main` 看不到这个文件。
+[访问首页](https://chrisyangphysics.github.io/) · [物理课程](https://chrisyangphysics.github.io/#physics) · [化学课程](https://chrisyangphysics.github.io/#chemistry) · [物理实验室](https://chrisyangphysics.github.io/labs.html#all) · [IGCSE 物理资料](https://chrisyangphysics.github.io/downloads.html)
 
-[访问网站](https://chrisyangphysics.github.io/) · [实验室](https://chrisyangphysics.github.io/labs.html#all) · [IGCSE 资料下载](https://chrisyangphysics.github.io/downloads.html)
+正式站从 `main` 发布，整合测试使用 `preview`。跨电脑接手请先读 [HANDOFF.md](HANDOFF.md)，再核对远程分支。首页源文件为 `index.html`，旧预览入口 `home.html` 仅负责跳转。
 
-面向 Cambridge IGCSE 和 A Level 学生的双语物理学习网站，提供交互实验、章节讲解、练习和复习资料。网站由 GitHub Pages 从 `main` 分支发布，仓库内容公开可见。
+## 多学科网站结构
+
+- 首页提供五个可操作的模型。物理 9702、化学 9701 已有课程目录。数学、生物和经济学目前只提供首页模型。
+- 学科下按课程体系和章节组织。首页 Subjects 菜单每科一个入口，有课程时指向学科目录。模型在学科卡片中独立展示。新增课程同步检查模型旁的课程链接、目录、站内搜索和返回首页。
+- 课程页使用稳定的小节锚点。Interactive、Practice、Revision 和 Resources 仅列出已有的互动内容、练习、复习与资料。物理练习和知识卡片由 `nuclear.html` 加载。化学复习链接指向专题总结。
+- 物理与化学的双语和主题沿用同一组偏好。不要把搜索词或答题内容加入统计。根路径下的历史物理锚点必须继续可用。
 
 ## 默认修改与发布规则
 
@@ -27,8 +32,10 @@
 
 | 范围 | 主要文件 |
 | --- | --- |
-| 全站导航与公共样式 | `motion.js`、`motion.css`、`lab.css` |
-| 核物理与学习工具 | `index.html`、`lab.js`、`nucleus.js`、`reaction.js`、`study.js` |
+| 多学科首页和旧入口 | `index.html`、`home.html` |
+| 化学 | `chemistry.html`、`chemistry.js`、`chemistry-more.js`、`chemistry.css` |
+| 物理导航与公共样式 | `motion.js`、`motion.css`、`lab.css` |
+| 核物理与学习工具 | `nuclear.html`、`lab.js`、`nucleus.js`、`reaction.js`、`study.js` |
 | 量子物理 | `quantum.html`、`quantum-theme.css` |
 | 电容与电路 | `capacitance.html`、`capacitance.js`、`capacitance.css`、`capacitor-model.js`、`circuit-model.js`、`circuit-3d.js` |
 | 实验目录 | `labs.html`、`labs.js` |

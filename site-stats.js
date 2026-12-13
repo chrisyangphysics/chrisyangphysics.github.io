@@ -9,7 +9,9 @@
 
   // Never forward raw URLs, arbitrary fragments, form values, searches or answers.
   const routes = new Map([
-    ['/', ['nuclear', 'mass', 'curve', 'random', 'half',
+    ['/', ['', 'subjects', 'courses', 'physics', 'chemistry', 'resources']],
+    ['/chemistry.html', ['', 'shape', 'imf', 'trends', 'water', 'summary']],
+    ['/nuclear.html', ['nuclear', 'mass', 'curve', 'random', 'half',
       'workbook-19', 'workbook-22', 'workbook-23', 'cards-19', 'cards-22', 'cards-23']],
     ['/quantum.html', ['home', 'photon', 'intro', 'lab', 'diffraction', 'spectra']],
     ['/capacitance.html', ['capacitance', 'plates', 'networks', 'storage', 'rc', 'flow']],
@@ -22,7 +24,7 @@
 
   function currentPage() {
     const key = location.hash.slice(1);
-    if (path === '/' && routes.get('/quantum.html').includes(key)) return null; // redirect
+    if (path === '/' && !keys.includes(key) && key !== 'top') return null; // legacy redirects
     const section = keys.includes(key) ? key : keys[0];
     return section === keys[0] ? path : path + '#' + section;
   }

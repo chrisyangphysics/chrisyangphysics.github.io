@@ -53,7 +53,7 @@ function labDirectory(){
    $('results').innerHTML=catalogue.map(([slug,category,cn,tags])=>{
      const entry=entries.find(l=>l[0]===slug);
      if(filter&&category!==topics[filter-1][0]||![...entry,category,cn,tags].join(' ').toLowerCase().includes(term))return '';
-     const path=slug==='flow'||labs.includes(entry)?'':courseUI.quantum.includes(entry)?'quantum.html':'index.html';
+     const path=slug==='flow'||labs.includes(entry)?'':courseUI.quantum.includes(entry)?'quantum.html':'nuclear.html';
      return `<a class="lab-link tile" href="${path}#${slug}"><div class="lab-number">${slug==='flow'?'3D · ':''}${pair(category,cn)}${arrow}</div>
       ${thumbnail(slug)}<h3>${entry[1]}</h3>${z(entry[2])}</a>`;
    }).join('')||`<p>${pair('No experiments found.','没有找到匹配的实验。')}</p>`;

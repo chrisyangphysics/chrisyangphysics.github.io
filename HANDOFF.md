@@ -1,6 +1,6 @@
 # Chris’s Utopia · 跨电脑交接
 
-先读 [README](README.md) 的协作规则。当前正式站为 [Physics Lab](https://chrisyangphysics.github.io/)，由 `main` 发布。多学科首页尚未上线。最新开发记录请查看 [preview 上的 HANDOFF](https://github.com/chrisyangphysics/chrisyangphysics.github.io/blob/preview/HANDOFF.md) 和 [提交历史](https://github.com/chrisyangphysics/chrisyangphysics.github.io/commits/preview/)。
+先读 [README](README.md) 的协作规则。以 [正式分支](https://github.com/chrisyangphysics/chrisyangphysics.github.io/tree/main) 和 [部署记录](https://github.com/chrisyangphysics/chrisyangphysics.github.io/deployments/github-pages) 核对上线版本。以下记录按时间追加，以最后一条为准。
 
 ## 2026-12-13 · 多学科首页第一版
 
@@ -20,8 +20,39 @@ git log -1 --oneline -- home.html
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-浏览器打开 [本地首页](http://127.0.0.1:8000/home.html)。也可以直接双击 `home.html`，此时物理课程链接指向正式网站。GitHub 分支页面只展示源码。
+浏览器打开 [本地首页](http://127.0.0.1:8000/home.html)。也可在完整的项目目录双击 `index.html` 预览。GitHub 分支页面只展示源码。
 
 ## 下一次交接
 
 在对应分支按任务追加记录，注明日期、分支与提交、涉及文件、验证结果、已知问题、下一步及上线状态。多个任务同时进行时由整合者汇总。发布完成后同步更新本页和 README 的状态说明。
+
+## 2026-12-13 · 五学科动态模型
+
+- 基于 `preview` 的 `9ac1d2d`，本地任务分支 `task/subject-motion`，改动限于 `home.html` 和 `HANDOFF.md`。整合提交可从 [首页提交记录](https://github.com/chrisyangphysics/chrisyangphysics.github.io/commits/preview/home.html) 核对。未发布到正式站。
+- 三叶结用逐像素深度判断遮挡。原子的三条示意轨道分布在不同平面。氯化钠晶格替代甲烷。DNA 绕长轴旋转。新增经济学供需图，需求线平移时均衡点与坐标虚线同步更新。为保持坐标可读，供需图可转动的角度有限。
+- 五张卡片和学科菜单均切换到对应模型。物理课程从首屏 Physics courses 进入。其余学科目前仅有互动模型。
+- Chrome 中检查了 320、390、768、900、1366 像素宽度，五个模型各抽查 32 个姿态的画布边界。已测试搜索、手动切换、轮播、暂停、拖动、方向键、双语和深色模式。下一步可用手机真机检查性能，等待负责人审阅。上线前仍需处理原核物理入口。
+
+## 2026-12-13 · 经济学金币雨
+
+- 基于 `preview` 的 `598b186`，本地任务分支 `task/coin-cloud`。仅修改 `home.html` 和 `HANDOFF.md`，提交号可查 [预览首页历史](https://github.com/chrisyangphysics/chrisyangphysics.github.io/commits/preview/home.html)。未上线。
+- 经济学首页模型换成原创金币雨场景。小云和星形纹样金币使用三维网格，背景绘制昼夜远山与天空。支持自由旋转、暂停和减少动态效果。菜单、卡片、双语搜索同步更新。其余学科模型保留。
+- Chrome 检查了 320 至 1366 像素五种布局，抽查各模型 32 个姿态的画布边界，并验证搜索、卡片切换、拖动、方向键、轮播、暂停、主题和语言。尚未真机测试。待审阅首页方向。
+
+## 2026-12-13 · 化学：分子极性与分子间作用力（第一批）
+
+- 分支 `claude/project-thread-n3qdxm`，从 `origin/preview` 开出，待整合者合入 `preview`。未上线。
+- 新文件：`chemistry.html`、`chemistry.css`、`chemistry.js`（纯 canvas 自绘 3D，无外部库）。`home.html` 只加了两处入口：Subjects 菜单里的 Chemistry 链接、搜索列表里的一条。
+- 模块 01 分子形状与极性：10 个分子（Cl₂、HCl、CO₂、H₂O、NH₃、BF₃、CH₄、CCl₄、CHCl₃、SF₆），可旋转缩放，开关键偶极、分子偶极、δ±、孤对电子、电负性数值；右侧显示形状、键角、电子对、Δχ 表和鲍林电负性标尺。偶极由鲍林电负性差矢量相加算出。
+- 模块 02 三类 IMF：6 组对比（Cl₂/Br₂ 电子数；正戊烷/新戊烷 接触点；F₂/HCl、丁烷/丙酮 pd–pd；H₂O/H₂S、乙醇/甲醚 氢键）。微观视图（球棍/比例模型，id–id 瞬时偶极闪动、pd–pd、氢键、H···H 接触点）和宏观视图（64 粒子盒子，按温度滑块显示固/液/气），附熔沸点、状态、原因和答题模板。
+- 验证：本地 1366 与 390 宽度、深色模式、中英切换、全部分子和对比组点击、宏观降温至固体，无控制台错误。手机上缩放用 +/− 按钮（页面竖向滚动优先）。
+- 第二批（同一页面，新增 `chemistry-more.js`）：03 族趋势（第 17 族 F₂→At₂ 熔沸点，At₂ 为预测值；14–17 族氢化物熔/沸点折线图，标出 H₂O“无氢键时的预期值”，点任一点打开该物质的微观模型和 25 °C 宏观状态，附数据表）；04 水与氢键（冰的四面体氢键网络、液态水氢键动态断裂并实时计数、冰浮在水面的宏观模型、密度/体积/氢键数对比；粘度落球、挥发性蒸发、溶解性分层三个小动画）。原“总结”改为 05。图表配色已用 dataviz 校验脚本通过浅色和深色检查，四个系列另有形状区分并直接标注。
+- 验证：1366 与 390 宽度、深色模式、熔点/沸点切换、两组数据、微观/宏观切换，无控制台错误。熔点图上 NH₃ 和 HF 的点几乎重合，鼠标只能点到上层那个，可用键盘 Tab 或切到沸点图选。
+- 还可做（未做）：极性分子在电场中转向、自己搭分子（VSEPR）、每节后的 CIE 选择题。
+
+## 2026-12-14 · Chris’s Utopia 首次整合发布
+
+- 整合 `preview` 的金币雨版本 `c09811e` 和 [化学 PR #1](https://github.com/chrisyangphysics/chrisyangphysics.github.io/pull/1) 的 `424c405`。发布目标为 `main`，查看 [本次首页提交历史](https://github.com/chrisyangphysics/chrisyangphysics.github.io/commits/main/index.html)。
+- 首页现为 `index.html`。旧 `home.html` 兼容预览书签。核物理、练习与知识卡片迁至 `nuclear.html`。旧物理链接按原锚点跳转。物理与化学可从首页独立进入。首页课程、模型、搜索和导航在同一文件，改动前协调。
+- 化学极性、分子间作用力、族趋势、氢键与总结已接入。保留化学图表部分数据点重叠的已知限制，可通过键盘选择。其他三科尚无课程。登录未实现。
+- 验证覆盖五种首页宽度、化学目录与关键词搜索、17 个旧书签、物理课程与资料链接、主题和双语。发布验收从根网址进入，检查化学、核物理、练习和资料，确认 Pages 已完成部署。

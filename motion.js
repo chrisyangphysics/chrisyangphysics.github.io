@@ -65,7 +65,7 @@ const courseUI=(()=>{
  const courses={19:capacitance,22:quantum,23:nuclear};
  const names={19:pair('Capacitance','电容'),22:pair('Quantum physics','量子物理'),23:pair('Nuclear physics','核物理')};
  const current=Number(document.querySelector('header').dataset.topic);
- const path=topic=>topic===current?'':({19:'capacitance.html',22:'quantum.html',23:'index.html'})[topic];
+ const path=topic=>topic===current?'':({19:'capacitance.html',22:'quantum.html',23:'nuclear.html'})[topic];
  const overview=topic=>path(topic)+({19:'#capacitance',22:'#home',23:'#nuclear'})[topic];
  const study=(type,topic)=>path(23)+'#'+type+'-'+topic;
  const bar=document.querySelector('header');
@@ -74,7 +74,7 @@ const courseUI=(()=>{
  ${t===22?`<a href="${path(22)}#photon">Photon energy ${zh("光子能量与动量")}</a>`:""}
  ${courses[t].map(([slug,en,cn])=>`<a href="${path(t)}#${slug}">${pair(en,cn)}</a>`).join('')}</div>`;
  bar.innerHTML=`<div class="course-width course-top">
- <a class="course-brand" href="${overview(23)}" aria-label="Physics Lab · Home"><svg viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><ellipse cx="21" cy="21" rx="19" ry="7.5"/><ellipse cx="21" cy="21" rx="19" ry="7.5" transform="rotate(60 21 21)"/><ellipse cx="21" cy="21" rx="19" ry="7.5" transform="rotate(120 21 21)"/><circle cx="21" cy="21" r="2.6" fill="currentColor"/></svg>Physics Lab</a>
+ <a class="course-brand" href="index.html" aria-label="Chris’s Utopia · Home"><svg viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><ellipse cx="21" cy="21" rx="19" ry="7.5"/><ellipse cx="21" cy="21" rx="19" ry="7.5" transform="rotate(60 21 21)"/><ellipse cx="21" cy="21" rx="19" ry="7.5" transform="rotate(120 21 21)"/><circle cx="21" cy="21" r="2.6" fill="currentColor"/></svg>Chris’s Utopia</a>
  <div role="navigation" aria-label="Course" class="course-nav">
  <div class="picker"><button id="chapters" aria-expanded="false" aria-controls="options">${pair('Chapters','章节')}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></button>
  <div id="options" hidden>${topicColumn(19)}${topicColumn(22)}${topicColumn(23)}</div></div>
