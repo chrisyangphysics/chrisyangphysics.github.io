@@ -1,5 +1,7 @@
 # Physics Lab
 
+**跨电脑接手请先读 [HANDOFF.md](HANDOFF.md)**。正式网站使用 `main`。Chris’s Utopia 多学科首页在 [preview 分支](https://github.com/chrisyangphysics/chrisyangphysics.github.io/tree/preview) 的 [home.html](https://github.com/chrisyangphysics/chrisyangphysics.github.io/blob/preview/home.html)，仍在预览阶段。只下载 `main` 看不到这个文件。
+
 [访问网站](https://chrisyangphysics.github.io/) · [实验室](https://chrisyangphysics.github.io/labs.html#all) · [IGCSE 资料下载](https://chrisyangphysics.github.io/downloads.html)
 
 面向 Cambridge IGCSE 和 A Level 学生的双语物理学习网站，提供交互实验、章节讲解、练习和复习资料。网站由 GitHub Pages 从 `main` 分支发布，仓库内容公开可见。
@@ -14,11 +16,12 @@
 
 ## 多人及多 AI 协作
 
-1. **开工前同步**。先读本页，检查 `git status`，执行 `git fetch origin`，以最新的 `origin/main` 为起点。每个并行任务使用独立工作目录和分支，例如 `task/ig-notes`、`task/rc-lab`。不要在同一工作目录里同时切换分支。
+1. **开工前同步**。先读本页和 [交接文档](HANDOFF.md)，检查 `git status`，执行 `git fetch origin`。正式站日常任务从最新 `origin/main` 开始，依赖未上线改版的任务从最新 `origin/preview` 开始。每个并行任务使用独立工作目录和分支，例如 `task/ig-notes`、`task/rc-lab`。不要在同一工作目录里同时切换分支。
 2. **划分修改范围**。在任务说明或 Issue 中写清负责的页面和文件。涉及同一个共享文件时，指定一人或一个 AI 负责整合，其余任务只提交各自模块的改动。
 3. **只提交本次改动**。按文件或代码块暂存，检查 `git diff --cached`。每个独立任务使用清晰的提交说明，便于追溯和单独回退。
-4. **发布前再同步**。重新获取 `origin/main`。如果已有新提交，先把最新改动合入任务分支，检查差异并重新测试。遇到意图不明的冲突，保留双方工作并协调。禁止强制推送、用旧目录整站覆盖或清除他人的未提交修改。
-5. **发布并验收**。日常任务按仓库权限合入 `main`。若推送因远端更新被拒绝，回到上一步。等待 GitHub Pages 部署成功，再打开正式网址验证。交接时给出线上链接、提交号、验证结果和遗留问题。只完成本地修改或仅推送到任务分支时，明确标注“未上线”。
+4. **跨电脑交接**。完成一个可测试的阶段后，及时推送任务分支，记录远程分支、提交号、修改范围、测试结果和待办。改版任务由整合者合入 `preview`，同步交接记录。推送后从远端核实，明确区别“本地完成”“已推送预览”和“已上线”。预览分支同样公开可见。
+5. **合并前再同步**。重新获取目标分支。如果已有新提交，先把最新改动合入任务分支，检查差异并重新测试。遇到意图不明的冲突，保留双方工作并协调。禁止强制推送、用旧目录整站覆盖或清除他人的未提交修改。
+6. **发布并验收**。日常任务按原规则合入 `main`。大型改版由负责人确认最终范围后，任一有权限的协作者可负责上线。先整合最新 `main`，检查 [预览差异](https://github.com/chrisyangphysics/chrisyangphysics.github.io/compare/main...preview)，只合入已确认的内容。发布后等待 GitHub Pages 部署成功，再打开正式网址验证，记录链接、提交号、结果和遗留问题。
 
 ## 文件与验证
 
