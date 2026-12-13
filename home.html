@@ -44,8 +44,6 @@ section.wrap{padding:48px 0 58px}.head a{font-size:15px;color:var(--teal)}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:22px}
 .card{border-top:2px solid var(--ink);padding:12px 0 17px;text-align:left;display:block;min-width:0;border-bottom:1px solid var(--line)}
 .card:hover{border-color:var(--accent)}.card .number{color:var(--dim);font-size:12px}.stat svg{width:18px;transform:rotate(-45deg);transition:transform .3s}.card:hover svg{transform:none}
-.card canvas{width:100%;display:block;aspect-ratio:1.54;margin:13px 0 15px;background:var(--tint);border-radius:3px}
-.dark .card canvas{background:var(--paper)}
 h3{font:400 clamp(23px,2vw,30px)/1.2 var(--serif);letter-spacing:-.035em}
 h3 span{font-size:15px;margin-left:10px;letter-spacing:0}.card small{display:block;margin-top:7px;font-size:14px}
 .physics{background:var(--paper);border-block:1px solid var(--line)}
@@ -58,7 +56,7 @@ dialog input{width:100%;background:var(--bg);border:1px solid var(--line);paddin
 #sun{display:none}.dark #sun{display:block}.dark #moon{display:none}
 @media(max-width:1020px){.wrap{width:92%}nav{gap:15px;font-size:14px}.brand{font-size:22px}.action{font-size:14px;padding:0 12px}.grid{gap:14px}.tools{gap:0}.caption{margin-inline:0}.caption .number{display:block}#lang{padding:0 10px}}
 @media(max-width:880px){#hamburger{display:grid!important}nav{position:absolute;top:100%;left:0;right:0;height:auto;background:var(--paper);padding:12px 5% 22px;border-bottom:1px solid var(--line);display:none;overflow:auto;max-height:80svh}nav.open,.menu{display:block}nav a,nav button{width:100%;justify-content:space-between}.pop{position:static;width:100%;box-shadow:none}.grid{grid-template-columns:repeat(2,1fr)}.caption strong{font-size:18px}.stage{grid-template-columns:42fr 56fr}.action{min-height:44px;font-size:13px}.actions{gap:6px}.action svg{width:15px}.controls .icon{width:38px}}
-@media(max-width:730px){header .row{height:63px;gap:0}.brand{font-size:20px;gap:5px}.brand svg{width:29px}.tools .icon{width:35px}#lang{font-size:12px;padding:0 8px}.stage{display:block}.copy{padding:36px 0 0}.hero:before{mask-image:linear-gradient(transparent 24%,#000 75%)}.label{font-size:11px}h1{font-size:clamp(41px,11.9vw,80px);margin:20px 0}h1 em{display:inline}.slogan{font-size:20px}.slogan .cn{font-size:13px}.actions{margin-top:19px;gap:10px}.stage figure{padding:6px 0 20px}#art{height:clamp(260px,72vw,385px)}.caption strong{font-size:19px}.caption small{font-size:11px}.caption .number{display:block;font-size:10px;margin-right:5px}.head h2{font-size:30px}.head span{font-size:15px;margin-left:7px}.head{margin-bottom:20px}section.wrap{padding:32px 0}.list a{font-size:19px;gap:12px}.list .cn{font-size:13px}.card .number{font-size:10px}.card small{font-size:12px}h3{font-size:21px}h3 span{display:block;margin:4px 0}.card canvas{aspect-ratio:1.45}.head a{font-size:13px}footer .row{flex-wrap:wrap;gap:10px}}
+@media(max-width:730px){header .row{height:63px;gap:0}.brand{font-size:20px;gap:5px}.brand svg{width:29px}.tools .icon{width:35px}#lang{font-size:12px;padding:0 8px}.stage{display:block}.copy{padding:36px 0 0}.hero:before{mask-image:linear-gradient(transparent 24%,#000 75%)}.label{font-size:11px}h1{font-size:clamp(41px,11.9vw,80px);margin:20px 0}h1 em{display:inline}.slogan{font-size:20px}.slogan .cn{font-size:13px}.actions{margin-top:19px;gap:10px}.stage figure{padding:6px 0 20px}#art{height:clamp(260px,72vw,385px)}.caption strong{font-size:19px}.caption small{font-size:11px}.caption .number{display:block;font-size:10px;margin-right:5px}.head h2{font-size:30px}.head span{font-size:15px;margin-left:7px}.head{margin-bottom:20px}section.wrap{padding:32px 0}.list a{font-size:19px;gap:12px}.list .cn{font-size:13px}.card .number{font-size:10px}.card small{font-size:12px}h3{font-size:21px}h3 span{display:block;margin:4px 0}.card .pic{aspect-ratio:1.45}.head a{font-size:13px}footer .row{flex-wrap:wrap;gap:10px}}
 @media(max-width:370px){.brand{font-size:17px}.brand svg{width:24px}.caption .number{display:none}.card .number{letter-spacing:.02em}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 #results button{display:block;width:100%;padding:12px 8px;text-align:left;border-bottom:1px solid var(--line)}
@@ -76,9 +74,44 @@ dialog input{width:100%;background:var(--bg);border:1px solid var(--line);paddin
 @media(max-width:370px){.caption strong{font-size:16px}.controls .icon{width:33px}.head h2{font-size:26px}.card h3{font-size:18px}.list a{gap:7px;font-size:17px}}
 
 @media(min-width:881px) and (max-width:1180px){.card h3 span{display:block;margin:5px 0}.card .number{font-size:10px}.card small{font-size:12px}}
-@media(max-width:880px){.card:last-child{grid-column:1/-1}.card:last-child canvas{aspect-ratio:3.1}}
+@media(max-width:880px){.card:last-child{grid-column:1/-1}.card:last-child .pic{aspect-ratio:3.1}}
 @media(max-width:1100px){.hint .cn{display:none}}
 @media(max-width:540px){.caption small .cn{display:block}.caption{align-items:flex-start}#modelTitle{min-height:114px}.caption .number{display:block}.controls{margin-top:4px}}
+/* Cartoon card doodles: one ink colour, one stroke weight and a shared 2.4s beat. */
+.card .pic{width:100%;display:block;aspect-ratio:1.54;margin:13px 0 15px;background:var(--tint);border-radius:3px;overflow:hidden}
+.dark .card .pic{background:var(--tint);filter:brightness(.9) saturate(.95)}
+.pic svg{width:100%;height:100%;fill:none;stroke:#24393b;stroke-width:3.5}
+.pic text{font:700 32px Georgia,serif;stroke:none}
+.pic .nos{stroke:none}
+.pic [class*="d-"]{transform-box:fill-box;transform-origin:center}
+.d-all{transition:transform .35s cubic-bezier(.3,1.6,.5,1)}.card:hover .d-all,.card:focus-visible .d-all{transform:scale(1.07)}
+.d-hop{transform-origin:50% 100%;animation:d-hop 1.2s ease-in-out infinite}
+@keyframes d-hop{0%,100%{transform:translateY(0) scale(1.06,.92)}14%,86%{transform:translateY(0) scale(1)}50%{transform:translateY(-24px) scale(.96,1.05)}}
+.d-shadow{animation:d-shadow 1.2s ease-in-out infinite}@keyframes d-shadow{50%{transform:scale(.62);opacity:.06}}
+.d-float{animation:d-float 2.4s ease-in-out infinite}@keyframes d-float{50%{transform:translateY(-9px) rotate(12deg)}}
+.d-apple{transform-box:view-box;transform-origin:160px 45px;animation:d-apple 2.4s infinite}
+@keyframes d-apple{0%{transform:none;opacity:1}8%{transform:rotate(7deg)}18%{transform:rotate(-6deg)}30%{transform:none;animation-timing-function:cubic-bezier(.5,0,1,.6)}46%{transform:translate(0,60px)}58%{transform:translate(34px,22px) rotate(90deg);animation-timing-function:cubic-bezier(.4,0,1,.7)}74%{transform:translate(78px,128px) rotate(200deg);opacity:1}88%{transform:translate(78px,128px) rotate(200deg);opacity:0}89%{transform:translate(0,-26px);opacity:0}100%{transform:none;opacity:1}}
+.d-bonk{transform-origin:50% 100%;animation:d-bonk 2.4s infinite}
+@keyframes d-bonk{0%,44%,72%,100%{transform:none}48%{transform:scale(1.1,.84)}56%{transform:scale(.95,1.07)}64%{transform:scale(1.02,.98)}}
+.d-eyes{animation:d-eyes 2.4s steps(1) infinite}.d-ouch{opacity:0;animation:d-ouch 2.4s steps(1) infinite}
+@keyframes d-eyes{46%{opacity:0}76%{opacity:1}}@keyframes d-ouch{46%{opacity:1}76%{opacity:0}}
+.d-star{opacity:0;animation:d-star 2.4s infinite}
+@keyframes d-star{0%,46%{opacity:0;transform:scale(.2) rotate(0)}54%{opacity:1;transform:scale(1.15) rotate(40deg)}70%{opacity:1;transform:scale(1) rotate(90deg)}78%,100%{opacity:0;transform:scale(.4) rotate(120deg)}}
+.d-wobble{transform-origin:50% 100%;animation:d-wobble 2.4s ease-in-out infinite}@keyframes d-wobble{25%{transform:rotate(4deg)}75%{transform:rotate(-4deg)}}
+.d-wave{animation:d-wave 1.2s linear infinite}@keyframes d-wave{to{transform:translateX(-40px)}}
+.d-bub{opacity:0;animation:d-bub 2.4s ease-in infinite}
+@keyframes d-bub{0%{opacity:0;transform:translate(0,0) scale(.3)}15%{opacity:1}55%{transform:translate(var(--x),-40px) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(calc(var(--x)*-1),-68px) scale(1.15)}}
+.d-left,.d-right{animation:d-split 3.6s cubic-bezier(.6,0,.3,1.25) infinite}.d-right{animation-name:d-split2}
+@keyframes d-split{0%,22%,92%,100%{transform:none}52%,78%{transform:translateX(-50px)}}
+@keyframes d-split2{0%,22%,92%,100%{transform:none}52%,78%{transform:translateX(50px)}}
+.d-cellshadow{animation:d-cellshadow 3.6s cubic-bezier(.6,0,.3,1.25) infinite}@keyframes d-cellshadow{0%,22%,92%,100%{transform:none}52%,78%{transform:scaleX(1.9)}}
+.d-heart{opacity:0;animation:d-heart 3.6s infinite}@keyframes d-heart{0%,50%{opacity:0;transform:translateY(8px) scale(.3)}58%{opacity:1;transform:scale(1.2)}76%{opacity:1;transform:translateY(-8px) scale(1)}84%,100%{opacity:0;transform:translateY(-14px) scale(.6)}}
+.d-cloud{animation:d-cloud 2.4s ease-in-out infinite}@keyframes d-cloud{50%{transform:translate(3px,-4px)}}
+.d-coin{opacity:0;animation:d-coin 2.4s infinite}
+@keyframes d-coin{0%{opacity:0;transform:translate(var(--x),0) scale(.5);animation-timing-function:cubic-bezier(.5,0,1,.7)}8%{opacity:1;transform:translate(calc(var(--x)*.85),4px) scale(1)}30%{opacity:1;transform:translate(0,46px) scale(1)}36%,100%{opacity:0;transform:translate(0,54px) scale(.4)}}
+.d-spin{animation:d-spin .6s linear infinite}@keyframes d-spin{25%{transform:scaleX(.15)}50%{transform:scaleX(-1)}75%{transform:scaleX(.15)}}
+.d-piggy{transform-origin:50% 100%;animation:d-piggy .8s -.06s infinite}@keyframes d-piggy{0%{transform:scale(1.06,.93)}22%{transform:scale(.97,1.04)}45%,100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.pic *{animation:none!important}.d-ouch,.d-star,.d-heart{display:none}.d-bub,.d-coin{opacity:1}}
 </style>
 </head>
 <body>
@@ -140,9 +173,67 @@ for(const [id,type] of [['practice','workbook'],['revision','cards']]){
  return '<a href="'+site+url+'">'+title+'<small class="cn">'+zh+'</small></a>'
  }).join('');
 }
+// Card doodles share one cartoon kit: ink outlines, flat pastels and a smiling face.
+const INK='#24393b';
+const dot=(x,y,r,fill=INK)=>'<circle class="nos" cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'"/>';
+const face=(x,y,w=15,eyes=true)=>(eyes?dot(x-w,y,3.6)+dot(x+w,y,3.6):'')+
+ '<ellipse class="nos" cx="'+(x-w-9)+'" cy="'+(y+9)+'" rx="6" ry="3.5" fill="#ff9eae"/><ellipse class="nos" cx="'+(x+w+9)+'" cy="'+(y+9)+'" rx="6" ry="3.5" fill="#ff9eae"/>'+
+ '<path d="M'+(x-7)+' '+(y+8)+'q7 7 14 0" stroke-width="3"/>';
+const twice=(stroke,fill,d,w)=>'<path d="'+d+'" stroke-width="'+(w+7)+'"/><path d="'+d+'" stroke="'+fill+'" stroke-width="'+w+'"/>';
+const star=(x,y,s,delay)=>'<polygon class="d-star" style="animation-delay:'+delay+'s" fill="#ffc94a" stroke-width="2.5" points="'+[...Array(10)].map((_,i)=>{const a=Math.PI*i/5-Math.PI/2,r=i%2?s*.45:s;return (x+r*Math.cos(a)).toFixed(1)+','+(y+r*Math.sin(a)).toFixed(1)}).join(' ')+'"/>';
+const wave='M40 112q10 -7 20 0'+' t20 0'.repeat(11)+'V190H40Z';
+const doodles=[
+ // Mathematics: a hopping π among floating symbols.
+ [['+',56,66,'#ff7a59',0],['×',238,60,'#2fb6a3',-.6],['√',58,150,'#a57be0',-1.2],['∞',232,146,'#ffa53a',-1.8],['÷',196,28,'#5b8def',-.9]]
+  .map(([s,x,y,c,d])=>'<text class="d-float" style="animation-delay:'+d+'s" x="'+x+'" y="'+y+'" fill="'+c+'">'+s+'</text>').join('')+
+ '<ellipse class="d-shadow nos" cx="150" cy="176" rx="42" ry="7" fill="'+INK+'" opacity=".13"/>'+
+ '<g class="d-hop">'+twice(INK,'#5b8def','M126 90C125 118 122 142 112 160',16)+twice(INK,'#5b8def','M174 90C176 122 176 150 194 156',16)+
+ '<rect x="94" y="50" width="112" height="44" rx="19" fill="#5b8def"/>'+face(150,68)+'</g>',
+ // Physics: Newton's apple bonks a little character.
+ twice(INK,'#b07a4f','M-10 32Q90 40 232 18',7)+
+ [[40,30,-20],[96,40,25],[188,24,-30],[226,20,20]].map(([x,y,r])=>'<ellipse cx="'+x+'" cy="'+y+'" rx="17" ry="9" fill="#7cc46a" transform="rotate('+r+' '+x+' '+y+')"/>').join('')+
+ '<ellipse class="nos" cx="160" cy="182" rx="46" ry="7" fill="'+INK+'" opacity=".13"/>'+
+ '<g class="d-bonk"><path d="M118 180C116 136 132 112 160 112S204 136 202 180Z" fill="#2fb6a3"/>'+
+ '<g class="d-eyes">'+dot(144,142,3.6)+dot(176,142,3.6)+'</g><path class="d-ouch" d="M139 137l8 5-8 5M181 137l-8 5 8 5" stroke-width="3"/>'+face(160,142,16,false)+'</g>'+
+ star(120,104,11,0)+star(200,100,9,-.05)+star(160,86,8,.05)+
+ '<g class="d-apple"><path d="M160 27v6" stroke-width="3"/><ellipse cx="168" cy="30" rx="7" ry="4" fill="#7cc46a" stroke-width="2.5" transform="rotate(-25 168 30)"/>'+
+ '<path d="M160 33c-9-5-21 0-21 12 0 11 9 17 21 13 12 4 21-2 21-13 0-12-12-17-21-12Z" fill="#ff6b5b"/><path d="M150 40q-3 4-2 8" stroke="#fff" stroke-width="3"/></g>',
+ // Chemistry: a wobbling flask that bubbles out tiny molecules.
+ '<ellipse class="nos" cx="150" cy="180" rx="62" ry="7" fill="'+INK+'" opacity=".13"/>'+
+ '<g class="d-wobble"><clipPath id="flaskInside"><path d="M136 36V80L96 158Q90 172 106 172H194Q210 172 204 158L164 80V36Z"/></clipPath>'+
+ '<path d="M136 36V80L96 158Q90 172 106 172H194Q210 172 204 158L164 80V36Z" fill="#f5fbff"/>'+
+ '<g clip-path="url(#flaskInside)"><path class="d-wave nos" d="'+wave+'" fill="#a57be0"/></g>'+
+ '<path d="M136 36V80L96 158Q90 172 106 172H194Q210 172 204 158L164 80V36Z"/><rect x="128" y="26" width="44" height="11" rx="5.5" fill="#f5fbff"/>'+
+ face(150,138,14)+'</g>'+
+ [[150,0,7,0,6],[144,-.8,6,-8,0],[156,-1.6,8,10,0],[150,-1.2,0,-6,13],[150,-.4,0,9,12]].map(([x,d,r,dx,m])=>
+  '<g class="d-bub" style="--x:'+dx+'px;animation-delay:'+d+'s">'+(m?'<circle cx="'+x+'" cy="70" r="'+m+'" fill="#fff" stroke-width="2.5"/>'+dot(x-4,70,3.6,'#ff7a59')+dot(x+4,70,3.6,'#2fb6a3'):'<circle cx="'+x+'" cy="70" r="'+r+'" fill="#fff" stroke-width="2.5"/>')+'</g>').join(''),
+ // Biology: one happy cell divides into two.
+ '<ellipse class="d-cellshadow nos" cx="150" cy="168" rx="40" ry="7" fill="'+INK+'" opacity=".13"/>'+
+ '<path class="d-heart" d="M150 34c-4-8-16-6-15 3 1 7 15 14 15 14s14-7 15-14c1-9-11-11-15-3Z" fill="#ff7a8a" stroke-width="2.5"/>'+
+ ['<circle cx="150" cy="106" r="46" fill="#9fdc84" stroke-width="7"/>','<circle class="nos" cx="150" cy="106" r="46" fill="#9fdc84"/>',
+  dot(150,86,11,'#5fa94b')+dot(126,124,3,'#5fa94b')+dot(176,128,3.5,'#5fa94b')+dot(170,82,2.5,'#5fa94b')+face(150,110,14)]
+  .map(layer=>'<g class="d-left">'+layer+'</g><g class="d-right">'+layer+'</g>').join(''),
+ // Economics: a smiling cloud rains coins into a piggy bank.
+ '<g class="d-cloud">'+['" stroke-width="7"','" class="nos"'].map(s=>[[118,46,22],[150,34,28],[184,46,22],[98,58,15],[204,58,15]].map(([x,y,r])=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#fff'+s+'/>').join('')+
+  '<rect x="96" y="46" width="110" height="27" rx="13.5" fill="#fff'+s+'/>').join('')+face(150,52,13)+'</g>'+
+ [[-24,0],[0,-.8],[22,-1.6]].map(([x,d])=>'<g class="d-coin" style="--x:'+x+'px;animation-delay:'+d+'s"><g class="d-spin"><circle cx="140" cy="76" r="10" fill="#ffc94a" stroke-width="3"/><circle cx="140" cy="76" r="4.5" stroke="#e09b1a" stroke-width="2.5"/></g></g>').join('')+
+ '<ellipse class="nos" cx="150" cy="186" rx="64" ry="6" fill="'+INK+'" opacity=".13"/>'+
+ '<g class="d-piggy"><rect x="114" y="164" width="16" height="22" rx="5" fill="#ff9fb6"/><rect x="170" y="164" width="16" height="22" rx="5" fill="#ff9fb6"/>'+
+ '<path d="M96 150q-14 2-8-8" stroke-width="3"/><path d="M168 126l8-18 12 18" fill="#ff9fb6"/>'+
+ '<ellipse cx="150" cy="148" rx="56" ry="34" fill="#ffb8c8"/><rect class="nos" x="128" y="119" width="24" height="6" rx="3" fill="'+INK+'"/>'+
+ '<ellipse cx="206" cy="152" rx="11" ry="12" fill="#ff9fb6"/>'+dot(203,148,2.2)+dot(209,156,2.2)+
+ dot(184,138,3.6)+'<ellipse class="nos" cx="180" cy="154" rx="6" ry="3.5" fill="#ff7f9c"/><path d="M180 160q6 5 12 0" stroke-width="3"/></g>'
+].map(art=>'<svg viewBox="0 0 300 195"><g class="d-all">'+art+'</g></svg>');
+const cardNotes=[['Hopping π','跳跳 π'],['Newton’s apple','牛顿的苹果'],['Bubbling flask','冒泡烧瓶'],['Cell division','细胞分裂'],['Piggy bank shower','金币存钱罐']];
 $('cards').innerHTML=models.map(([en,zh,name,sub,tint],i)=>{
- return '<button data-model="'+i+'" class="card" style="--tint:'+tint+'"><div class="stat"><span class="number">Fig. 0'+(i+1)+'</span>'+arrow+'</div><canvas aria-hidden="true"></canvas><h3>'+en+cn(zh)+'</h3><small>'+name+' '+cn(sub)+'</small></button>'
+ return '<button data-model="'+i+'" class="card" style="--tint:'+tint+'"><div class="stat"><span class="number">Fig. 0'+(i+1)+'</span>'+arrow+'</div><div class="pic" aria-hidden="true">'+doodles[i]+'</div><h3>'+en+cn(zh)+'</h3><small>'+cardNotes[i][0]+' '+cn(cardNotes[i][1])+'</small></button>'
 }).join('');
+// Hovering a card speeds its doodle up without restarting the loop.
+for(const card of document.querySelectorAll('.card')){
+ const rate=v=>card.getAnimations({subtree:true}).forEach(a=>{if(a.animationName)a.updatePlaybackRate(v)});
+ card.addEventListener('pointerenter',()=>rate(2.2));card.addEventListener('pointerleave',()=>rate(1));
+ card.addEventListener('focus',()=>rate(2.2));card.addEventListener('blur',()=>rate(1))
+}
 $('modelLinks').innerHTML=models.map(([en,zh,name,sub],i)=>'<button data-model="'+i+'">'+en+'<small class="cn">'+sub+'</small></button>').join('');
 function menus(active){
  for(const m of document.querySelectorAll('.menu')){
@@ -511,7 +602,7 @@ function sky(g,r,t,night,small){
  g.restore()
 }
 function draw(){paint(art,model,angle)}
-function redraw(){document.querySelectorAll('.card canvas').forEach((c,i)=>paint(c,i,0,true));draw()}
+function redraw(){draw()}
 function tick(now){
  frame=0;if(!visible||!run||document.hidden||drag)return;
  if(now-last>=32){const dt=Math.min(64,now-last);last=now;angle+=dt*.00024;elapsed+=dt;if(touring&&elapsed>=11000){elapsed=0;show(model+1,true)}else draw()}
