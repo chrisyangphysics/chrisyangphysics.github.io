@@ -38,13 +38,13 @@ h1 em{color:var(--teal);font-weight:400;display:block;letter-spacing:-.055em}
 .stage figure{position:relative;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:24px 0}
 #art{width:100%;height:clamp(410px,35vw,505px);touch-action:pan-y;cursor:grab}#art:active{cursor:grabbing}
 .caption{margin:auto 4% 0;padding-top:13px;border-top:1px solid var(--line);gap:6px}
-.stage figure .caption{margin-top:0}.controls{gap:3px}.caption strong{font:500 21px var(--serif);letter-spacing:-.03em}.caption .number{margin-right:12px;font-size:12px}.caption small{display:block;margin-top:2px}.controls button{border:1px solid var(--line);background:var(--bg)}.controls button:hover{border-color:var(--teal)}.controls svg{width:18px}
+.stage figure .caption{margin-top:0}.controls{gap:3px}.caption strong{font:500 21px var(--serif);letter-spacing:-.03em}.caption .number{margin-right:12px;font-size:12px}.caption small{display:block;margin-top:2px}.caption small .cn{display:inline-block}.caption .number{display:block;font-size:11px}.caption strong{display:block}.controls button{border:1px solid var(--line);background:var(--bg)}.controls button:hover{border-color:var(--teal)}.controls svg{width:18px}
 .head{margin-bottom:25px;gap:12px;flex-wrap:wrap}.head h2,dialog h2{font:400 clamp(32px,3vw,44px)/1.16 var(--serif);letter-spacing:-.045em}.head span{font:400 18px var(--serif);letter-spacing:.03em;margin-left:14px}
 section.wrap{padding:48px 0 58px}.head a{font-size:15px;color:var(--teal)}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:22px}
 .card{border-top:2px solid var(--ink);padding:12px 0 17px;text-align:left;display:block;min-width:0;border-bottom:1px solid var(--line)}
 .card:hover{border-color:var(--accent)}.card .number{color:var(--dim);font-size:12px}.stat svg{width:18px;transform:rotate(-45deg);transition:transform .3s}.card:hover svg{transform:none}
-.card canvas{width:100%;display:block;aspect-ratio:1.97;margin:13px 0 15px;background:var(--tint);border-radius:3px}
+.card canvas{width:100%;display:block;aspect-ratio:1.54;margin:13px 0 15px;background:var(--tint);border-radius:3px}
 .dark .card canvas{background:var(--paper)}
 h3{font:400 clamp(23px,2vw,30px)/1.2 var(--serif);letter-spacing:-.035em}
 h3 span{font-size:15px;margin-left:10px;letter-spacing:0}.card small{display:block;margin-top:7px;font-size:14px}
@@ -58,9 +58,9 @@ dialog input{width:100%;background:var(--bg);border:1px solid var(--line);paddin
 #sun{display:none}.dark #sun{display:block}.dark #moon{display:none}
 @media(max-width:1020px){.wrap{width:92%}nav{gap:15px;font-size:14px}.brand{font-size:22px}.action{font-size:14px;padding:0 12px}.grid{gap:14px}.tools{gap:0}.caption{margin-inline:0}.caption .number{display:block}#lang{padding:0 10px}}
 @media(max-width:880px){#hamburger{display:grid!important}nav{position:absolute;top:100%;left:0;right:0;height:auto;background:var(--paper);padding:12px 5% 22px;border-bottom:1px solid var(--line);display:none;overflow:auto;max-height:80svh}nav.open,.menu{display:block}nav a,nav button{width:100%;justify-content:space-between}.pop{position:static;width:100%;box-shadow:none}.grid{grid-template-columns:repeat(2,1fr)}.caption strong{font-size:18px}.stage{grid-template-columns:42fr 56fr}.action{min-height:44px;font-size:13px}.actions{gap:6px}.action svg{width:15px}.controls .icon{width:38px}}
-@media(max-width:730px){header .row{height:63px;gap:0}.brand{font-size:20px;gap:5px}.brand svg{width:29px}.tools .icon{width:35px}#lang{font-size:12px;padding:0 8px}.stage{display:block}.copy{padding:36px 0 0}.hero:before{mask-image:linear-gradient(transparent 24%,#000 75%)}.label{font-size:11px}h1{font-size:clamp(41px,11.9vw,80px);margin:20px 0}h1 em{display:inline}.slogan{font-size:20px}.slogan .cn{font-size:13px}.actions{margin-top:19px;gap:10px}.stage figure{padding:6px 0 20px}#art{height:clamp(260px,72vw,385px)}.caption strong{font-size:19px}.caption small{font-size:11px}.caption .number{display:inline;font-size:10px;margin-right:5px}.head h2{font-size:30px}.head span{font-size:15px;margin-left:7px}.head{margin-bottom:20px}section.wrap{padding:32px 0}.list a{font-size:19px;gap:12px}.list .cn{font-size:13px}.card .number{font-size:10px}.card small{font-size:12px}h3{font-size:21px}h3 span{display:block;margin:4px 0}.card canvas{aspect-ratio:1.45}.head a{font-size:13px}footer .row{flex-wrap:wrap;gap:10px}}
+@media(max-width:730px){header .row{height:63px;gap:0}.brand{font-size:20px;gap:5px}.brand svg{width:29px}.tools .icon{width:35px}#lang{font-size:12px;padding:0 8px}.stage{display:block}.copy{padding:36px 0 0}.hero:before{mask-image:linear-gradient(transparent 24%,#000 75%)}.label{font-size:11px}h1{font-size:clamp(41px,11.9vw,80px);margin:20px 0}h1 em{display:inline}.slogan{font-size:20px}.slogan .cn{font-size:13px}.actions{margin-top:19px;gap:10px}.stage figure{padding:6px 0 20px}#art{height:clamp(260px,72vw,385px)}.caption strong{font-size:19px}.caption small{font-size:11px}.caption .number{display:block;font-size:10px;margin-right:5px}.head h2{font-size:30px}.head span{font-size:15px;margin-left:7px}.head{margin-bottom:20px}section.wrap{padding:32px 0}.list a{font-size:19px;gap:12px}.list .cn{font-size:13px}.card .number{font-size:10px}.card small{font-size:12px}h3{font-size:21px}h3 span{display:block;margin:4px 0}.card canvas{aspect-ratio:1.45}.head a{font-size:13px}footer .row{flex-wrap:wrap;gap:10px}}
 @media(max-width:370px){.brand{font-size:17px}.brand svg{width:24px}.caption .number{display:none}.card .number{letter-spacing:.02em}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}html{scroll-behavior:auto}*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 #results button{display:block;width:100%;padding:12px 8px;text-align:left;border-bottom:1px solid var(--line)}
 .en .pop small.cn{display:none}
 .caption strong .cn{font-size: .8em;color:var(--dim);margin-left:4px}
@@ -74,13 +74,18 @@ dialog input{width:100%;background:var(--bg);border:1px solid var(--line);paddin
 @media(max-width:730px){#modelTitle{min-height:74px}.caption strong{font-size:17px}}
 @media(max-width:540px){.caption{display:grid;grid-template-columns:1fr auto}.caption strong .cn{display:block;margin:2px 0}.caption #modelTitle small{max-width:none}#modelTitle{min-height:92px}}
 @media(max-width:370px){.caption strong{font-size:16px}.controls .icon{width:33px}.head h2{font-size:26px}.card h3{font-size:18px}.list a{gap:7px;font-size:17px}}
+
+@media(min-width:881px) and (max-width:1180px){.card h3 span{display:block;margin:5px 0}.card .number{font-size:10px}.card small{font-size:12px}}
+@media(max-width:880px){.card:last-child{grid-column:1/-1}.card:last-child canvas{aspect-ratio:3.1}}
+@media(max-width:1100px){.hint .cn{display:none}}
+@media(max-width:540px){.caption small .cn{display:block}.caption{align-items:flex-start}#modelTitle{min-height:114px}.caption .number{display:block}.controls{margin-top:4px}}
 </style>
 </head>
 <body>
 <header><div class="wrap row">
 <a class="brand" href="#home"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 7Q12 4 20 13Q28 4 37 7V32Q27 29 20 36Q13 29 3 32Z M20 13V36 M7 12Q14 12 20 20Q26 12 33 12 M7 18Q14 18 20 26Q26 18 33 18 M7 24Q14 24 20 32Q26 24 33 24"/><circle cx="20" cy="4" r="3" fill="var(--accent)" stroke="none"/></svg>Chris’s Utopia</a>
 <nav id="nav" aria-label="Main">
-<div class="menu"><button aria-expanded="false">Subjects <svg viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></button><div class="pop" hidden><a href="#subjects">All subjects <small>全部学科</small></a><a href="#physics">Physics <small>物理课程</small></a><div id="modelLinks"></div></div></div>
+<div class="menu"><button aria-expanded="false">Subjects <svg viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></button><div class="pop" hidden><a href="#subjects">All subjects <small>全部学科</small></a><div id="modelLinks"></div></div></div>
 <a data-path="labs.html#all">Interactive</a>
 <div class="menu"><button aria-expanded="false">Practice <svg viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></button><div class="pop" hidden id="practice"></div></div>
 <div class="menu"><button aria-expanded="false">Revision <svg viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></button><div class="pop" hidden id="revision"></div></div>
@@ -97,7 +102,7 @@ dialog input{width:100%;background:var(--bg);border:1px solid var(--line);paddin
 <div class="label">Cambridge IGCSE &amp; A Level</div>
 <h1>Chris’s <em>Utopia</em></h1>
 <p class="slogan">A place for every curious mind.<span class="cn">让每一个好奇的学生，都能自由探索。</span></p>
-<div class="actions"><a href="#subjects" class="action">Explore subjects <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a href="#physics" class="action"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></svg>Start learning</a></div>
+<div class="actions"><a href="#subjects" class="action">Explore subjects <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a href="#physics" class="action"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></svg>Physics courses</a></div>
 </div>
 <figure id="display"><div class="hint"><svg viewBox="0 0 24 24"><path d="M4 10a9 6 0 1 1 0 4m-1-9v6h6"/></svg>Drag to rotate <span class="cn">拖动旋转</span></div><canvas id="art" tabindex="0" aria-label="Rotate model using arrow keys or drag"></canvas>
 <figcaption class="caption"><div id="modelTitle" aria-live="polite"></div><div class="controls"><button class="icon" aria-label="Previous model" id="prev"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button class="icon" id="pause"></button><button class="icon" id="next" aria-label="Next model"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div></figcaption>
@@ -115,9 +120,10 @@ const site=location.protocol==='file:'?'https://chrisyangphysics.github.io/':'./
 const arrow='<svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>';
 const models=[
  ['Mathematics','数学','Trefoil knot','三叶结','#e7ecf6','#345dbc','Three crossings, one continuous loop.','一条闭合曲线，三个交叉点。'],
- ['Physics','物理','Atomic model','原子模型','#dceee8','#007965','A schematic model of an atom.','示意模型，轨道不代表电子的实际路径。'],
- ['Chemistry','化学','Methane','甲烷分子','#f0e7f6','#83459c','The H–C–H angle is about 109.5°.','四个碳氢键构成正四面体，键角约为 109.5°。'],
- ['Biology','生物','DNA double helix','DNA 双螺旋','#e7efdb','#56772f','Base pairs connect the two strands.','碱基对连接两条链。']
+ ['Physics','物理','Atomic model','原子模型','#dceee8','#007965','Electron paths are illustrative.','示意模型，轨道不代表电子的实际路径。'],
+ ['Chemistry','化学','NaCl lattice','氯化钠晶格','#f0e7f6','#83459c','Na⁺ and Cl⁻ alternate in three dimensions.','钠离子和氯离子在空间中交替排列。'],
+ ['Biology','生物','DNA double helix','DNA 双螺旋','#e7efdb','#56772f','Base pairs connect the two strands.','碱基对连接两条链。'],
+ ['Economics','经济学','Supply & demand','供需均衡','#f8e7d3','#aa481e','Demand shifts move the equilibrium.','需求变动，均衡价格和数量随之改变。']
 ];
 const chapters=[['19','Capacitance','电容','capacitance.html#capacitance'],['22','Quantum physics','量子物理','quantum.html#home'],['23','Nuclear physics','核物理','index.html#nuclear']];
 const resources=[['IGCSE','Physics downloads','物理资料下载','downloads.html'],['A Level','Interactive labs','互动实验','labs.html#all']];
@@ -135,8 +141,7 @@ for(const [id,type] of [['practice','workbook'],['revision','cards']]){
  }).join('');
 }
 $('cards').innerHTML=models.map(([en,zh,name,sub,tint],i)=>{
- const physics=i===1;
- return '<'+(physics?'a href="#physics"':'button data-model="'+i+'"')+' class="card" style="--tint:'+tint+'"><div class="stat"><span class="number">'+(physics?'Courses':'Interactive')+'</span>'+arrow+'</div><canvas aria-hidden="true"></canvas><h3>'+en+cn(zh)+'</h3><small>'+(physics?'IGCSE & A Level':name+' '+cn(sub))+'</small></'+(physics?'a':'button')+'>'
+ return '<button data-model="'+i+'" class="card" style="--tint:'+tint+'"><div class="stat"><span class="number">Fig. 0'+(i+1)+'</span>'+arrow+'</div><canvas aria-hidden="true"></canvas><h3>'+en+cn(zh)+'</h3><small>'+name+' '+cn(sub)+'</small></button>'
 }).join('');
 $('modelLinks').innerHTML=models.map(([en,zh,name,sub],i)=>'<button data-model="'+i+'">'+en+'<small class="cn">'+sub+'</small></button>').join('');
 function menus(active){
@@ -175,108 +180,212 @@ $('query').oninput=results;$('close').onclick=()=>$('finder').close();
 $('finder').onclick=e=>{if(e.target.closest('a'))$('finder').close()};
 
 const {PI,sin,cos,hypot}=Math,T=2*PI,art=$('art'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x],unit=v=>v.map(x=>x/hypot(...v));
-function centre(t){return [(2+.96*cos(3*t))*cos(2*t),(2+.96*cos(3*t))*sin(2*t),1.35*sin(3*t)]}
-function mesh(n,m){
- const rings=[];
- for(let i=0;i<n;i++){
-  const t=T*i/n,p=centre(t),a=unit(centre(t+.001).map((x,k)=>x-p[k])),b=unit(cross(a,[0,0,1])),c=cross(a,b);
-  rings.push(Array.from({length:m},(_,j)=>p.map((x,k)=>x+.54*(cos(T*j/m)*b[k]+sin(T*j/m)*c[k]))))
- }
- return rings
-}
-const large=mesh(156,28),mini=mesh(88,16);
+const cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
+const unit=v=>{const len=hypot(...v);return v.map(x=>x/len)};
+const diff=(a,b)=>a.map((v,i)=>v-b[i]);
 let touring=true,elapsed=0;
 let model=0,angle=0,yaw=0,pitch=0,drag=null,run=!reduce.matches,visible=true,last=0,frame=0;
 const dark=()=>root.classList.contains('dark');
+
+// Closed tubes and spheres share the same surface grid. Store positions, normals
+// and pigment in object space so the light stays fixed while the object turns.
+function surface(rows,cols,sample){
+ const data=new Float32Array((rows+1)*(cols+1)*9);
+ for(let i=0;i<=rows;i++)for(let j=0;j<=cols;j++)
+  data.set(sample(i/rows,j/cols),(i*(cols+1)+j)*9);
+ return {rows,cols,data}
+}
+function tube(path,r,color,steps=100,sides=16,ref=[0,0,1]){
+ let lastU,p,b,c;
+ return surface(steps,sides,(u,v)=>{
+  if(lastU!==u){
+   lastU=u;p=path(u);
+   const a=unit(diff(path(u+.0001),path(u-.0001)));
+   b=unit(cross(a,ref));c=cross(a,b)
+  }
+  const n=b.map((x,i)=>x*cos(T*v)+c[i]*sin(T*v));
+  const pigment=typeof color==='function'?color(u,v):color;
+  return [...p.map((x,i)=>x+r*n[i]),...n,...pigment]
+ })
+}
+function rod(p,q,r,col){
+ const d=diff(q,p),ref=Math.abs(d[2])>.9*hypot(...d)?[1,0,0]:[0,0,1];
+ return tube(u=>p.map((x,i)=>x+u*d[i]),r,col,1,16,ref)
+}
+function sphere(n){
+ return surface(n,n/2,(u,v)=>{
+  const p=[cos(T*u)*sin(PI*v),sin(T*u)*sin(PI*v),cos(PI*v)];
+  return [...p,...p,1,1,1]
+ })
+}
+const pearl=sphere(32),bead=sphere(18);
+const blue=[30,118,159],teal=[20,163,147],coral=[248,102,54],gold=[244,170,47];
+const knot=t=>[sin(T*t)+2*sin(2*T*t),cos(T*t)-2*cos(2*T*t),-1.05*sin(3*T*t)];
+const trefoil=tube(knot,.46,(u,v)=>{
+ const a=.5+.5*cos(T*u+.9);
+ const line=Number.isInteger(v*8) ? .9 : 1;
+ return [26+12*a,97+98*a,177-7*a].map(x=>x*line)
+},216,48);
+function orbit(i,u){
+ const a=i*PI/3+.15,r=2.68+.23*i,x=r*cos(u),y=r*.44*sin(u);
+ return [x*cos(a)-y*sin(a),x*sin(a)+y*cos(a),r*Math.sqrt(1-.44**2)*sin(u)*(i===1?-1:1)]
+}
+const tracks=[0,1,2].map(i=>tube(u=>orbit(i,T*u),.028,[35,149,149],128,10));
+const lattice=[];
+for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){
+ const p=[x*1.43,y*1.43,z*1.43];
+ p.forEach((v,i)=>{if(v<1)lattice.push(rod(p,p.map((w,j)=>w+(i===j?1.43:0)),.047,[150,129,185]))})
+}
+const helix=[],bases=[[240,123,66],[247,182,51],[85,169,123],[79,134,201]];
+const strand=(u,s)=>[(u-.5)*6.36,cos(T*2*u+s)*.95,sin(T*2*u+s)*.95];
+for(const s of [0,PI]){
+ helix.push(tube(u=>strand(u,s),.128,s?blue:teal,144,16,[1,0,0]));
+ for(let i=0;i<=20;i++){
+  const p=strand(i/20,s),j=[0,3,1,0,2,3,2][i%7]^(s?1:0);
+  helix.push(rod(p,[p[0],0,0],.077,bases[j]))
+ }
+}
+
+// A small depth buffer works offline even with GPU acceleration disabled.
+// Sample at a higher resolution for clean silhouettes and thin orbit lines.
+const buffer=document.createElement('canvas'),ctx=buffer.getContext('2d');
+let raster,depth,size=0;
+const verts=new Float32Array(trefoil.data.length);
+function triangle(i,j,k){
+ const a=verts,x=a[i],y=a[i+1],bx=a[j]-x,by=a[j+1]-y,cx=a[k]-x,cy=a[k+1]-y;
+ const det=bx*cy-by*cx;
+ if(det<=.00001)return;
+ const l=Math.max(0,Math.ceil(x+Math.min(0,bx,cx))),r=Math.min(size-1,Math.floor(x+Math.max(0,bx,cx)));
+ const top=Math.max(0,Math.ceil(y+Math.min(0,by,cy))),bottom=Math.min(size-1,Math.floor(y+Math.max(0,by,cy)));
+ const pixels=raster.data,inv=1/det;
+ for(let row=top;row<=bottom;row++){
+  let u=(l-x)*cy-(row-y)*cx,v=(row-y)*bx-(l-x)*by;
+  for(let col=l,index=row*size+l;col<=r;col++,index++,u+=cy,v-=by){
+   if(u<0||v<0||u+v>det)continue;
+   const b=u*inv,c=v*inv,h=1-b-c,z=h*a[i+2]+b*a[j+2]+c*a[k+2];
+   if(z<=depth[index])continue;
+   depth[index]=z;
+   const q=index*4;
+   for(let ch=0;ch<3;ch++)pixels[q+ch]=h*a[i+3+ch]+b*a[j+3+ch]+c*a[k+3+ch];
+   pixels[q+3]=255
+  }
+ }
+}
+function rotation(x,y,z){
+ const a=cos(x),b=sin(x),c=cos(y),d=sin(y),e=cos(z),f=sin(z);
+ return ([X,Y,Z])=>{
+  const v=a*Y-b*Z,w=b*Y+a*Z,u=c*X+d*w;
+  return [e*u-f*v,f*u+e*v,c*w-d*X]
+ }
+}
+function pose(k,t){
+ switch(k){
+  case 0:return rotation(.16+.38*sin(t*1.6),.36*sin(t),-.24+.66*t);
+  case 1:return rotation(.12+.26*sin(t*1.5),-.72*t,.12*cos(t));
+  case 2:return rotation(.39+.22*sin(1.7*t),.63+.92*t,-.09+.13*sin(t*2));
+  case 3:return rotation(-1.8*t,.22*sin(1.4*t),.87+.11*cos(t*1.7));
+  case 4:return rotation(.07+.06*sin(t*2),.18*cos(2*t),0)
+ }
+}
 function paint(canvas,k,t=0,small=false){
  const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio,2),night=dark();
  if(!w||!h)return;
  if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
  const g=canvas.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
- const scale=Math.min(w/8.2,h/8.1)*(small?.96:1),ay=(small?0:yaw)+t,ax=(small?0:pitch)+[.27,.32,-.26,.16][k],az=[-.42,.25,.17,-.52][k];
- const cy=cos(ay),sy=sin(ay),cx=cos(ax),sx=sin(ax),cz=cos(az),sz=sin(az);
- function project([x,y,z]){
-  const u=cy*x+sy*z,v=cy*z-sy*x,r=cx*y-sx*v,s=sx*y+cx*v;
-  return [(cz*u-sz*r)*scale,(sz*u+cz*r)*scale,s]
- }
  g.translate(w*.5,h*.5);
- function stroke(a,b,c,width){g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.strokeStyle=c;g.lineWidth=width;g.stroke()}
- function ball([x,y],r,col){
-  r*=scale;const grad=g.createRadialGradient(x-r*.36,y-r*.45,r*.02,x,y,r);
-  grad.addColorStop(0,'#ffffff');grad.addColorStop(.36,col);grad.addColorStop(1,'#092938');
-  g.fillStyle=grad;g.beginPath();g.arc(x,y,r,0,T);g.fill()
+ const edge=Math.min(w,h),target=Math.min(1024,Math.ceil(edge*2));
+ if(target!==size){
+  size=buffer.width=buffer.height=target;
+  raster=ctx.createImageData(size,size);depth=new Float32Array(size*size)
+ }else{raster.data.fill(0);depth.fill(0)}
+ const turn=pose(k,t),hand=rotation(small?0:pitch,small?0:yaw,0);
+ const transform=p=>hand(turn(p)),[a,b,c]=[[1,0,0],[0,1,0],[0,0,1]].map(transform);
+ const scale=size/(k===2?6.96:small?7.65:8.1),eye=13;
+ function render({data,rows,cols},offset=[0,0,0],radius=1,color=null){
+  for(let i=0,j=0;i<data.length;i+=9,j+=6){
+   const x=data[i]*radius+offset[0],y=data[i+1]*radius+offset[1],z=data[i+2]*radius+offset[2];
+   const Z=a[2]*x+b[2]*y+c[2]*z,f=eye/(eye-Z);
+   verts[j]=size*.5+scale*f*(a[0]*x+b[0]*y+c[0]*z);
+   verts[j+1]=size*.5-scale*f*(a[1]*x+b[1]*y+c[1]*z);
+   verts[j+2]=f;
+   const X=data[i+3],Y=data[i+4],N=data[i+5];
+   const nx=a[0]*X+b[0]*Y+c[0]*N,ny=a[1]*X+b[1]*Y+c[1]*N,nz=a[2]*X+b[2]*Y+c[2]*N;
+   const light=Math.max(0,-.45*nx+.68*ny+.58*nz);
+   const gloss=Math.max(0,-.25*nx+.38*ny+.89*nz);
+   const rim=Math.max(0,.75*nx-.48*ny-.45*nz);
+   const value=(.53+.59*light+.24*rim)*(1+.066*Z)+(night?.09:0);
+   const shine=92*gloss**28+23*light**5+30*rim**4;
+   for(let ch=0;ch<3;ch++)verts[j+3+ch]=(color?color[ch]:data[i+6+ch])*value+shine
+  }
+  const step=(cols+1)*6;
+  for(let i=0;i<rows;i++)for(let j=i*step;j<i*step+cols*6;j+=6){
+   triangle(j,j+step,j+6);triangle(j+6,j+step,j+step+6)
+  }
  }
+ const ball=(p,r,col)=>render(small||r<.18?bead:pearl,p,r,col);
+ const labels=[];
+ if(k===0)render(trefoil);
+ if(k===1){
+  tracks.forEach((track,i)=>{
+   render(track);
+   const u=[.6,2.6,4.3][i]+t*[3.3,-2.55,2.04][i];
+   ball(orbit(i,u),.18,coral)
+  });
+  for(let i=0;i<7;i++){
+   const p=i<5?[.67*cos(i*T/5),.67*sin(i*T/5),0]:[0,0,i===5?.58:-.58];
+   ball(p,.445,i%2?coral:blue)
+  }
+ }
+ if(k===2){
+  lattice.forEach(mesh=>render(mesh));
+  for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){
+   const chloride=(x+y+z)%2===0;
+   ball([1.43*x,1.43*y,1.43*z],chloride?.435:.29,chloride?[136,97,190]:[58,190,166])
+  }
+ }
+ if(k===3){
+  helix.forEach(mesh=>render(mesh));
+  for(const s of [0,PI])for(let j=0;j<=20;j++)ball(strand(j/20,s),.161,s?blue:teal)
+ }
+ if(k===4)market(t,render,ball,labels,night);
  if(!small){
-  g.save();g.strokeStyle=night?'#9fcdc54a':'#1a68684a';g.lineWidth=.85;
-  const radius=Math.min(w*.43,h*.451);
+  g.save();g.strokeStyle=night?'#9fcdc54a':'#1a686839';g.lineWidth=.85;
+  const radius=edge*.445;
   g.beginPath();g.arc(0,0,radius,0,T);g.stroke();
   for(let i=0;i<120;i++){
-   const l=i%10?3:9;
-   g.beginPath();g.moveTo(radius+5,0);g.lineTo(radius+5+l,0);g.stroke();g.rotate(T/120)
+   const l=i%10?3:8;
+   g.beginPath();g.moveTo(radius+4,0);g.lineTo(radius+4+l,0);g.stroke();g.rotate(T/120)
   }
-  g.setLineDash([3,5]);g.beginPath();g.ellipse(0,0,w*.476,h*.29,-.38,0,T);g.stroke();g.restore();
-  for(const p of [t*.64+.2,t*.64+PI+.5]){
-   const x=w*.476*cos(p),y=h*.29*sin(p);
-   g.beginPath();g.arc(x*cos(.38)+y*sin(.38),-x*sin(.38)+y*cos(.38),4,0,T);g.fillStyle=night?'#ffa27c':'#c24920';g.fill()
-  }
+  g.restore()
  }
- if(k===0){
-  const rows=(small?mini:large).map(row=>row.map(project)),faces=[];
-  rows.forEach((row,i)=>{
-   const next=rows[(i+1)%rows.length];
-   row.forEach((a,j)=>{
-    const l=(j+1)%row.length,b=next[j],c=next[l],e=row[l];
-    const area=(b[0]-a[0])*(e[1]-a[1])-(b[1]-a[1])*(e[0]-a[0]);
-    if(area<0)return;
-    faces.push([a,b,c,e,(a[2]+b[2]+c[2]+e[2])/4,i/rows.length,j/row.length,area])
-   })
-  });
-  faces.sort((a,b)=>a[4]-b[4]);g.lineJoin='round';
-  for(const [a,b,c,e,z,i,j,area] of faces){
-   const hue=(night?170:172)+42*(.5+.5*cos(T*i+1.4)),light=night?33:56;
-   const lum=light+9*z+9*sin(T*j-1.2);
-   g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.lineTo(e[0],e[1]);g.closePath();
-   g.fillStyle='hsl('+hue+' 55% '+Math.min(92,lum+14)+'%)';g.fill();
-   g.strokeStyle='hsl('+hue+' 68% '+Math.max(18,lum-24)+'%)';g.lineWidth=small?.48:.68;g.stroke()
-  }
- }else{
-  const parts=[],add=(p,r,color)=>{const a=project(p);parts.push([a[2],()=>ball(a,r,color)])};
-  function rod(p,q,color,width){
-   const a=project(p),b=project(q);
-   parts.push([.5*(a[2]+b[2]),()=>stroke(a,b,color,width*scale)])
-  }
-  const blue='#479bb4',red='#ff7741',mint='#42c5ac',violet='#a37bc9';
-  if(k===1){
-   for(let i=0;i<3;i++){
-    const point=u=>[3.28*cos(u)*cos(i*PI/3)-1.18*sin(u)*sin(i*PI/3),3.28*cos(u)*sin(i*PI/3)+1.18*sin(u)*cos(i*PI/3),.55*sin(u)];
-    for(let j=0;j<120;j++)rod(point(T*j/120),point(T*(j+1)/120),night?'#71d9ce':'#147469',.033);
-    add(point(i*1.95+.4+3*t),.176,red)
-   }
-   for(let i=0;i<14;i++){const a=i*2.4,y=i/7-.93,b=Math.sqrt(1-y*y)*.64;add([cos(a)*b,y*.64,sin(a)*b],.4,i%2?blue:red)}
-  }else if(k===2){
-   for(const p of [[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]]){
-    const q=p.map(x=>x*1.57);
-    for(let j=0;j<12;j++)rod(q.map(x=>x*j/12),q.map(x=>x*(j+1)/12),night?'#a596ca':'#725884',.19);
-    add(q,.52,violet)
-   }
-   add([0,0,0],.9,'#486084')
-  }else{
-   const strand=(j,s)=>[(j-36)*.087,cos(j*.18+s)*.94,sin(j*.18+s)*.94];
-   for(let j=0;j<=72;j++){
-    for(const s of [0,PI]){
-     const p=strand(j,s);
-     if(j)rod(strand(j-1,s),p,s?blue:mint,.105);
-     add(p,j%3?.072:.14,s?blue:mint);
-     if(j%3===0)rod(p,[p[0],0,0],(j%2===0)===!!s?'#df763d':'#bc973c',.09)
-    }
-   }
-  }
-  parts.sort((a,b)=>a[0]-b[0]).forEach(p=>p[1]())
+ ctx.putImageData(raster,0,0);g.imageSmoothingQuality='high';
+ g.drawImage(buffer,-edge/2,-edge/2,edge,edge);
+ if(!small)for(const [name,p,color] of labels){
+  const [x,y,z]=transform(p),s=edge/8.1*eye/(eye-z);
+  g.fillStyle=color;g.textAlign='center';g.textBaseline='middle';g.font='italic bold '+Math.max(14,edge*.046)+'px Georgia';
+  g.fillText(name,x*s,-y*s)
  }
 }
+function market(t,render,ball,labels,night){
+ const ink=night?[158,204,199]:[49,84,88],text=night?'#d9f9ee':'#234848';
+ const line=(a,b,r,c)=>{render(rod(a,b,r,c));ball(a,r,c);ball(b,r,c)};
+ const point=(x,y)=>[x,y,0],origin=point(-2.16,-2);
+ line(origin,point(-2.16,2.32),.035,ink);line(origin,point(2.49,-2),.035,ink);
+ const slope=.77,shift=.7*sin(2.25*t),x=shift/(2*slope),y=slope*x;
+ for(let j=0;j<2;j++){
+  const at=u=>point(j?x:-2.16+u*(x+2.16),j?-2+u*(y+2):y);
+  for(let i=0;i<9;i++)render(rod(at(i/9),at((i+.52)/9),.016,ink))
+ }
+ const supply=u=>point(u,slope*u);
+ line(supply(-1.73),supply(2.03),.071,teal);
+ const demand=u=>point(u+x,shift-slope*(u+x));
+ line(demand(-1.53),demand(1.53),.071,coral);
+ ball(point(x,y),.22,gold);
+ labels.push(['P',point(-2.16,2.61),text],['Q',point(2.79,-2),text],
+  ['S',point(2.27,1.83),night?'#7ce4ce':'#007569'],['D',point(x+1.88,y-1.18),night?'#ffa689':'#b84121'],['E',point(x,y+.5),text])
+}
 function draw(){paint(art,model,angle)}
-function redraw(){draw();document.querySelectorAll('.card canvas').forEach((c,i)=>paint(c,i,0,true))}
+function redraw(){document.querySelectorAll('.card canvas').forEach((c,i)=>paint(c,i,0,true));draw()}
 function tick(now){
  frame=0;if(!visible||!run||document.hidden||drag)return;
  if(now-last>=32){const dt=Math.min(64,now-last);last=now;angle+=dt*.00024;elapsed+=dt;if(touring&&elapsed>=11000){elapsed=0;show(model+1,true)}else draw()}
@@ -291,16 +400,25 @@ function show(n,auto=false){
  if(!auto)touring=false;
  model=(n+models.length)%models.length;angle=pitch=yaw=0;
  const [name,zh,en,sub,tint,col,idea,description]=models[model];
- $('modelTitle').innerHTML='<span class="number">Fig. 0'+(model+1)+'</span><strong>'+en+' '+cn(sub)+'</strong><small>'+idea+' '+cn(description)+'</small>';
- art.setAttribute('aria-label',en+'. Drag or use arrow keys to rotate.');
+ $('modelTitle').innerHTML='<span class="number">0'+(model+1)+' · '+name+'</span><strong>'+en+' '+cn(sub)+'</strong><small>'+idea+' '+cn(description)+'</small>';
+ art.setAttribute('aria-label',name+' · '+en+'. Drag or use arrow keys to rotate.');
  draw()
 }
 $('prev').onclick=()=>show(model-1);$('next').onclick=()=>show(model+1);
 $('pause').onclick=()=>play(!run);
 art.onpointerdown=e=>{touring=false;art.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
-art.onpointermove=e=>{if(drag){yaw+=(e.clientX-drag[0])*.012;pitch-=(e.clientY-drag[1])*.012;drag=[e.clientX,e.clientY];draw()}};
+function rotate(dx,dy){
+ yaw+=dx;pitch+=dy;
+ // Keep labels legible and axes in order on the economics diagram.
+ if(model===4){
+  yaw=Math.max(-.48,Math.min(.48,yaw));
+  pitch=Math.max(-.35,Math.min(.35,pitch))
+ }
+ draw()
+}
+art.onpointermove=e=>{if(drag){rotate((e.clientX-drag[0])*.012,(e.clientY-drag[1])*.012);drag=[e.clientX,e.clientY]}};
 art.onlostpointercapture=()=>{drag=null;animate()};
-art.onkeydown=e=>{if(e.key.startsWith('Arrow')){touring=false;e.preventDefault();yaw+=({ArrowRight:.14,ArrowLeft:-.14}[e.key]||0);pitch+=({ArrowUp:.14,ArrowDown:-.14}[e.key]||0);draw()}};
+art.onkeydown=e=>{if(e.key.startsWith('Arrow')){touring=false;e.preventDefault();rotate({ArrowRight:.14,ArrowLeft:-.14}[e.key]||0,{ArrowUp:-.14,ArrowDown:.14}[e.key]||0)}};
 function checkView(){const bounds=art.getBoundingClientRect();visible=bounds.bottom>0&&bounds.top<innerHeight;animate()}
 window.addEventListener('scroll',checkView,{passive:true});
 window.addEventListener('resize',checkView);
@@ -312,5 +430,5 @@ $('lang').onclick=()=>{const hide=!root.classList.contains('en');language(hide);
 $('theme').onclick=()=>{root.classList.toggle('dark');pref('theme',dark()?'dark':'light');redraw()};
 root.classList.toggle('dark',pref('theme')==='dark');language(pref('zh')==='0');
 new ResizeObserver(redraw).observe(art);
-show(0,true);redraw();play(run);
+show(0,true);play(run);
 </script></body></html>
