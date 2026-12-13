@@ -197,6 +197,10 @@ class Viewer{
   const e1=this.proj(vadd(tip,vmul(side,.12))),e2=this.proj(vadd(tip,vmul(side,-.12)));
   this.items.push([z,g=>{g.fillStyle=rgba(col,.22);g.strokeStyle=rgba(col,.55);g.lineWidth=1;g.beginPath();g.ellipse(x,y,R,R*.82,0,0,T);g.fill();g.stroke();g.fillStyle=col;for(const e of [e1,e2]){g.beginPath();g.arc(e[0],e[1],max(1.6,.05*k),0,T);g.fill()}}])
  }
+ poly(pts,fill,alpha=1,stroke,z){
+  const P=pts.map(p=>this.proj(p));
+  this.items.push([z??P.reduce((s,p)=>s+p[2],0)/P.length,g=>{g.globalAlpha=alpha;g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=fill;g.fill();if(stroke){g.globalAlpha=1;g.strokeStyle=stroke;g.lineWidth=1;g.stroke()}g.globalAlpha=1}])
+ }
  text(p,s,col,dx=0,dy=0,font='600 15px Georgia,serif',bg){
   const [x,y]=this.proj(p);
   this.labels.push(g=>{g.font=font;g.textAlign='center';g.textBaseline='middle';
@@ -511,12 +515,12 @@ function makeBulk(sub){
  for(let i=0;i<n;i++){p.push(sites[i].slice());vel.push([0,0,0])}
  return {sites,p,vel,n}
 }
-function stepBulk(b,sub,dt){
- const st=stateOf(sub,imfState.temp),K=(imfState.temp+273.15)/300,R=.088,lim=.92-R;
+function stepBulk(b,sub,dt,temp=imfState.temp){
+ const st=stateOf(sub,temp),K=(temp+273.15)/300,R=.088,lim=.92-R;
  for(let i=0;i<b.n;i++){
   const p=b.p[i],v=b.vel[i];
   if(st==='solid'){
-   const amp=.012+.028*min(1,max(0,(imfState.temp-sub.mp+60)/60));
+   const amp=.012+.028*min(1,max(0,(temp-sub.mp+60)/60));
    for(let k=0;k<3;k++){p[k]+=(b.sites[i][k]+(random()-.5)*amp*2-p[k])*min(1,dt*10);v[k]=0}
    continue
   }
