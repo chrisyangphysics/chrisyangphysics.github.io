@@ -364,7 +364,7 @@ function render(){
    $('app').innerHTML=`<article class="wrap sheet course-lesson">${courseUI.lessonHead(19,i)}<div id="experiment"></div>${courseUI.lessonFoot(19,i,checks[i])}</article>`;
    if(inLibrary){
      document.querySelector('.lesson-meta').innerHTML=`<a href="#all">← ${pair('All experiments','全部实验')}</a><a href="capacitance.html">${pair('Capacitance','电容')} ↗</a>`;
-     document.querySelector('.lesson-next').innerHTML=`<a href="#all">← ${pair('Lab','实验室')}</a><a href="index.html#workbook-19">${pair('Workbook','练习册')} →</a>`;
+     document.querySelector('.lesson-next').innerHTML=`<a href="#all">← ${pair('Lab','实验室')}</a><a href="nuclear.html#workbook-19">${pair('Workbook','练习册')} →</a>`;
    }
    cleanup=experiments[i]();
  }

@@ -1,6 +1,6 @@
 # Chris’s Utopia · 跨电脑交接
 
-先读 [README](README.md) 的协作规则。当前正式站为 [Physics Lab](https://chrisyangphysics.github.io/)，由 `main` 发布。多学科首页尚未上线。最新开发记录请查看 [preview 上的 HANDOFF](https://github.com/chrisyangphysics/chrisyangphysics.github.io/blob/preview/HANDOFF.md) 和 [提交历史](https://github.com/chrisyangphysics/chrisyangphysics.github.io/commits/preview/)。
+先读 [README](README.md) 的协作规则。以 [正式分支](https://github.com/chrisyangphysics/chrisyangphysics.github.io/tree/main) 和 [部署记录](https://github.com/chrisyangphysics/chrisyangphysics.github.io/deployments/github-pages) 核对上线版本。以下记录按时间追加，以最后一条为准。
 
 ## 2026-12-13 · 多学科首页第一版
 
@@ -20,7 +20,7 @@ git log -1 --oneline -- home.html
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-浏览器打开 [本地首页](http://127.0.0.1:8000/home.html)。也可以直接双击 `home.html`，此时物理课程链接指向正式网站。GitHub 分支页面只展示源码。
+浏览器打开 [本地首页](http://127.0.0.1:8000/home.html)。也可在完整的项目目录双击 `index.html` 预览。GitHub 分支页面只展示源码。
 
 ## 下一次交接
 
@@ -49,3 +49,10 @@ python3 -m http.server 8000 --bind 127.0.0.1
 - 第二批（同一页面，新增 `chemistry-more.js`）：03 族趋势（第 17 族 F₂→At₂ 熔沸点，At₂ 为预测值；14–17 族氢化物熔/沸点折线图，标出 H₂O“无氢键时的预期值”，点任一点打开该物质的微观模型和 25 °C 宏观状态，附数据表）；04 水与氢键（冰的四面体氢键网络、液态水氢键动态断裂并实时计数、冰浮在水面的宏观模型、密度/体积/氢键数对比；粘度落球、挥发性蒸发、溶解性分层三个小动画）。原“总结”改为 05。图表配色已用 dataviz 校验脚本通过浅色和深色检查，四个系列另有形状区分并直接标注。
 - 验证：1366 与 390 宽度、深色模式、熔点/沸点切换、两组数据、微观/宏观切换，无控制台错误。熔点图上 NH₃ 和 HF 的点几乎重合，鼠标只能点到上层那个，可用键盘 Tab 或切到沸点图选。
 - 还可做（未做）：极性分子在电场中转向、自己搭分子（VSEPR）、每节后的 CIE 选择题。
+
+## 2026-12-14 · Chris’s Utopia 首次整合发布
+
+- 整合 `preview` 的金币雨版本 `c09811e` 和 [化学 PR #1](https://github.com/chrisyangphysics/chrisyangphysics.github.io/pull/1) 的 `424c405`。发布目标为 `main`，查看 [本次首页提交历史](https://github.com/chrisyangphysics/chrisyangphysics.github.io/commits/main/index.html)。
+- 首页现为 `index.html`。旧 `home.html` 兼容预览书签。核物理、练习与知识卡片迁至 `nuclear.html`。旧物理链接按原锚点跳转。物理与化学可从首页独立进入。首页课程、模型、搜索和导航在同一文件，改动前协调。
+- 化学极性、分子间作用力、族趋势、氢键与总结已接入。保留化学图表部分数据点重叠的已知限制，可通过键盘选择。其他三科尚无课程。登录未实现。
+- 验证覆盖五种首页宽度、化学目录与关键词搜索、17 个旧书签、物理课程与资料链接、主题和双语。发布验收从根网址进入，检查化学、核物理、练习和资料，确认 Pages 已完成部署。
