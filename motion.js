@@ -80,6 +80,7 @@ const courseUI=(()=>{
  <div id="options" hidden>${topicColumn(19)}${topicColumn(22)}${topicColumn(23)}</div></div>
  <a id="labHub" href="labs.html#all">${pair("Lab","实验室")}</a>
  <a id="workbook">${pair('Workbook','练习册')}</a><a id="cards">${pair('Flashcards','知识卡片')}</a>
+ <a id="downloads" href="downloads.html"><span class="dl-long">Downloads</span><span class="dl-short">Files</span> ${zh("资料下载")}</a>
  </div>
  <div class="course-tools"><button id="lang" role="switch" aria-label="中文辅助">中文 <i></i></button>
  <button id="theme" aria-label="Switch theme">${themeIcon()}</button></div></div>`;
@@ -94,7 +95,11 @@ const courseUI=(()=>{
      id(key).href=study(key,topic);
      id(key).classList.toggle('active',slug===key+'-'+topic);
    }
-   id('labHub').classList.toggle('active',!current);
+   id('labHub').classList.toggle('active',bar.dataset.topic==='lab');
+   if(bar.dataset.topic==='downloads'){
+     id('downloads').classList.add('active');
+     id('downloads').setAttribute('aria-current','page');
+   }
    id('chapters').classList.toggle('active',current&&!/^(cards|workbook)-/.test(slug));
    for(const link of id('options').querySelectorAll('a')){
      if(link.hash==='#'+slug)link.setAttribute('aria-current','page');

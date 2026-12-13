@@ -171,3 +171,17 @@ body .lesson-head h1,.sheet.course-lesson .lesson-head h1{font:400 clamp(34px,4v
  .study-nav .controls .chip{font-size:13px;padding:10px 7px}
  .lab-heading .adjacent{gap:8px 16px}
 }
+
+/* Make room for the fifth navigation link. */
+.course-nav .dl-short{display:none}
+@media(max-width:1220px){
+ .course-nav{gap:20px}.course-nav .zh{display:none}#options .zh{display:inline}
+}
+@media(max-width:890px){
+ .course-nav{gap:10px;font-size:14px}
+ .course-nav .dl-long{display:none}.course-nav .dl-short{display:inline}
+}
+@media(max-width:760px){
+ .course-nav{gap:3px;font-size:clamp(12px,3.65vw,15px)}
+ .course-nav #chapters{gap:2px}.course-nav #chapters svg{width:13px}
+}
