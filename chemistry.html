@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Polarity &amp; intermolecular forces · Chemistry · Chris’s Utopia</title>
+<meta name="description" content="Interactive 3D models: molecular shape, bond polarity, polar vs non-polar molecules, and id–id, pd–pd and hydrogen bonding with macro and micro views.">
+<script>
+(function(){try{var k='caie.9702.22.',r=document.documentElement;r.classList.toggle('dark',localStorage.getItem(k+'theme')==='dark');r.classList.toggle('en',localStorage.getItem(k+'zh')==='0')}catch(e){}})();
+</script>
+<link rel="stylesheet" href="chemistry.css?v=1">
+<script defer src="site-stats.js"></script>
+</head>
+<body>
+<a class="skip" href="#shape">Skip to content</a>
+<header><div class="wrap">
+<a class="brand" href="home.html"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 7Q12 4 20 13Q28 4 37 7V32Q27 29 20 36Q13 29 3 32Z M20 13V36 M7 12Q14 12 20 20Q26 12 33 12 M7 18Q14 18 20 26Q26 18 33 18 M7 24Q14 24 20 32Q26 24 33 24"/><circle cx="20" cy="4" r="3" fill="var(--accent)" stroke="none"/></svg>Chris’s Utopia</a>
+<nav aria-label="Page sections"><a href="#shape">Shape &amp; polarity</a><a href="#imf">Intermolecular forces</a><a href="#summary">Summary</a></nav>
+<div class="tools"><button id="lang" aria-label="中文辅助" aria-pressed="true">中 / EN</button>
+<button id="theme" class="icon" aria-label="Switch theme"><svg id="moon" viewBox="0 0 24 24"><path d="M21 14A9.3 9.3 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z"/></svg><svg id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></button></div>
+</div></header>
+<main>
+<div class="hero"><div class="wrap">
+<div class="label">Chemistry · AS Level 9701 · Chemical bonding</div>
+<h1>Shape, polarity &amp; <em>intermolecular forces</em></h1>
+<p class="lead">Why is water a liquid while H₂S is a gas? Follow one idea from electronegativity all the way to boiling points.<span class="cn">为什么水是液体，而 H₂S 是气体？从电负性一路推到熔沸点。</span></p>
+<ol class="flow">
+<li><a href="#shape">Electronegativity<small class="cn">电负性</small></a></li>
+<li><a href="#shape">Bond polarity<small class="cn">键的极性</small></a></li>
+<li><a href="#shape">Shape<small class="cn">分子形状</small></a></li>
+<li><a href="#shape">Polar molecule?<small class="cn">分子极性</small></a></li>
+<li><a href="#imf">IMF type<small class="cn">分子间作用力</small></a></li>
+<li><a href="#imf">m.p. / b.p.<small class="cn">熔沸点</small></a></li>
+</ol>
+</div></div>
+
+<section class="wrap" id="shape">
+<div class="head"><h2>01 · Molecular shape &amp; polarity<span class="cn">分子形状与极性</span></h2><p>Pick a molecule, then drag to rotate it. <span class="cn">选择分子，拖动旋转，从各个角度看偶极能不能抵消。</span></p></div>
+<div class="chips" id="molPicker" role="group" aria-label="Molecule"></div>
+<div class="studio">
+<figure class="stage">
+<div class="hint"><svg viewBox="0 0 24 24"><path d="M4 10a9 6 0 1 1 0 4m-1-9v6h6"/></svg>Drag to rotate · <span class="cn">拖动旋转 · </span>Ctrl + scroll to zoom</div>
+<canvas id="molCanvas" aria-label="3D molecule model. Drag or use arrow keys to rotate; plus and minus to zoom."></canvas>
+<div class="zoom" data-for="molCanvas"></div>
+<div class="toggles" id="molToggles"></div>
+</figure>
+<div class="panel" id="molInfo" aria-live="polite"></div>
+</div>
+<div class="rule"><b>Polar molecule = polar bonds + an unsymmetrical shape.</b> The arrow on each bond points to the more electronegative atom (δ−). If the bond arrows add up to zero, the molecule is non-polar.<span class="cn">分子有极性 = 含极性键 + 结构不对称。每个键的箭头指向电负性更大的原子（δ−）。所有键的偶极矢量相加为零，分子就没有极性。</span></div>
+</section>
+
+<section class="wrap" id="imf">
+<div class="head"><h2>02 · Intermolecular forces<span class="cn">三种分子间作用力</span></h2><p>Each case compares two substances. Micro view shows the attractions between particles; macro view shows the state at the chosen temperature. <span class="cn">每组比较两种物质：微观看粒子间的吸引力，宏观看在所选温度下是固体、液体还是气体。</span></p></div>
+<div class="chips" id="pairPicker" role="group" aria-label="Comparison"></div>
+<div class="imf-bar">
+<div class="seg" role="group" aria-label="View"><button data-view="micro" aria-pressed="true">Micro<span class="cn">微观</span></button><button data-view="macro" aria-pressed="false">Macro<span class="cn">宏观</span></button></div>
+<div class="seg" role="group" aria-label="Model style" id="styleSeg"><button data-style="ball" aria-pressed="true">Ball &amp; stick<span class="cn">球棍</span></button><button data-style="fill" aria-pressed="false">Space-filling<span class="cn">比例</span></button></div>
+<div class="temp">
+<div class="temp-top"><label for="temp">Temperature <span class="cn">温度</span></label><output id="tempOut" for="temp">25 °C</output><button id="room">25 °C room temp. <span class="cn">室温</span></button></div>
+<input id="temp" type="range" min="-230" max="120" step="1" value="25">
+<div class="marks" id="marks" aria-hidden="true"></div>
+</div>
+</div>
+<div class="pair" id="pairStages"></div>
+<div class="legend" id="legend"></div>
+<div class="tags" id="pairTags"></div>
+<table class="compare" id="compare"></table>
+<div class="explain"><div><h4>Why <span class="cn">为什么</span></h4><ol id="why"></ol></div><div><h4>Exam answer <span class="cn">答题模板</span></h4><div class="template" id="template"></div></div></div>
+</section>
+
+<section class="wrap" id="summary">
+<div class="head"><h2>03 · Three types of IMF<span class="cn">三类分子间作用力总结</span></h2></div>
+<table class="summary">
+<thead><tr><th>Force</th><th>Exists between</th><th>Stronger when</th><th>Relative strength</th></tr></thead>
+<tbody>
+<tr><td>id–id<span class="cn">瞬时偶极–诱导偶极</span></td><td>All molecules (the only IMF in non-polar molecules)<span class="cn">所有分子之间（非极性分子只有这一种）</span></td><td>More electrons; more points of contact (unbranched, larger surface area)<span class="cn">电子数越多；接触点越多（直链、接触面积大）</span></td><td><div class="bar" style="width:25%"></div></td></tr>
+<tr><td>pd–pd<span class="cn">永久偶极–永久偶极</span></td><td>Polar molecules (permanent dipole)<span class="cn">极性分子之间（有永久偶极）</span></td><td>Larger dipole: bigger electronegativity difference, less symmetrical shape<span class="cn">偶极越大：电负性差越大、结构越不对称</span></td><td><div class="bar" style="width:50%"></div></td></tr>
+<tr><td>Hydrogen bond<span class="cn">氢键</span></td><td>H bonded to N, O or F, attracted to a lone pair on N, O or F of another molecule<span class="cn">与 N、O、F 相连的 H，和另一分子 N、O、F 上的孤对电子之间</span></td><td>More H-bonds per molecule (H₂O forms more than HF or NH₃)<span class="cn">每个分子能形成的氢键越多越强（H₂O 多于 HF、NH₃）</span></td><td><div class="bar" style="width:85%"></div></td></tr>
+</tbody></table>
+<p class="legend" style="margin-top:8px">Bars compare typical strength for molecules of similar size; a large non-polar molecule can have stronger id–id than a small polar one. <span class="cn">强弱条仅对大小相近的分子而言；大的非极性分子，其 id–id 可能强于小的极性分子。</span></p>
+<div class="warn"><b>Common mistake:</b> when a simple molecular substance melts or boils, only the intermolecular forces are overcome. The covalent bonds inside the molecules do not break.<span class="cn">常见错误：简单分子物质熔化或沸腾时，克服的是分子间作用力，分子内部的共价键并不断裂。</span></div>
+</section>
+</main>
+<footer><div class="wrap"><span>Chris’s Utopia &nbsp;/&nbsp; Chemistry · Cambridge International AS &amp; A Level 9701</span><a href="privacy.html">Privacy <span class="cn">隐私说明</span></a></div></footer>
+<script src="chemistry.js?v=1"></script>
+</body>
+</html>
