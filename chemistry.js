@@ -27,14 +27,14 @@ function rotFromTo(a,b){
 
 /* ---------- elements (Pauling electronegativity, radii in Å) ---------- */
 const EL={
- H:{z:1,en:2.20,r:.28,vdw:1.10,c:'#f1f1ec'},
+ H:{z:1,en:2.20,r:.28,vdw:1.10,c:'#fafbf8'},
  B:{z:5,en:2.04,r:.40,vdw:1.92,c:'#f0a080'},
- C:{z:6,en:2.55,r:.40,vdw:1.70,c:'#55606b'},
+ C:{z:6,en:2.55,r:.40,vdw:1.70,c:'#465469'},
  N:{z:7,en:3.04,r:.40,vdw:1.55,c:'#3d6fd6'},
- O:{z:8,en:3.44,r:.40,vdw:1.52,c:'#e2432c'},
+ O:{z:8,en:3.44,r:.40,vdw:1.52,c:'#f34b36'},
  F:{z:9,en:3.98,r:.38,vdw:1.47,c:'#94d35e'},
  S:{z:16,en:2.58,r:.50,vdw:1.80,c:'#e6c235'},
- Cl:{z:17,en:3.16,r:.50,vdw:1.75,c:'#32b04a'},
+ Cl:{z:17,en:3.16,r:.50,vdw:1.75,c:'#39b988'},
  Br:{z:35,en:2.96,r:.56,vdw:1.85,c:'#a8382a'}
 };
 
@@ -118,7 +118,7 @@ class Viewer{
   Object.assign(this,{c:canvas,g:canvas.getContext('2d'),scene,yaw:o.yaw??.55,pitch:o.pitch??.28,zoom:1,radius:o.radius||3,spin:o.spin??true,animated:!!o.animated,t:0,ptr:new Map(),visible:true,home:[o.yaw??.55,o.pitch??.28]});
   canvas.viewer=this;viewers.push(this);io.observe(canvas);
   canvas.tabIndex=0;
-  canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);this.ptr.set(e.pointerId,[e.clientX,e.clientY]);this.spin=false});
+  canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);this.ptr.set(e.pointerId,[e.clientX,e.clientY]);this.spin=false;this.onStop?.()});
   canvas.addEventListener('pointermove',e=>{
    const prev=this.ptr.get(e.pointerId);if(!prev)return;
    if(this.ptr.size===1){this.yaw+=(e.clientX-prev[0])*.011;this.pitch=max(-1.5,min(1.5,this.pitch+(e.clientY-prev[1])*.011))}
@@ -130,12 +130,12 @@ class Viewer{
   canvas.addEventListener('wheel',e=>{if(!e.ctrlKey&&document.activeElement!==canvas)return;e.preventDefault();this.setZoom(this.zoom*Math.exp(-e.deltaY*.0016))},{passive:false});
   canvas.addEventListener('keydown',e=>{
    const k=e.key,rot={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.15],ArrowDown:[0,.15]}[k];
-   if(rot){e.preventDefault();this.spin=false;this.yaw+=rot[0];this.pitch=max(-1.5,min(1.5,this.pitch+rot[1]));this.draw()}
+   if(rot){e.preventDefault();this.spin=false;this.onStop?.();this.yaw+=rot[0];this.pitch=max(-1.5,min(1.5,this.pitch+rot[1]));this.draw()}
    else if(k==='+'||k==='=')this.setZoom(this.zoom*1.2);else if(k==='-')this.setZoom(this.zoom/1.2);else if(k==='0')this.reset()
   });
  }
  setZoom(z){this.zoom=max(.45,min(3.2,z));this.draw()}
- reset(){[this.yaw,this.pitch]=this.home;this.zoom=1;this.spin=true;this.draw()}
+ reset(){[this.yaw,this.pitch]=this.home;this.zoom=1;this.spin=false;this.draw()}
  proj(p){
   const cy=cos(this.yaw),sy=sin(this.yaw),cx=cos(this.pitch),sx=sin(this.pitch);
   const x=cy*p[0]+sy*p[2],z=-sy*p[0]+cy*p[2],y=p[1],y2=cx*y-sx*z,z2=sx*y+cx*z,f=this.D/(this.D-z2);
@@ -157,9 +157,20 @@ class Viewer{
   const [x,y,z,k]=this.proj(p),R=r*k;
   this.items.push([z+r*.5,g=>{
    g.globalAlpha=alpha;
-   const gr=g.createRadialGradient(x-R*.35,y-R*.4,R*.05,x,y,R);
-   gr.addColorStop(0,'#ffffff');gr.addColorStop(.4,col);gr.addColorStop(1,shade(col,this.night?.35:.45));
+   const gr=g.createRadialGradient(x-R*.34,y-R*.43,0,x,y,R);
+   const pale=col===EL.H.c;
+   gr.addColorStop(0,mix(col,'#ffffff',.85));
+   gr.addColorStop(.15,mix(col,'#ffffff',.39));
+   gr.addColorStop(.46,col);
+   gr.addColorStop(.72,mix(col,'#213446',pale?.13:.22));
+   gr.addColorStop(.92,mix(col,'#06152b',pale?.43:.52));
+   gr.addColorStop(1,mix(col,'#a8dae2',pale?.59:.33));
    g.fillStyle=gr;g.beginPath();g.arc(x,y,R,0,T);g.fill();
+   if(R>12){
+    const shine=g.createRadialGradient(x-R*.34,y-R*.48,0,x-R*.34,y-R*.48,R*.21);
+    shine.addColorStop(0,'#ffffffde');shine.addColorStop(1,'#ffffff00');g.fillStyle=shine;g.fill();
+    g.strokeStyle=rgba('#123949',.18);g.lineWidth=.9;g.stroke()
+   }
    if(outline){g.lineWidth=2;g.strokeStyle=outline;g.stroke()}
    g.globalAlpha=1
   }])
@@ -170,9 +181,12 @@ class Viewer{
  }
  rod(p,q,r,col){
   const a=this.proj(p),b=this.proj(q),wid=2*r*(a[3]+b[3])/2;
-  this.items.push([(a[2]+b[2])/2,g=>{
+  this.items.push([min(a[2],b[2])-.01,g=>{
    g.lineCap='round';g.strokeStyle=shade(col,this.night?.55:.62);g.lineWidth=wid+1.6;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();
-   g.strokeStyle=col;g.lineWidth=wid;g.stroke()
+   const u=vnorm([a[1]-b[1],b[0]-a[0],0]),dx=u[0]*wid/2,dy=u[1]*wid/2;
+   const gr=g.createLinearGradient(a[0]-dx,a[1]-dy,a[0]+dx,a[1]+dy);
+   gr.addColorStop(0,mix(col,'#0e2849',.46));gr.addColorStop(.32,mix(col,'#ffffff',.44));gr.addColorStop(.53,col);gr.addColorStop(1,mix(col,'#1c2838',.52));
+   g.strokeStyle=gr;g.lineWidth=wid;g.stroke()
   }])
  }
  bondRod(p,q,cp,cq,r){const m=vmul(vadd(p,q),.5);this.rod(p,m,r,cp);this.rod(m,q,r,cq)}
@@ -222,13 +236,13 @@ let lastFrame=0;
 function loop(now){
  requestAnimationFrame(loop);
  if(document.hidden||now-lastFrame<33)return;
- const dt=min(.1,(now-lastFrame)/1000);lastFrame=now;
+ const dt=min(.1,(now-lastFrame)/1000);lastFrame=now;stepExperiment(dt);
  for(const v of viewers){
   if(!v.visible||!v.c.clientWidth)continue;
-  const spin=v.spin&&!reduce.matches&&!v.ptr.size;
+  const spin=v.spin&&!v.ptr.size;
   if(spin)v.yaw+=dt*.32;
-  if(v.animated&&!reduce.matches){v.t+=dt;v.step&&v.step(dt)}
-  if(spin||(v.animated&&!reduce.matches))v.draw()
+  if(v.animated&&motion){v.t+=dt;v.step&&v.step(dt)}
+  if(spin||(v.animated&&motion))v.draw()
  }
 }
 function zoomButtons(el,v){
@@ -238,9 +252,9 @@ function zoomButtons(el,v){
 
 /* ---------- module 1: shape and polarity ---------- */
 const SHAPES=[
- {id:'Cl2',f:'Cl₂',name:['Chlorine','氯气'],mol:()=>diatomic('Cl','Cl',1.99),shape:['Linear (diatomic)','直线形（双原子）'],angle:'180°',pairs:null,
+ {id:'Cl2',f:'Cl₂',name:['Chlorine','氯气'],mol:()=>diatomic('Cl','Cl',1.99),shape:['Linear (diatomic)','直线形（双原子）'],angle:'—',pairs:null,
   note:['Both atoms are the same, so Δχ = 0. The bond is non-polar and so is the molecule.','两个原子相同，Δχ = 0，键无极性，分子也没有极性。']},
- {id:'HCl',f:'HCl',name:['Hydrogen chloride','氯化氢'],mol:()=>diatomic('H','Cl',1.27),shape:['Linear (diatomic)','直线形（双原子）'],angle:'180°',pairs:null,
+ {id:'HCl',f:'HCl',name:['Hydrogen chloride','氯化氢'],mol:()=>diatomic('H','Cl',1.27),shape:['Linear (diatomic)','直线形（双原子）'],angle:'—',pairs:null,
   note:['Cl is more electronegative, so it pulls the bonding pair towards itself: Cl is δ−, H is δ+. A single polar bond always gives a polar molecule.','Cl 的电负性更大，把共用电子对拉向自己，Cl 带 δ−，H 带 δ+。只有一个极性键的分子一定有极性。']},
  {id:'CO2',f:'CO₂',name:['Carbon dioxide','二氧化碳'],mol:()=>central('C',[['O',[1,0,0],1.16,2],['O',[-1,0,0],1.16,2]]),shape:['Linear','直线形'],angle:'180°',pairs:[2,0],
   note:['Each C=O bond is polar, but the linear shape is symmetrical: the two bond dipoles are equal and opposite, so they cancel. CO₂ is non-polar.','C=O 键有极性，但直线形结构对称，两个键的偶极大小相等、方向相反，相互抵消，所以 CO₂ 是非极性分子。']},
@@ -256,78 +270,9 @@ const SHAPES=[
   note:['Four polar C–Cl bonds point to the corners of a regular tetrahedron, so the dipoles cancel: CCl₄ is non-polar even though its bonds are polar.','四个极性 C–Cl 键指向正四面体的四个顶点，偶极相互抵消。虽然键有极性，CCl₄ 仍是非极性分子。']},
  {id:'CHCl3',f:'CHCl₃',name:['Trichloromethane','三氯甲烷'],mol:()=>central('C',TETUP.map((d,i)=>[i?'Cl':'H',d,i?1.77:1.09])),shape:['Tetrahedral','四面体'],angle:'≈109.5°',pairs:[4,0],
   note:['Swap one Cl in CCl₄ for H and the symmetry is broken. The dipoles no longer cancel, so CHCl₃ is polar.','把 CCl₄ 中的一个 Cl 换成 H，对称性就被破坏，偶极不能抵消，CHCl₃ 是极性分子。']},
- {id:'SF6',f:'SF₆',name:['Sulfur hexafluoride','六氟化硫'],mol:()=>central('S',[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].map(d=>['F',d,1.56])),shape:['Octahedral','正八面体'],angle:'90°',pairs:[6,0],
+ {id:'SF6',f:'SF₆',name:['Sulfur hexafluoride','六氟化硫'],mol:()=>central('S',[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].map(d=>['F',d,1.56])),shape:['Octahedral','正八面体'],angle:'90°, 180°',pairs:[6,0],
   note:['Six polar S–F bonds point in opposite pairs, so every dipole is cancelled by the one opposite it: SF₆ is non-polar.','六个极性 S–F 键两两相对，每个偶极都被对面的偶极抵消，SF₆ 是非极性分子。']}
 ];
-const molOpts={lp:true,bond:true,net:true,charge:true,en:false};
-const TOGGLES=[['bond','Bond dipoles','键的偶极'],['net','Net dipole','分子偶极'],['charge','δ+ / δ−','部分电荷'],['lp','Lone pairs','孤对电子'],['en','χ values','电负性数值']];
-let shapeIndex=3,shapeMol=SHAPES[3].mol();
-
-function moleculeScene(v){
- const m=shapeMol,q=m.charges(),night=v.night,line=ink();
- const ctr=m.centre();
- for(const [i,j,o] of m.bonds){
-  const a=m.atoms[i],b=m.atoms[j];
-  if(o===2){const n=vmul(perp(vsub(b.p,a.p)),.11);v.bondRod(vadd(a.p,n),vadd(b.p,n),EL[a.el].c,EL[b.el].c,.065);v.bondRod(vsub(a.p,n),vsub(b.p,n),EL[a.el].c,EL[b.el].c,.065)}
-  else v.bondRod(a.p,b.p,EL[a.el].c,EL[b.el].c,.1)
- }
- m.atoms.forEach((a,i)=>{
-  let col=EL[a.el].c;
-  if(molOpts.charge&&abs(q[i])>.05)col=mix(col,q[i]<0?NEG:POS,min(.55,abs(q[i])*.45));
-  v.ball(a.p,EL[a.el].r,col);
-  const out=vsub(a.p,ctr),dir=vlen(out)>.1?vnorm(out):[.8,.6,0],lab=vadd(a.p,vmul(dir,EL[a.el].r+.32));
-  if(molOpts.charge&&abs(q[i])>.05)v.text(lab,q[i]<0?'δ−':'δ+',q[i]<0?(night?'#ff8e78':NEG):(night?'#8cc0f2':POS),0,0,'italic 700 17px Georgia,serif');
-  if(molOpts.en)v.text(a.p,EL[a.el].en.toFixed(2),'#fff',0,0,'700 12px Consolas,monospace','rgba(0,0,0,.55)');
- });
- if(molOpts.lp)for(const [i,d] of m.lp)v.lobe(m.atoms[i].p,d,night?'#c9a3e0':'#83459c');
- if(molOpts.bond)for(const b of m.dipoles()){
-  if(b.d<.01)continue;
-  const A=m.atoms[b.i].p,B=m.atoms[b.j].p,[from,to]=b.v[0]*(B[0]-A[0])+b.v[1]*(B[1]-A[1])+b.v[2]*(B[2]-A[2])>0?[A,B]:[B,A];
-  const mid=vmul(vadd(A,B),.5),dir=vnorm(vsub(to,from)),half=vlen(vsub(B,A))*(.14+.22*min(1,b.d/1.2));
-  v.arrow(vsub(mid,vmul(dir,half)),vadd(mid,vmul(dir,half)),night?'#ffd36b':'#b07000',2.6,17,true)
- }
- if(molOpts.net){
-  const n=m.net(),L=vlen(n);
-  if(L>.05){const d=vnorm(n),len=.75+L*.55;v.arrow(vsub(ctr,vmul(d,len*.6)),vadd(ctr,vmul(d,len)),ACC(),4,0,true,true);v.text(vadd(ctr,vmul(d,len+.3)),'μ',ACC(),0,0,'italic 700 20px Georgia,serif')}
-  else v.text(vadd(ctr,[0,-v.radius*.82,0]),'net dipole = 0',dimCol(),0,0,'600 14px Consolas,monospace')
- }
-}
-function radiusOf(m,extra=.9){return max(1.6,...m.atoms.map(a=>vlen(vsub(a.p,m.centre()))+EL[a.el].r))+extra}
-
-function shapeInfo(){
- const s=SHAPES[shapeIndex],m=shapeMol,net=vlen(m.net()),polar=net>.05;
- const rows=[];const seen=new Set();
- for(const b of m.dipoles()){
-  const A=m.atoms[b.i].el,B=m.atoms[b.j].el,key=A+B;if(seen.has(key))continue;seen.add(key);
-  const kind=b.d<.01?['non-polar','无极性']:b.d<.5?['slightly polar','弱极性']:['polar','极性'];
-  const neg=EL[A].en>EL[B].en?A:B;
-  rows.push('<tr><td>'+A+'–'+B+'</td><td>'+EL[A].en.toFixed(2)+' / '+EL[B].en.toFixed(2)+'</td><td>'+b.d.toFixed(2)+'</td><td>'+bi(kind)+(b.d>.01?'<span class="cn">'+neg+' 带 δ−</span>':'')+'</td></tr>');
- }
- const pairs=s.pairs?'<dt>Electron pairs '+cn('电子对')+'</dt><dd>'+s.pairs[0]+' bonding · '+s.pairs[1]+' lone '+cn('（成键 '+s.pairs[0]+'，孤对 '+s.pairs[1]+'）')+'</dd>':'';
- $('molInfo').innerHTML='<div class="number">'+s.f+'</div><h3>'+s.name[0]+cn(s.name[1])+'</h3>'+
- '<dl class="facts"><dt>Shape '+cn('形状')+'</dt><dd>'+bi(s.shape)+'</dd><dt>Bond angle '+cn('键角')+'</dt><dd>'+s.angle+'</dd>'+pairs+'</dl>'+
- '<div class="verdict '+(polar?'polar':'nonpolar')+'">'+(polar?'Polar molecule '+cn('极性分子'):'Non-polar molecule '+cn('非极性分子'))+'</div>'+
- '<p class="note">'+s.note[0]+cn(s.note[1])+'</p>'+
- '<table class="bonds"><thead><tr><th>Bond</th><th>χ</th><th>Δχ</th><th>Bond type</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>'+
- '<div class="tags"><span class="tag">Electronegativity'+cn('电负性')+'</span><span class="tag">Bond polarity'+cn('键的极性')+'</span><span class="tag">VSEPR shape'+cn('价层电子对互斥')+'</span><span class="tag">Net dipole'+cn('分子偶极')+'</span></div>'+
- '<div class="scale"><div class="scale-title">Pauling electronegativity χ <span class="cn">鲍林电负性</span></div><div class="scale-bar">'+
- ['H','B','C','S','N','Br','Cl','O','F'].map(e=>'<span class="'+(m.atoms.some(a=>a.el===e)?'on':'')+'" style="left:'+((EL[e].en-1.9)/2.2*100).toFixed(1)+'%;height:'+(e==='S'||e==='N'?84:44)+'px"><b>'+e+'</b>'+EL[e].en.toFixed(2)+'</span>').join('')+
- '</div><div class="scale-ends"><span>less electronegative '+cn('电负性小')+'</span><span>more '+cn('电负性大')+'</span></div></div>';
-}
-function pickShape(i){
- shapeIndex=i;shapeMol=SHAPES[i].mol();
- molView.radius=radiusOf(shapeMol,.75);molView.reset();
- document.querySelectorAll('#molPicker .chip').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
- shapeInfo()
-}
-const molView=new Viewer($('molCanvas'),moleculeScene,{yaw:.5,pitch:.3});
-$('molPicker').innerHTML=SHAPES.map((s,i)=>'<button class="chip" aria-pressed="false">'+s.f+'<small>'+s.shape[0]+cn(' '+s.shape[1])+'</small></button>').join('');
-$('molPicker').querySelectorAll('.chip').forEach((b,i)=>b.onclick=()=>pickShape(i));
-$('molToggles').innerHTML=TOGGLES.map(([k,en,zh])=>'<button class="toggle" data-k="'+k+'" aria-pressed="'+molOpts[k]+'">'+en+' '+cn(zh)+'</button>').join('');
-$('molToggles').onclick=e=>{const b=e.target.closest('.toggle');if(!b)return;const k=b.dataset.k;molOpts[k]=!molOpts[k];b.setAttribute('aria-pressed',molOpts[k]);molView.draw()};
-zoomButtons(document.querySelector('[data-for=molCanvas]'),molView);
-
-/* ---------- module 2: intermolecular forces ---------- */
 const SUB={
  F2:{f:'F₂',name:['Fluorine','氟气'],mp:-219.7,bp:-188.1,imf:['idid'],col:'#94d35e',build:()=>halogenRows('F',1.42)},
  Cl2:{f:'Cl₂',name:['Chlorine','氯气'],mp:-101.5,bp:-34.0,imf:['idid'],col:'#32b04a',build:()=>halogenRows('Cl',1.99)},
@@ -432,15 +377,15 @@ const PAIRS=[
   why:[['Both are C₅H₁₂ with 42 electrons each, so the difference is not the number of electrons.','两者都是 C₅H₁₂，各有 42 个电子，差别不在电子数。'],
    ['Pentane is unbranched: its molecules can lie side by side, touching along their whole length. The yellow dots mark the close H···H points of contact.','正戊烷是直链，分子可以并排靠在一起，整条链都能接触。黄色圆点标出相距很近的 H···H 接触点。'],
    ['2,2-dimethylpropane is branched and almost spherical, so neighbouring molecules touch at only a few points. Try space-filling view.','新戊烷有支链，接近球形，相邻分子只有少数几个接触点。切换到比例模型看得更清楚。'],
-   ['Fewer points of contact means weaker id–id forces, so 2,2-dimethylpropane boils lower (9.5 °C vs 36.1 °C). Its melting point is higher only because the compact spheres pack neatly into a solid.','接触点越少，id–id 作用力越弱，所以新戊烷沸点更低（9.5 °C 对 36.1 °C）。它熔点反而更高，是因为球形分子在固体中堆积得更紧密。']],
+   ['Fewer points of contact means weaker id–id forces, so 2,2-dimethylpropane boils lower (9.5 °C vs 36.1 °C). Its melting point is higher in part because the compact spheres pack neatly into a solid.','接触点越少，id–id 作用力越弱，所以新戊烷沸点更低（9.5 °C 对 36.1 °C）。它熔点反而更高，是因为球形分子在固体中堆积得更紧密。']],
   template:['Both have the same number of electrons. Pentane is unbranched, so its molecules have more points of contact (a larger surface area of contact) than 2,2-dimethylpropane. The id–id forces between pentane molecules are stronger and need more energy to overcome, so pentane has the higher boiling point.','电子数相同；正戊烷为直链，分子间接触点更多（接触面积更大）→ id–id 作用力更强 → 克服需要更多能量 → 沸点更高。']},
  {type:'pdpd',tab:['Same electrons, polar vs non-polar','电子数相同，极性对比'],a:'F2',b:'HCl',legend:['idid','pdpd'],
   tags:[['Permanent dipole','永久偶极'],['Electronegativity difference','电负性差'],['Compare molecules with equal electrons','控制电子数相同']],
-  why:[['F₂ and HCl both have 18 electrons, so their id–id forces are similar.','F₂ 和 HCl 都有 18 个电子，id–id 作用力相近。'],
+  why:[['Both have 18 electrons. Their clouds can still differ in size and polarisability.','两者各有 18 个电子，电子云的大小和可极化性仍可能不同。'],
    ['Cl (3.16) is more electronegative than H (2.20), so HCl has a permanent dipole: Hδ+–Clδ−. F₂ has none.','Cl（3.16）的电负性大于 H（2.20），HCl 有永久偶极 Hδ+–Clδ−；F₂ 没有。'],
    ['The δ+ H of one HCl molecule attracts the δ− Cl of the next: permanent dipole–permanent dipole forces, on top of id–id.','一个 HCl 分子的 δ+ H 吸引相邻分子的 δ− Cl，在 id–id 之外又多了 pd–pd 作用力。'],
    ['Stronger total IMF, so HCl boils at −85 °C while F₂ boils at −188 °C.','分子间作用力总和更强，所以 HCl 沸点 −85 °C，远高于 F₂ 的 −188 °C。']],
-  template:['F₂ and HCl have the same number of electrons, so similar id–id forces. HCl is polar because Cl is more electronegative than H, so there are also permanent dipole–permanent dipole forces between HCl molecules. More energy is needed to overcome the IMFs, so HCl has the higher boiling point.','电子数相同 → id–id 相近；HCl 为极性分子（Cl 电负性大于 H）→ 还存在 pd–pd 作用力 → 分子间作用力更强 → 沸点更高。']},
+  template:['F₂ and HCl both have dispersion forces. HCl is polar because Cl is more electronegative than H, so there are also permanent dipole–permanent dipole forces between HCl molecules. More energy is needed to overcome the IMFs, so HCl has the higher boiling point.','两者均有色散力。HCl 为极性分子（Cl 电负性大于 H）→ 还存在 pd–pd 作用力 → 分子间作用力更强 → 沸点更高。']},
  {type:'pdpd',tab:['Polar C=O','极性 C=O 键'],a:'butane',b:'propanone',legend:['contact','pdpd'],
   tags:[['Permanent dipole','永久偶极'],['Polar functional group','极性官能团'],['Bigger dipole, stronger pd–pd','偶极越大 pd–pd 越强']],
   why:[['Butane (34 electrons) and propanone (32 electrons) have similar id–id forces.','丁烷（34 个电子）和丙酮（32 个电子）的 id–id 作用力相近。'],
@@ -456,7 +401,7 @@ const PAIRS=[
    ['S (2.58) is barely more electronegative than H, so H₂S cannot form hydrogen bonds: only weak pd–pd and id–id.','S（2.58）的电负性与 H 相差很小，H₂S 不能形成氢键，只有较弱的 pd–pd 和 id–id。']],
   template:['Water molecules form hydrogen bonds: H is bonded to the highly electronegative O atom, and the δ+ H is attracted to a lone pair on the O of another water molecule. H₂S has only id–id and pd–pd forces, which are weaker. More energy is needed to overcome the hydrogen bonds, so H₂O has the higher boiling point even though it has fewer electrons.','水分子间有氢键（H 与电负性很大的 O 相连，δ+ 的 H 被另一水分子 O 上的孤对电子吸引）；H₂S 只有较弱的 id–id 和 pd–pd → 克服氢键需要更多能量 → 水的沸点更高（尽管电子更少）。']},
  {type:'hb',tab:['Isomers: with or without O–H','同分异构体：有无 O–H'],a:'ethanol',b:'methoxy',legend:['hb','pdpd'],
-  tags:[['O–H group','O–H 基团'],['Isomers C₂H₆O','同分异构体 C₂H₆O'],['No H on O, no H-bond','O 上无 H 则无氢键']],
+  tags:[['O–H group','O–H 基团'],['Isomers C₂H₆O','同分异构体 C₂H₆O'],['No O–H donor in the ether','纯甲醚无法提供氢键中的 H']],
   why:[['Both are C₂H₆O with 26 electrons, so their id–id forces are similar.','两者都是 C₂H₆O，各有 26 个电子，id–id 作用力相近。'],
    ['Ethanol has an O–H group: its δ+ H forms a hydrogen bond with a lone pair on the O of the next molecule, making chains.','乙醇有 O–H 基团，其 δ+ H 与下一个分子 O 上的孤对电子形成氢键，连成链状。'],
    ['In methoxymethane every H is bonded to C, not O. It is polar (pd–pd) but cannot hydrogen bond with itself.','甲醚中所有 H 都连在 C 上而不是 O 上。它有极性（有 pd–pd），但分子之间不能形成氢键。'],
@@ -464,27 +409,27 @@ const PAIRS=[
   template:['Ethanol has an –OH group, so hydrogen bonds form between its molecules. In methoxymethane no H is bonded to O, so there are only pd–pd and id–id forces, which are weaker. More energy is needed to overcome the hydrogen bonds, so ethanol has the higher boiling point.','乙醇含 –OH，分子间形成氢键；甲醚中 H 都连在 C 上，只有 pd–pd 和 id–id → 乙醇分子间作用力更强 → 沸点更高。']}
 ];
 
-const imfState={pair:0,view:'micro',style:'ball',temp:25};
+const imfState={style:'ball'};
 const stateOf=(s,t)=>t<s.mp?'solid':t<s.bp?'liquid':'gas';
 const STATE={solid:['solid','固体'],liquid:['liquid','液体'],gas:['gas','气体']};
 
 function microScene(sub){
  return v=>{
   const sc=sub.scene,night=v.night,fill=imfState.style==='fill';
-  const t=v.t;
+  const t=v.t+.66;
   sc.mols.forEach((m,mi)=>{
    let inst=0;
-   if(sc.flicker){inst=sin(t*2.2-m.order*.9)*(m.phase?-1:1);}
+   if(sc.flicker){inst=sin(t*2.2)*(m.phase?-1:1);}
    if(!fill)for(const [i,j,o] of m.bonds){const a=m.atoms[i],b=m.atoms[j];v.bondRod(a.p,b.p,EL[a.el].c,EL[b.el].c,o===2?.13:.09)}
    m.atoms.forEach((a,i)=>{
-    v.ball(a.p,fill?EL[a.el].vdw*.95:EL[a.el].r,EL[a.el].c);
+    v.ball(a.p,fill?EL[a.el].vdw*.95:EL[a.el].r*1.23,EL[a.el].c);
     if(sc.flicker){
      const side=i===0?-1:1,k=inst*side; // k>0: electron-rich end
      v.cloud(a.p,EL[a.el].vdw*1.25,k>0?'#8a5ad0':'#5aa0e0',.12+.22*max(0,k));
-     if(abs(inst)>.45)v.text(vadd(a.p,[0,EL[a.el].vdw*.95+.15,0]),k>0?'δ−':'δ+',k>0?(night?'#ff8e78':NEG):(night?'#8cc0f2':POS),0,0,'italic 700 15px Georgia,serif')
+     if(abs(inst)>.45&&!fill)v.text(vadd(a.p,[0,(m.phase?1:-1)*(EL[a.el].r*1.25+.5),0]),k>0?'δ−':'δ+',k>0?(night?'#ff8e78':NEG):(night?'#8cc0f2':POS),0,0,'italic 700 15px Georgia,serif')
     }else{
      const ps=polarSites(m),neg=ps.neg.has(i);
-     if(neg||ps.pos.has(i))v.text(vadd(a.p,[0,(fill?EL[a.el].vdw:EL[a.el].r)+.28,0]),neg?'δ−':'δ+',neg?(night?'#ff8e78':NEG):(night?'#8cc0f2':POS),0,0,'italic 700 14px Georgia,serif')
+     if((neg||ps.pos.has(i))&&m.atoms.length===2&&!fill)v.text(vadd(a.p,[0,(fill?EL[a.el].vdw:EL[a.el].r)+.28,0]),neg?'δ−':'δ+',neg?(night?'#ff8e78':NEG):(night?'#8cc0f2':POS),0,0,'italic 700 14px Georgia,serif')
     }
    });
    if(!fill&&sc.lp)for(const [i,d] of m.lp)v.lobe(m.atoms[i].p,d,night?'#c9a3e0':'#83459c');
@@ -509,13 +454,13 @@ function microScene(sub){
  }
 }
 
-function makeBulk(sub){
+function makeBulk(){
  const n=64,sites=[],p=[],vel=[];
  for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)sites.push([(i-1.5)*.21,-.9+.105+j*.21,(k-1.5)*.21]);
  for(let i=0;i<n;i++){p.push(sites[i].slice());vel.push([0,0,0])}
  return {sites,p,vel,n}
 }
-function stepBulk(b,sub,dt,temp=imfState.temp){
+function stepBulk(b,sub,dt,temp){
  const st=stateOf(sub,temp),K=(temp+273.15)/300,R=.088,lim=.92-R;
  for(let i=0;i<b.n;i++){
   const p=b.p[i],v=b.vel[i];
@@ -538,94 +483,11 @@ function stepBulk(b,sub,dt,temp=imfState.temp){
 }
 function macroScene(sub){
  return v=>{
-  const b=sub.bulk,c=v.night?'#8fb3b0':'#90a39e';
+  const b=v.bulk,c=v.night?'#8fb3b0':'#90a39e';
   const E=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
   for(const [i,j] of [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]){
    const a=E[i].map(x=>x*.95),bb=E[j].map(x=>x*.95);v.line(a,bb,c,1.2,null,.8)
   }
-  for(const p of b.p)v.ball(p,.088,sub.col);
+  for(const p of b.p)v.ball(p,.086,sub.col);
  }
 }
-
-const pairViews=[];
-function buildPairStages(){
- $('pairStages').innerHTML=[0,1].map(i=>'<figure class="stage"><div class="hint"><svg viewBox="0 0 24 24"><path d="M4 10a9 6 0 1 1 0 4m-1-9v6h6"/></svg>Drag to rotate<span class="cn"> · 拖动旋转</span></div><canvas id="pair'+i+'"></canvas><div class="zoom" id="pz'+i+'"></div><figcaption><div id="pc'+i+'"></div><span class="state" id="ps'+i+'"></span></figcaption></figure>').join('');
- for(const i of [0,1]){
-  const v=new Viewer($('pair'+i),()=>{},{yaw:.35,pitch:.32,animated:true});
-  v.step=dt=>{const s=v.sub;if(s&&imfState.view==='macro')stepBulk(s.bulk,s,dt)};
-  zoomButtons($('pz'+i),v);pairViews.push(v)
- }
-}
-function setScenes(){
- const P=PAIRS[imfState.pair];
- [P.a,P.b].forEach((key,i)=>{
-  const s=SUB[key],v=pairViews[i];
-  if(!s.scene)s.scene=s.build();
-  if(!s.bulk)s.bulk=makeBulk(s);
-  if(imfState.view==='macro')for(let k=0;k<45;k++)stepBulk(s.bulk,s,.033);
-  v.sub=s;
-  if(imfState.view==='micro'){
-   v.scene=microScene(s);
-   v.radius=max(...s.scene.mols.flatMap(m=>m.atoms.map(a=>vlen(a.p)+EL[a.el].vdw)))*.95;
-  }else{v.scene=macroScene(s);v.radius=1.75}
-  v.c.setAttribute('aria-label',s.name[0]+' '+imfState.view+' view. Drag or use arrow keys to rotate.');
-  v.reset()
- });
- // shared camera so the two models are compared at the same scale
- if(imfState.view==='micro'){const r=max(pairViews[0].radius,pairViews[1].radius);pairViews.forEach(v=>{v.radius=r;v.draw()})}
-}
-function renderPair(){
- const P=PAIRS[imfState.pair],A=SUB[P.a],B=SUB[P.b];
- document.querySelectorAll('#pairPicker .chip').forEach((b,k)=>b.setAttribute('aria-pressed',k===imfState.pair));
- [A,B].forEach((s,i)=>{
-  const e=(s.scene||(s.scene=s.build())).mols[0].electrons();
-  const extra=P.a==='pentane'?' · '+s.scene.links.length+' contact points '+cn(s.scene.links.length+' 个接触点'):'';
-  $('pc'+i).innerHTML='<strong>'+s.name[0]+cn(s.name[1])+'</strong><small>'+s.f+' · '+e+' electrons'+cn(' · '+e+' 个电子')+extra+'</small>'
- });
-  const LEG={idid:['l-idid','Temporary / induced dipole attraction','瞬时偶极–诱导偶极吸引'],contact:['l-contact','Close H···H point of contact','H···H 接触点'],pdpd:['l-pdpd','Permanent dipole attraction δ+···δ−','永久偶极吸引'],hb:['l-hb','Hydrogen bond: δ+ H···lone pair','氢键：δ+ H···孤对电子']};
- $('legend').innerHTML=(imfState.view==='micro'?P.legend.map(k=>LEG[k]):[['','Macro view: 64 particles in a closed box at the chosen temperature.','宏观：所选温度下，密闭容器中的 64 个粒子']]).map(([c,en,zh])=>'<span class="'+c+'">'+(c?'<i></i>':'')+en+' '+cn(zh)+'</span>').join('');
- $('pairTags').innerHTML='<span class="tag '+P.type+'">'+bi(IMF[P.type])+'</span>'+P.tags.map(t=>'<span class="tag">'+bi(t)+'</span>').join('');
- const row=(h,f)=>'<tr><th>'+h+'</th><td>'+f(A,0)+'</td><td>'+f(B,1)+'</td></tr>';
- const hi=(x,y)=>x>y?' class="win"':'';
- $('compare').innerHTML='<thead><tr><th></th><th>'+short(A)+'</th><th>'+short(B)+'</th></tr></thead><tbody>'+
-  row('Electrons '+cn('电子数'),s=>s.scene.mols[0].electrons())+
-  row('IMF present '+cn('分子间作用力'),s=>s.imf.map(k=>'<span class="tag '+k+'">'+IMF[k][0]+'</span>').join(' '))+
-  row('Melting point '+cn('熔点'),(s,i)=>s.mp.toFixed(1)+' °C')+
-  '<tr><th>Boiling point '+cn('沸点')+'</th><td'+hi(A.bp,B.bp)+'>'+A.bp.toFixed(1)+' °C</td><td'+hi(B.bp,A.bp)+'>'+B.bp.toFixed(1)+' °C</td></tr>'+
-  '<tr><th>State at <span id="tState">'+imfState.temp+'</span> °C '+cn('该温度下状态')+'</th><td id="st0"></td><td id="st1"></td></tr></tbody>';
- $('why').innerHTML=P.why.map(w=>'<li>'+w[0]+cn(w[1])+'</li>').join('');
- $('template').innerHTML=P.template[0]+cn(P.template[1]);
- marks();updateStates();setScenes()
-}
-function pct(t){const i=$('temp');return (t-i.min)/(i.max-i.min)*100}
-function marks(){
- const P=PAIRS[imfState.pair],box=$('marks'),W=box.clientWidth||600,rows=[];
- const list=[P.a,P.b].flatMap(k=>{const s=SUB[k];return [['m.p.',s.mp],['b.p.',s.bp]].map(([l,t])=>({s,l,t,x:pct(t)/100*W,txt:short(s)+' '+l}))}).sort((a,b)=>a.x-b.x);
- for(const m of list){const w=m.txt.length*5.6+8;let r=0;while(rows[r]!=null&&rows[r]>m.x-w/2)r++;rows[r]=m.x+w/2;m.r=r}
- box.style.height=(rows.length*17+6)+'px';
- box.innerHTML=list.map(m=>'<i style="left:'+pct(m.t)+'%;top:'+m.r*17+'px;color:'+m.s.col+'">'+m.txt+'</i>').join('')
-}
-function updateStates(){
- const P=PAIRS[imfState.pair],t=imfState.temp;
- $('tempOut').textContent=t+' °C';if($('tState'))$('tState').textContent=t;
- [P.a,P.b].forEach((k,i)=>{const st=stateOf(SUB[k],t),h='<span class="state '+st+'">'+bi(STATE[st])+'</span>';$('ps'+i).className='state '+st;$('ps'+i).innerHTML=bi(STATE[st]);const c=$('st'+i);if(c)c.innerHTML=h});
- if(reduce.matches&&imfState.view==='macro')pairViews.forEach(v=>{if(v.sub){for(let k=0;k<90;k++)stepBulk(v.sub.bulk,v.sub,.033);v.draw()}})
-}
-const groupNames={idid:['id–id','瞬时偶极–诱导偶极'],pdpd:['pd–pd','永久偶极'],hb:['Hydrogen bond','氢键']};
-$('pairPicker').innerHTML=['idid','pdpd','hb'].map(t=>'<div class="group"><span class="group-label">'+bi(groupNames[t])+'</span>'+PAIRS.map((P,i)=>P.type!==t?'':'<button class="chip" data-i="'+i+'" aria-pressed="false">'+short(SUB[P.a])+' vs '+short(SUB[P.b])+'<small>'+P.tab[0]+cn(' '+P.tab[1])+'</small></button>').join('')+'</div>').join('');
-$('pairPicker').onclick=e=>{const b=e.target.closest('.chip');if(b){imfState.pair=+b.dataset.i;renderPair()}};
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{imfState.view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('styleSeg').style.visibility=imfState.view==='micro'?'':'hidden';renderPair()});
-document.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{imfState.style=b.dataset.style;document.querySelectorAll('[data-style]').forEach(x=>x.setAttribute('aria-pressed',x===b));pairViews.forEach(v=>v.draw())});
-$('temp').oninput=e=>{imfState.temp=+e.target.value;updateStates()};
-$('room').onclick=()=>{$('temp').value=25;imfState.temp=25;updateStates()};
-buildPairStages();
-
-/* ---------- page chrome ---------- */
-function pref(key,v){try{key='caie.9702.22.'+key;if(v!=null)localStorage.setItem(key,v);return localStorage.getItem(key)}catch{return null}}
-function language(en){root.classList.toggle('en',en);$('lang').setAttribute('aria-pressed',!en);$('lang').textContent=en?'中文':'中 / EN'}
-$('lang').onclick=()=>{const hide=!root.classList.contains('en');language(hide);pref('zh',hide?'0':'1')};
-$('theme').onclick=()=>{root.classList.toggle('dark');pref('theme',dark()?'dark':'light');viewers.forEach(v=>v.draw())};
-language(pref('zh')==='0');
-addEventListener('resize',()=>{viewers.forEach(v=>v.draw());marks()});
-pickShape(3);renderPair();
-requestAnimationFrame(loop);
