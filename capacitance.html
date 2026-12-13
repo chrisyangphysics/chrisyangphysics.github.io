@@ -18,13 +18,14 @@ document.documentElement.dataset.theme=pref('theme')||'light';
 document.documentElement.classList.toggle('english',pref('zh')==='0');
 </script>
 <link rel="stylesheet" href="motion.css?v=7">
+<script defer src="site-stats.js"></script>
 <link rel="stylesheet" href="capacitance.css?v=2">
 </head>
 <body>
 <a class="skip-link" href="#app" onclick="event.preventDefault();document.getElementById('app').focus()">Skip to content</a>
 <header class="course-bar" data-topic="19"></header>
 <main id="app" tabindex="-1"></main>
-<footer class="wrap"><span>Physics Lab　/　Cambridge International A Level Physics 9702</span><a href="https://www.cambridgeinternational.org/Images/664565-2025-2027-syllabus.pdf#page=31" target="_blank" rel="noopener">2025–2027 Syllabus ↗</a></footer>
+<footer class="wrap"><span>Physics Lab　/　Cambridge International A Level Physics 9702</span><a href="https://www.cambridgeinternational.org/Images/664565-2025-2027-syllabus.pdf#page=31" target="_blank" rel="noopener">2025–2027 Syllabus ↗</a><a href="privacy.html">Privacy <span class="zh" lang="zh">隐私与统计</span></a></footer>
 <dialog id="guide"><button class="round close" aria-label="Close">×</button><div id="outline"></div></dialog>
 <script src="motion.js?v=7"></script>
 <script src="capacitor-model.js"></script>

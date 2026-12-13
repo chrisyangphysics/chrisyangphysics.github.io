@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>隐私与统计 · Privacy · Physics Lab</title>
+<link rel="stylesheet" href="lab.css">
+<style>
+main{max-width:730px;width:90%;margin:4rem auto}h1{margin:2rem 0 1.5rem}h2{font:600 1.1rem var(--font);margin:2rem 0 .6rem}
+p{line-height:1.8}a{text-decoration:underline;text-underline-offset:4px;color:var(--accent)}
+[lang=en]{color:var(--muted);font-size:.94rem;margin-top:.5rem}
+section{background:var(--surface);padding:1.4rem;margin:1.8rem 0;border:1px solid var(--line);border-radius:8px}
+section h2{margin-top:0}label{display:flex;align-items:center;gap:.6rem;cursor:pointer;min-height:44px}input{width:20px;height:20px}
+</style>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('caie.9702.22.theme')||'light'}catch{}</script>
+</head>
+<body>
+<main>
+<a href="index.html">← Physics Lab</a>
+<h1>隐私与统计 <span class="zh" lang="en">Privacy</span></h1>
+<p>为了解哪些课程、实验和资料更常用，本站通过 Umami Cloud 统计页面浏览、实验切换、资料预览及下载按钮点击。点击数不代表成功保存的文件数。</p>
+<p lang="en">We use Umami Cloud to count page and lab views, PDF previews and download clicks. Clicks do not confirm completed downloads.</p>
+<h2>会处理哪些信息？</h2>
+<p>本站选用欧盟数据区，当前套餐保留统计数据 6 个月。统计请求包括页面、资料文件名、外部来源网站、浏览器语言和屏幕尺寸。Umami 使用请求中的 IP 地址和浏览器信息估算独立访客和大致地区。统计记录不包含原始 IP。本站不通过统计脚本提交姓名、搜索词、答题内容或网址中的查询参数，不设置统计 Cookie，也不录制操作过程。</p>
+<p lang="en">Our Umami region is the EU with six months of data retention. Umami processes the page, file name, referring site, language, screen size, IP address and browser information to estimate visitors and approximate location. Raw IP addresses are not stored in standard analytics records. We send no names, answers, search terms or query strings. No analytics cookies or session recordings are used.</p>
+<section>
+<h2>此浏览器的统计偏好</h2>
+<label><input type="checkbox" id="optout" disabled>关闭访问统计 / Opt out of analytics</label>
+<p id="state" role="status"></p>
+<p lang="en">This preference is saved locally for this browser. We also respect Do Not Track and Global Privacy Control. This page has no analytics.</p>
+</section>
+<p>此设置只影响本站的 Umami 统计。网站由 GitHub Pages 托管，托管方会独立记录安全日志。</p>
+<p lang="en">This setting controls Umami only. GitHub Pages separately records security logs.</p>
+<p><a href="https://umami.is/docs/metric-definitions" rel="noreferrer">Umami</a>　·　<a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection" rel="noreferrer">GitHub Pages</a></p>
+</main>
+<script>
+const box=document.getElementById('optout'), statusLine=document.getElementById('state');
+function update(save=false) {
+  try {
+    if (navigator.doNotTrack==='1'||navigator.globalPrivacyControl) {
+      box.checked=true;
+      statusLine.textContent='已按浏览器的隐私信号关闭统计。 / Disabled by your browser.';
+      return;
+    }
+    if (save) localStorage.setItem('physics.stats.off',box.checked?'1':'0');
+    box.checked=localStorage.getItem('physics.stats.off')==='1';
+    box.disabled=false;
+    statusLine.textContent=box.checked?'本浏览器已关闭统计。 / Analytics off.':'本浏览器允许统计。 / Analytics allowed.';
+  } catch {
+    box.disabled=true;
+    statusLine.textContent='无法读写本地偏好。 / Preference storage unavailable.';
+  }
+}
+box.onchange=()=>update(true);
+update();
+</script>
+</body>
+</html>
