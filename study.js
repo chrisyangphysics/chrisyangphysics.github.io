@@ -1,6 +1,32 @@
 // Each entry links a prompt and its explanation back to the relevant lab.
 // Workbook entries add a list of choices and a zero-based answer index.
 const studyData={
+ 19:{
+ workbook:[
+ ['plates','A capacitor has charges +24 μC and −24 μC on its plates at 6.0 V. Find C.','两板带电量分别为 +24 μC 和 −24 μC，电压为 6.0 V，求电容。','Use the magnitude on one plate. C = 24 μC / 6.0 V = 4.0 μF.','取任一极板上电荷量的绝对值。两板电荷量不能相加。',['0 F','4.0 μF','8.0 μF'],1],
+ ['plates','An isolated metal sphere is replaced by one with twice its radius and the same charge. What happens to its potential relative to infinity?','换成半径为原来两倍、带电量相同的孤立金属球，相对于无穷远的电势如何变化？','V = Q/(4πε₀r). At fixed Q, doubling r halves V.','电荷量固定时，球面电势与半径成反比。',['V / 2','V','2V'],0],
+ ['networks','Capacitors of 4 μF and 12 μF are connected in series across 8 V. What is the charge on the 12 μF capacitor?','4 μF 和 12 μF 串联接入 8 V 电源，12 μF 电容器的电荷量是多少？','C = 4 × 12 / (4 + 12) = 3 μF. Both capacitors carry Q = 3 × 8 = 24 μC.','串联等效电容为 3 μF，两者电荷量均为 24 μC。',['96 μC','32 μC','24 μC'],2],
+ ['networks','Two 6 μF capacitors in series form a branch in parallel with 4 μF. Find the total capacitance.','两只 6 μF 电容器串联后与 4 μF 并联，求总电容。','The series pair gives 3 μF. The parallel branch adds 4 μF, giving 7 μF.','先算串联支路，再与 4 μF 相加。',['2.4 μF','7 μF','16 μF'],1],
+ ['storage','A straight V against Q line goes from the origin to (80 μC, 5.0 V). Find the stored energy.','V 对 Q 的直线从原点到 (80 μC, 5.0 V)，储能是多少？','Area = ½ × 80 × 5.0 = 200 μJ. A rectangle would use the final voltage throughout.','取三角形面积。充电过程中电压从零逐渐增加。',['200 μJ','400 μJ','16 μJ'],0],
+ ['storage','A capacitor loses 20% of its charge at constant capacitance. What fraction of its energy remains?','电容不变，放掉 20% 的电荷，储能还剩多少？','W = Q²/(2C). The fraction remaining is 0.80² = 0.64.','剩余电荷量为 80%，储能与电荷量的平方成正比。',['80%','36%','64%'],2],
+ ['rc','A 220 μF capacitor discharges through 15 kΩ. When does its voltage first fall to about 37% of the initial value?','220 μF 通过 15 kΩ 放电，何时电压首次降至初值的约 37%？','τ = 15 × 10³ × 220 × 10⁻⁶ = 3.3 s.','kΩ 与 μF 相乘，数值还要乘以 10⁻³ 才得到秒。',['3.3 ms','3.3 s','3300 s'],1],
+ ['rc','A graph of ln(V/V₀) against t in seconds has gradient −0.25 s⁻¹. What is the time constant?','ln(V/V₀) 对时间作图，斜率为 −0.25 s⁻¹，时间常数是多少？','The gradient is −1/RC. The time constant is 1/0.25 = 4.0 s.','斜率为负的时间常数倒数，故 τ = 4.0 s。',['4.0 s','0.25 s','2.8 s'],0],
+ ['rc','A 2.0 μF capacitor repeatedly charges to 9.0 V and fully discharges through a meter 50 times per second. Find the mean discharge current over complete cycles.','2.0 μF 电容器每秒充至 9.0 V 并通过电流表完全放电 50 次，求按完整周期计算的平均放电电流。','Each cycle sends 18 μC through the meter. I = fCV = 900 μA.','每次通过电流表的电荷量为 18 μC，每秒放电 50 次。',['18 μA','0.36 μA','900 μA'],2]
+ ],
+ cards:[
+ ['plates','Define capacitance for a pair of plates.','定义平行板电容器的电容。','The magnitude of charge on either plate per unit potential difference between the plates.','任一极板上电荷量的绝对值与板间电势差之比。'],
+ ['plates','Which potential defines the capacitance of an isolated sphere?','孤立球的电容定义使用哪个电势？','The surface potential relative to infinity. In vacuum, V = Q/(4πε₀r), so C = 4πε₀r.','相对于无穷远的球面电势。真空中 C = 4πε₀r。'],
+ ['plates','What is one farad?','1 法拉的含义是什么？','One coulomb per volt. 1 μF = 10⁻⁶ F, 1 nF = 10⁻⁹ F and 1 pF = 10⁻¹² F.','每伏特对应一库仑。注意微、纳、皮三个单位前缀。'],
+ ['networks','Which quantity is common in a series pair, initially uncharged?','两个初始不带电的电容器串联，哪一个量相同？','Charge magnitude. Add the voltages to obtain 1/C = 1/C₁ + 1/C₂.','电荷量大小相同。电压相加可得等效电容的倒数关系。'],
+ ['networks','Why do capacitances add in parallel?','并联电容为什么相加？','Each branch has the same V. Adding charges gives Q = (C₁ + C₂)V.','两端电压相同，各支路电荷量相加。'],
+ ['storage','Why is the stored energy ½QV?','储能为什么是 ½QV？','The area under the straight V against Q line is a triangle. Voltage rises from 0 to V.','V 对 Q 图线为过原点的直线，线下三角形的面积就是储能。'],
+ ['storage','Give three expressions for stored energy.','写出三个储能公式。','W = ½QV = ½CV² = Q²/(2C).','用 Q = CV 代换，按已知条件选择合适形式。'],
+ ['rc','What remains after one time constant of discharge?','放电经过一个时间常数，还剩多少？','Voltage, charge and current magnitude are each 1/e ≈ 36.8% of their starting values.','电压、电荷量和电流大小都剩下初值的约 36.8%。'],
+ ['rc','How are half-time and RC related?','半值时间和 RC 有什么关系？','t½ = RC ln 2 ≈ 0.693 RC.','令指数衰减式中的比值等于 ½，取自然对数。'],
+ ['rc','How can you measure C from a straight line?','如何用直线图求电容？','For known R, plot ln(V/V₀) against time during discharge. If the gradient is m, C = −1/(mR).','已知电阻，放电时作相对电压的自然对数对时间的图，利用斜率求电容。'],
+ ['rc','When is the average current fCV?','什么时候平均电流等于 fCV？','Each cycle must transfer CV through the meter in one direction. There are f complete cycles each second.','每周期单向通过电流表的电荷量为 CV，每秒有 f 个完整周期。'],
+ ['rc','Name three uses of capacitors.','说出电容器的三种用途。','Smoothing a rectified output, setting a timing delay and blocking steady direct current.','整流后滤波、定时延迟、隔断稳恒直流。']
+ ]},
  23:{
  workbook:[
  ['mass','A nucleus has a mass defect of 0.0250 u. Find its binding energy. Use 1 u c² = 931.5 MeV.','某核质量亏损为 0.0250 u，求结合能。','B = Δmc² = 0.0250 × 931.5 = 23.3 MeV.','求整个核的结合能，无需再除以核子数。',['0.0250 MeV','23.3 MeV','37 260 MeV'],1],
@@ -52,9 +78,11 @@ function studyPage(kind,topic){
  const good=i=>quiz?answers[i]===list[i][6]:answers[i]===1;
  const seen=i=>Number.isInteger(answers[i]);
  const link=id=>'#'+kind+'-'+id;
- const tabs=['22','23'].map(id=>`<a href="${link(id)}" class="chip ${id===topic?'selected':''}">${id} · ${id==='22'?'Quantum':'Nuclear'}</a>`).join('');
+ const titles={19:'Capacitance',22:'Quantum',23:'Nuclear'};
+ const base={19:'capacitance.html',22:'quantum.html',23:''}[topic];
+ const tabs=['19','22','23'].map(id=>`<a href="${link(id)}" class="chip ${id===topic?'selected':''}">${id} · ${titles[id]}</a>`).join('');
  $('app').innerHTML=`<section class="wrap sheet">
- <div class="row"><a class="back" href="${topic==='22'?'quantum.html':'#nuclear'}">← ${topic==='22'?'Quantum':'Nuclear'} physics</a><div class="controls">${tabs}</div></div>
+ <div class="row study-nav"><a class="back" href="${base||'#nuclear'}">← ${titles[topic]}${topic==='19'?'':' physics'}</a><div class="controls">${tabs}</div></div>
  <h1>${quiz?'Workbook '+z('练习册'):'Flashcards '+z('知识卡片')}</h1>
  <div id="deck" class="deck"></div></section>`;
  function go(n){
@@ -69,7 +97,7 @@ function studyPage(kind,topic){
  function paint(){
    const i=state.index,[slug,en,cn,ex,zh,choices,correct]=list[i];
    const finished=list.every((_,j)=>seen(j)),score=list.filter((_,j)=>good(j)).length;
-   const target=topic==='22'?'quantum.html#'+slug:'#'+slug;
+   const target=base+'#'+slug;
    const dots=list.map((_,j)=>`<button aria-label="Go to ${j+1}" class="${seen(j)?good(j)?'seen':'miss':''} ${j===i?'now':''}"></button>`).join('');
    const saved=pref(key,JSON.stringify(state))!==null;
    const question=()=>`<h2>${bi(en,cn)}</h2>

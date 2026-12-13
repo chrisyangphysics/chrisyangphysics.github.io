@@ -1,4 +1,4 @@
-// Common interactions for the two stand-alone chapters.
+// Common interactions for the stand-alone chapters.
 const quietMotion = matchMedia('(prefers-reduced-motion: reduce)');
 function themeIcon(){
  return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(document.documentElement.dataset.theme==='light'?
@@ -40,7 +40,7 @@ function hoverMenu(box,button,toggle,isOpen){
    }
  });
 }
-// Both chapters use one navigation menu, lesson structure and set of study links.
+// All chapters use one navigation menu, lesson structure and set of study links.
 const courseUI=(()=>{
  const zh=s=>'<span class="zh" lang="zh">'+s+'</span>';
  const pair=(a,b)=>a+' '+zh(b);
@@ -56,11 +56,17 @@ const courseUI=(()=>{
  ['random','Random decay','随机衰变与活度','Can you predict which nucleus will decay next?','能预测下一个发生衰变的原子核吗？','23.2 · 1–3','Compare repeated counts over equal times. Distinguish randomness from spontaneity and relate activity to the number of nuclei.','比较等时计数，分清随机性与自发性，理解活度与未衰变核数的关系。'],
  ['half','Half-life','半衰期与指数衰减','What happens to a count rate after three half-lives?','经过三个半衰期，计数率会变成多少？','23.2 · 4–6','Vary the half-life and read an exponential graph for population, activity or count rate.','改变半衰期，从指数曲线读取未衰变核数、活度或计数率。']
 ];
- const courses={22:quantum,23:nuclear};
- const names={22:pair('Quantum physics','量子物理'),23:pair('Nuclear physics','核物理')};
- const isQuantum=document.querySelector('header').dataset.topic==='22';
- const path=topic=>(topic===22)===isQuantum?'':topic===22?'quantum.html':'index.html';
- const overview=topic=>path(topic)+(topic===22?'#home':'#nuclear');
+ const capacitance=[
+  ['plates','Charge separation','电荷分离','How can a neutral capacitor store charge?','电容器整体呈电中性，为什么还能储存电荷？','19.1','Compare a pair of plates with an isolated conducting sphere. Identify the reference potential in each case.','比较平行板与孤立导体球，找出各自的电势参考点。'],
+  ['networks','Series & parallel','串联与并联','Which capacitor takes the larger share of the voltage?','两个电容器中，哪一个分到的电压更大？','19.1','Derive both combination rules from Q = CV. Check the charge and voltage on each capacitor.','从 Q = CV 推导两种连接的等效电容，核对各电容器的电荷量和电压。'],
+  ['storage','Stored energy','电场储能','Why does doubling the voltage quadruple the energy?','电压翻倍，为什么储能变成四倍？','19.2','Trace the area under a potential–charge graph. Swap axes to measure capacitance from the gradient.','读出电压对电荷量图线下的面积，交换坐标轴后从斜率求电容。'],
+  ['rc','The RC circuit','RC 充放电','How long does it take to lose half the charge?','电容器放掉一半电荷需要多久？','19.3','Read voltage, charge and current at one time constant. Use a log plot to measure RC.','读取一个时间常数时的电压、电荷量和电流，用对数图测定 RC。']
+ ];
+ const courses={19:capacitance,22:quantum,23:nuclear};
+ const names={19:pair('Capacitance','电容'),22:pair('Quantum physics','量子物理'),23:pair('Nuclear physics','核物理')};
+ const current=Number(document.querySelector('header').dataset.topic);
+ const path=topic=>topic===current?'':({19:'capacitance.html',22:'quantum.html',23:'index.html'})[topic];
+ const overview=topic=>path(topic)+({19:'#capacitance',22:'#home',23:'#nuclear'})[topic];
  const study=(type,topic)=>path(23)+'#'+type+'-'+topic;
  const bar=document.querySelector('header');
  const id=s=>document.getElementById(s);
@@ -71,7 +77,8 @@ const courseUI=(()=>{
  <a class="course-brand" href="${overview(23)}" aria-label="Physics Lab · Home"><svg viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><ellipse cx="21" cy="21" rx="19" ry="7.5"/><ellipse cx="21" cy="21" rx="19" ry="7.5" transform="rotate(60 21 21)"/><ellipse cx="21" cy="21" rx="19" ry="7.5" transform="rotate(120 21 21)"/><circle cx="21" cy="21" r="2.6" fill="currentColor"/></svg>Physics Lab</a>
  <div role="navigation" aria-label="Course" class="course-nav">
  <div class="picker"><button id="chapters" aria-expanded="false" aria-controls="options">${pair('Chapters','章节')}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></button>
- <div id="options" hidden>${topicColumn(22)}${topicColumn(23)}</div></div>
+ <div id="options" hidden>${topicColumn(19)}${topicColumn(22)}${topicColumn(23)}</div></div>
+ <a id="labHub" href="labs.html#all">${pair("Lab","实验室")}</a>
  <a id="workbook">${pair('Workbook','练习册')}</a><a id="cards">${pair('Flashcards','知识卡片')}</a>
  </div>
  <div class="course-tools"><button id="lang" role="switch" aria-label="中文辅助">中文 <i></i></button>
@@ -87,22 +94,27 @@ const courseUI=(()=>{
      id(key).href=study(key,topic);
      id(key).classList.toggle('active',slug===key+'-'+topic);
    }
-   id('chapters').classList.toggle('active',!/^(cards|workbook)-/.test(slug));
+   id('labHub').classList.toggle('active',!current);
+   id('chapters').classList.toggle('active',current&&!/^(cards|workbook)-/.test(slug));
    for(const link of id('options').querySelectorAll('a')){
      if(link.hash==='#'+slug)link.setAttribute('aria-current','page');
      else link.removeAttribute('aria-current');
    }
  }
  function tiles(t,art){
-   const other=t===22?23:22;
+   const others=[19,22,23].filter(n=>n!==t);
    return `<div class="lab-heading"><h2>${pair('Interactive labs','互动实验')}</h2>
-   <a href="${overview(other)}">${other===22?'← ':''}${other}　${names[other]}${other===23?' →':''}</a></div>
+   <div class="adjacent">${others.map(n=>`<a href="${overview(n)}">${n<t?'← ':''}${n} · ${names[n]}${n>t?' →':''}</a>`).join('')}</div></div>
    <div class="lab-grid">${courses[t].map(([slug,en,cn],i)=>`<a href="#${slug}" class="lab-link ${t===22?'module':'tile'}">
     <div class="lab-number">${code(t,i)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></div>
     ${art(i)}<h3>${en}</h3>${zh(cn)}</a>`).join('')}</div>`;
  }
- function code(t,i){return (t===22?quantum[i][5]:i<2?'23.1':'23.2')+'　/　Lab 0'+(i+1)}
+ function code(t,i){return (t!==23?courses[t][i][5]:i<2?'23.1':'23.2')+'　/　Lab 0'+(i+1)}
  const keyIdeas={
+ plates:['C = Q / V','For two plates, Q is the magnitude of the charge on either plate and V is the potential difference between them.','Q 取任一极板上电荷量的绝对值，V 是两极板间的电势差。'],
+ networks:['Q = CV','Initially uncharged capacitors in series acquire equal charge magnitudes. In parallel each capacitor has the same potential difference.','初始不带电的电容器串联后带等量电荷，并联时两端电压相同。'],
+ storage:['W = ½QV','An extra charge dQ requires work V dQ. For constant C, the potential rises linearly from zero.','每转移微小电荷 dQ 需做功 V dQ。电容恒定时，电压从零线性增大。'],
+ rc:['τ = RC','During discharge, voltage, charge and current magnitude each fall to 1/e of their initial values in one time constant.','放电经过一个时间常数，电压、电荷量和电流大小均降至初值的 1/e。'],
  intro:['hf₀ = Φ','One photon must supply at least the work function.','单个光子的能量至少要达到逸出功。'],
  lab:['eVₛ = hf − Φ','Above threshold, frequency sets the maximum kinetic energy for a given metal.','对同一种金属，超过阈频后，频率决定光电子的最大初动能。'],
  diffraction:['λ = h / p','Greater momentum means a shorter wavelength and smaller diffraction rings.','动量越大，波长越短，衍射环越小。'],
@@ -126,7 +138,7 @@ const courseUI=(()=>{
    <a href="${study('cards',t)}">${pair('Flashcards','知识卡片')}</a>
    <a href="${next?'#'+next[0]:study('workbook',t)}">${next?next[1]:'Workbook'} →</a></div>`;
  }
- return {navigation,tiles,lessonHead,lessonFoot,nuclear,quantum};
+ return {navigation,tiles,lessonHead,lessonFoot,nuclear,quantum,capacitance};
 })();
 
 const observePage=(()=>{

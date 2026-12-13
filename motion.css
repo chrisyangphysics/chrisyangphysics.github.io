@@ -157,3 +157,17 @@ body .lesson-head h1,.sheet.course-lesson .lesson-head h1{font:400 clamp(34px,4v
  .q-resources{gap:4px 16px;margin-bottom:24px}
 }
 @media(max-width:370px){#overview .hero-action button .zh{display:none}}
+
+/* Centre the three-column menu on the course bar, including when Chinese is off. */
+.lab-heading .adjacent,.study-nav{display:flex;flex-wrap:wrap;gap:10px 24px}
+.study-nav .controls{flex-wrap:wrap}
+@media(min-width:761px){
+ .course-nav .picker{position:static}
+ .course-nav #chapters{position:relative}
+ #options{left:0;right:0;margin:auto;width:min(960px,94vw);grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .study-nav .controls{gap:6px}
+ .study-nav .controls .chip{font-size:13px;padding:10px 7px}
+ .lab-heading .adjacent{gap:8px 16px}
+}

@@ -106,7 +106,7 @@ function render(){
  cleanup?.();cleanup=null;
  $('guide').close();
  const key=location.hash.slice(1),i=labs.findIndex(l=>l[0]===key);
- const study=/^(workbook|cards)-(22|23)$/.exec(key);
+ const study=/^(workbook|cards)-(19|22|23)$/.exec(key);
  courseUI.navigation(Number(study?.[2]||23),key||'nuclear');
  document.title=(study?(study[1]==='cards'?'Flashcards':'Workbook'):i>=0?labs[i][1]:'Nuclear physics')+' · Physics Lab';
  if(study)studyPage(study[1],study[2]);
