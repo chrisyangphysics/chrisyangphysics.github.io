@@ -253,5 +253,7 @@ const subjectArt=(()=>{
    sky+valley+scholar+ground+caption+rect(11,11,578,278,'none',7,'#fff0bc99',1)+'</svg>')
    .replaceAll('@','gift-').replace('<g class="ill-joy">','<g display="none">')
  };
+ // Shared drawing kit for postcards.js.
+ picture.kit={ink,light,red,gold,repeat,g,at,anim,path,line,dot,oval,rect,url,gradient,randomizer,spark,starShape,powder,clouds,birds,pine,forest,leaves,flower,meadow,head,scarf,paw,body,tail,book,coin,bottle,butterfly};
  return picture
 })();

@@ -164,8 +164,8 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
 .page button svg{width:15px;transform:rotate(-45deg)}
 #bonus{margin-block:14px}
 #bonus img{display:block;border-radius:12px;width:100%;aspect-ratio:2;box-shadow:0 2px 7px #0b34551c}
-#openGift,#saveCard{background:var(--ink);color:var(--paper);border-radius:9px;padding:5px 10px;margin-top:10px;width:100%;font-weight:500;font-size:14px;min-height:44px}
-#openGift:hover,#saveCard:hover{background:var(--teal)}
+#openGift,#saveCard,.mail button{background:var(--ink);color:var(--paper);border-radius:9px;padding:5px 10px;margin-top:10px;width:100%;font-weight:500;font-size:14px;min-height:44px}
+#openGift:hover,#saveCard:hover,.mail button:hover{background:var(--teal)}
 #openGift .cn,#saveCard .cn{font-size:13px;margin-left:4px}
 #cards.quiet .painting g{animation-play-state:paused}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
@@ -260,6 +260,13 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
  #starBtn svg{width:17px}
 }
 
+.mail{margin-top:10px;font-size:13px;color:var(--dim)}
+.mail .count{display:flex;gap:6px;align-items:center;font:600 12px/1.4 var(--mono);letter-spacing:.06em;color:var(--accent)}
+.mail .count i{width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor}.mail .count i.on{background:currentColor}
+.mail p{margin:6px 0 0;font-size:13px;line-height:1.45}.mail p .cn{display:block}
+.mail img{display:block;width:100%;aspect-ratio:2;border-radius:8px;margin-top:8px;box-shadow:0 2px 7px #0b34551c}
+.mail button .cn{font-size:13px;margin-left:4px}
+.page .mail button{min-height:38px;font-size:13px}
 </style>
 </head>
 <body>
@@ -293,7 +300,7 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
 <div class="head"><h2>Explore subjects<span class="cn">学科探索</span></h2>
 <button id="starBtn" aria-haspopup="dialog" aria-controls="album" title="Collect the five hidden stars"></button></div>
 <div id="cards" class="grid"></div>
-<aside hidden id="starNote"><div class="row"><span id="noteCount"></span><button id="noteClose" class="icon" aria-label="Close fact"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M6 18L18 6"/></svg></button></div><div id="clue" aria-live="polite"></div><button id="openGift" aria-haspopup="dialog" aria-controls="album" hidden>Open postcard <span class="cn">领取明信片</span></button></aside>
+<aside hidden id="starNote"><div class="row"><span id="noteCount"></span><button id="noteClose" class="icon" aria-label="Close fact"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M6 18L18 6"/></svg></button></div><div id="clue" aria-live="polite"></div><div class="mail" data-mail=""></div><button id="openGift" aria-haspopup="dialog" aria-controls="album" hidden>Open postcard <span class="cn">领取明信片</span></button></aside>
 <dialog id="album" aria-labelledby="starTitle"><div class="head"><h2 id="starTitle">Star book<span class="cn">星星册</span></h2><button id="albumClose" class="icon" aria-label="Close star book"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M6 18L18 6"/></svg></button></div>
 <div id="bonus" hidden><img id="postcard" alt="Stay curious. The little cat rests on books beneath five stars."><button id="saveCard">Save postcard <span class="cn">保存明信片</span> ↓</button></div><p id="albumIntro"></p><div id="pages"></div></dialog>
 </section>
@@ -305,7 +312,8 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
 </main>
 <footer><div class="wrap row"><span>Chris’s Utopia &nbsp; / &nbsp; Chris Yang</span><a data-path="privacy.html">Privacy <span class="cn">隐私说明</span> ↗</a></div></footer>
 <dialog id="finder" aria-label="Search"><div class="row"><h2>Search</h2><button class="icon" id="close" aria-label="Close">✕</button></div><input id="query" type="search" aria-label="Search courses and models" placeholder="Search topics, labs and resources…" autocomplete="off"><div id="results"></div></dialog>
-<script src="subject-art.js?v=1"></script>
+<script src="subject-art.js?v=2"></script>
+<script src="postcards.js?v=1"></script>
 <script>
 const $=id=>document.getElementById(id),root=document.documentElement;
 const site='./';
@@ -366,6 +374,46 @@ $('cards').innerHTML=models.map(([en,zh,name,sub],i)=>{
   '<span class="model-link">'+cube+(course?'3D '+cn('模型'):i===3?'DNA helix '+cn('双螺旋'):name+' '+cn(sub))+(course?'':arrow)+'</span></button>'+
   jump+'<button class="secret" aria-expanded="false" aria-controls="starNote" style="left:clamp(23px,'+x+'%,100% - 23px);top:max(23px,'+y+'cqw)">'+starIcon+'</button></article>'
 }).join('');
+
+// Subject postcards: three numbered cards per subject. Drawing picks one at random and
+// downloads it as a PNG. One draw per subject per day, counted in this browser.
+const mailKey='subjects.postcards.v1';
+function mailbox(){try{const v=JSON.parse(localStorage.getItem(mailKey)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch{return {}}}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function mailState(i){
+ const s=mailbox()[i]||{},owned=Array.isArray(s.owned)?s.owned.filter(n=>n>=1&&n<=3):[];
+ return {drawn:s.day===today()&&s.no>=1&&s.no<=3?s.no:0,owned}
+}
+const postcardSrc=(i,no)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(subjectPostcards(i,no-1));
+let freshCard=null;
+function renderMail(){
+ document.querySelectorAll('.mail').forEach(box=>{
+  if(box.dataset.mail==='')return;
+  const i=Number(box.dataset.mail),{drawn,owned}=mailState(i),[en,zh]=models[i];
+  const dots=[1,2,3].map(n=>'<i class="'+(owned.includes(n)?'on':'')+'" title="No. '+n+'"></i>').join('');
+  let html='<div class="count">Postcards '+dots+' '+owned.length+' / 3</div>';
+  if(drawn){
+   html+=(freshCard&&freshCard[0]===i?'<img alt="'+en+' postcard No. '+drawn+'" src="'+postcardSrc(i,drawn)+'">':'')+
+    '<p>Today’s '+en+' postcard: No. '+drawn+' / 3. Come back tomorrow for another draw. '+cn('今天已抽到'+zh+'明信片 No. '+drawn+'，明天再来抽一张吧。')+'</p>'
+  }else html+='<button data-draw="'+i+'">Draw a postcard '+cn('抽一张明信片')+' ↓</button>';
+  box.innerHTML=html
+ })
+}
+async function drawPostcard(i){
+ const all=mailbox(),s=all[i]||{};
+ if(s.day===today())return renderMail();
+ const no=1+Math.floor(Math.random()*3);
+ all[i]={day:today(),no,owned:[...new Set([...(Array.isArray(s.owned)?s.owned:[]),no])].sort()};
+ try{localStorage.setItem(mailKey,JSON.stringify(all))}catch{}
+ freshCard=[i,no];renderMail();
+ const art=new Image();art.src=postcardSrc(i,no);await art.decode();
+ const canvas=document.createElement('canvas');canvas.width=1800;canvas.height=900;
+ const pen=canvas.getContext('2d');pen.fillStyle='#ffffff';pen.fillRect(0,0,1800,900);pen.drawImage(art,0,0,1800,900);
+ const link=document.createElement('a');
+ link.download='Chris-Utopia-'+models[i][0]+'-No'+no+'.png';
+ link.href=canvas.toDataURL('image/png');link.click()
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-draw]');if(b)setTimeout(()=>drawPostcard(Number(b.dataset.draw)))});
 const album=$('album'),starBtn=$('starBtn'),entries=[...document.querySelectorAll('.subject-entry')];
 const starKeys='subjects.stars.v1';
 try{
@@ -403,6 +451,7 @@ function discover(i){
  item.append(note);
  note.hidden=false;
  $('clue').innerHTML='<strong>'+title+' '+cn(zh)+'</strong><span>'+desc+' '+cn(cnDesc)+'</span>';
+ note.querySelector('.mail').dataset.mail=i;renderMail();
  $('noteCount').innerHTML=foundStars.size===5?'5 / 5 · '+cn('集齐啦！')+' ★':foundStars.size+' / 5';
  const rect=note.getBoundingClientRect();
  if(rect.bottom>innerHeight-8)window.scrollBy({top:rect.bottom-innerHeight+16});
@@ -426,8 +475,9 @@ function openAlbum(){
  $('albumIntro').innerHTML=complete?'Five little worlds, one curious cat. '+cn('五个小世界，一只好奇的猫。'):'Find a star in each picture to unlock a postcard. '+cn('点亮五张插画里的星星，收下小猫寄来的明信片。');
  $('pages').innerHTML=facts.map(([title,zh,txt,descr],i)=>{
   const unlocked=foundStars.has(i), [en,subject]=models[i];
-  return '<div class="page '+(unlocked?'unlocked':'')+'"><span>'+starIcon+'</span><div><strong>'+en+' '+cn(subject)+'</strong>'+(unlocked?'<p>'+txt+' '+cn(descr)+'</p>':'')+'</div><button aria-label="'+(unlocked?'Open 3D model · ':'Find the star · ')+en+'" data-seek="'+i+'">'+(unlocked?'3D':('Find '+cn('寻找')))+arrow+'</button></div>'
+  return '<div class="page '+(unlocked?'unlocked':'')+'"><span>'+starIcon+'</span><div><strong>'+en+' '+cn(subject)+'</strong>'+(unlocked?'<p>'+txt+' '+cn(descr)+'</p><div class="mail" data-mail="'+i+'"></div>':'')+'</div><button aria-label="'+(unlocked?'Open 3D model · ':'Find the star · ')+en+'" data-seek="'+i+'">'+(unlocked?'3D':('Find '+cn('寻找')))+arrow+'</button></div>'
  }).join('');
+ renderMail();
  $('bonus').hidden=!complete;
  if(complete&&!$('postcard').hasAttribute('src')){
   $('postcard').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(subjectArt.postcard())
