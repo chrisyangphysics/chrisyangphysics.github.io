@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase changes · Physics labs · Chris’s Utopia</title>
+<meta name="description" content="Heat ice, melt it and boil water. Drag along a heating curve to see molecular motion, hydrogen bonding, specific heat capacity and latent heat.">
+<script>
+try{const r=document.documentElement,k='caie.9702.22.';r.classList.toggle('dark',localStorage.getItem(k+'theme')==='dark');r.classList.toggle('no-zh',localStorage.getItem(k+'zh')==='0')}catch{}
+</script>
+<link rel="stylesheet" href="motion.css?v=8">
+<link rel="stylesheet" href="phase.css?v=1">
+<script defer src="site-stats.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#bench">Skip to simulation</a>
+<header class="course-bar" data-topic="lab"></header>
+<main class="course-width">
+ <div class="intro">
+  <div>
+   <a class="crumb" href="index.html#labs-physics">← Physics labs <span class="zh">物理实验室</span></a>
+   <h1>Phase changes <span class="zh">物态变化</span></h1>
+  </div>
+  <button id="config" class="pill" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.3"/><circle cx="15" cy="17" r="2.3"/></svg><span id="setup"></span><span class="gear-label">Settings <span class="zh">设置</span></span></button>
+ </div>
+ <section id="bench" aria-label="Phase change simulator" tabindex="-1">
+  <div id="stages" role="group" aria-label="Jump to a stage · 跳到相应阶段"></div>
+  <div class="lab-grid-main">
+   <div class="stage-art">
+    <div class="picture">
+     <canvas id="scene" tabindex="0" aria-label="Water under a movable piston and a molecular view. Drag or use arrow keys to rotate."></canvas>
+     <div class="readout"><div id="deg"></div><div id="kelvin"></div></div>
+     <button class="round" id="zoom" aria-pressed="false" aria-label="Enlarge molecule view · 放大分子视图" title="Enlarge molecule view · 放大分子视图"><svg viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M9 21H3v-6m12 6h6v-6"/></svg></button>
+     <div id="scaleTag">H₂O · 1 atm</div>
+    </div>
+    <div class="art-menu">
+     <button id="bonds" aria-pressed="true"><i></i>H-bonds <span class="zh">氢键</span></button>
+     <button id="trace" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 17C6 2 21 7 12 13S6 18 22 4" stroke-dasharray="2 3"/><circle cx="20" cy="6" r="2.8"/></svg>Track <span class="zh">追踪</span></button>
+     <button class="round" id="motion" aria-pressed="true"></button>
+     <span class="drag">Drag to rotate <span class="zh">拖动旋转</span></span>
+    </div>
+   </div>
+   <div class="plot">
+    <div class="between"><h2>Heating curve <span class="zh">加热曲线</span></h2>
+     <div class="seg" role="group" aria-label="Graph range">
+      <button id="full" aria-pressed="true">Full <span class="zh">全程</span></button>
+      <button id="detail" aria-pressed="false">0 °C <span class="zh">放大</span></button>
+     </div>
+    </div>
+    <div id="plotArea">
+     <svg id="chart" role="img" aria-label="Temperature in degrees Celsius against net heat in kilojoules"></svg>
+    </div>
+    <div class="between fig"><span>By mass <span class="zh">质量占比</span></span><b id="parts"></b></div>
+    <div class="partsbar" aria-hidden="true"><i></i><i></i><i></i></div>
+   </div>
+  </div>
+  <div class="transport">
+   <div class="commands">
+    <button id="play" class="primary"></button>
+    <button id="reverse" class="pill"></button>
+    <button class="round" id="reset" aria-label="Return to initial ice · 回到初始冰态" title="Return to initial ice · 回到初始冰态"><svg viewBox="0 0 24 24"><path d="M4 11a8.4 8.4 0 1 1 2.3 7M4 4v7h7"/></svg></button>
+   </div>
+   <label class="scrubber" for="heat">
+    <span class="between"><span>Heat at B <span class="zh">累计净吸热</span> <b id="energy"></b></span><span id="clock"></span></span>
+    <input id="heat" type="range" min="0" step="any" value="0">
+   </label>
+   <div class="options">
+    <label><select id="speed" aria-label="Playback speed · 播放速度"><option>1×</option><option selected>2×</option><option>5×</option><option>10×</option><option>25×</option></select></label>
+    <label class="snap"><input id="stops" type="checkbox"><span>Auto-stop <span class="zh">分段停</span></span></label>
+   </div>
+  </div>
+  <div class="observation">
+   <div><h2 id="state" aria-live="polite"></h2><p id="particleNote"></p><div id="stageEnergy"></div></div>
+   <div class="trends"><div><span>Mean KE <span class="zh">平均动能</span></span><strong id="ke"></strong></div><div><span>Intermolecular PE <span class="zh">分子间势能</span></span><strong id="pe"></strong></div><div><span>Heat <span class="zh">本段热量公式</span></span><strong id="law"></strong></div></div>
+  </div>
+ </section>
+ <p id="labHint">Drag the curve or slider to change the heat. Select a stage to jump to its midpoint. <span class="zh">拖动曲线或滑杆调节热量，点击阶段可跳到该段中点。勾选分段停，可在相变边界暂停。</span></p>
+ <section id="measure">
+  <div class="section-head"><div><div class="kicker">A → B</div><h2>Where does the heat go? <span class="zh">热量去了哪里？</span></h2></div>
+  <button class="pill" id="pin"><svg viewBox="0 0 24 24"><path d="M5 22V3c5-4 9 5 15 0v11c-7 4-9-4-15 0"/></svg>Set A here <span class="zh">设为起点</span></button></div>
+  <p class="help">Set A, then drag to B. Calculations use kg, K and kJ. <span class="zh">标记起点 A，拖动曲线上的 B，即可测量区间热量。计算使用 kg、K 和 kJ。</span></p>
+  <div id="presets" class="presets">
+   <button data-span="warm"></button>
+   <button data-span="melt">0 °C · Melting <span class="zh">熔化</span></button>
+   <button data-span="boil">100 °C · Boiling <span class="zh">汽化</span></button>
+   <button data-span="all">Entire curve <span class="zh">全程</span></button>
+  </div>
+  <div class="calcs">
+   <div class="ledger">
+    <div class="comparison">
+     <canvas id="startImage" aria-hidden="true"></canvas>
+     <span id="changeT"></span>
+     <canvas id="endImage" aria-hidden="true"></canvas>
+    </div>
+    <div id="points"></div>
+    <div class="stack" aria-hidden="true"></div>
+    <div id="rows"></div>
+    <div class="between total"><span id="timeAB"></span><b id="sum"></b></div>
+   </div>
+   <div class="firstlaw">
+    <div class="kicker">Thermodynamics <span class="zh">热力学</span></div>
+    <h3>ΔU = q + W<sub>on</sub></h3>
+    <div id="first"></div>
+    <p id="workNote"></p><p id="compareNote"></p>
+   </div>
+  </div>
+ </section>
+ <section class="notes">
+  <h2>Lab notes <span class="zh">实验笔记</span></h2>
+  <details>
+   <summary>Particle motion &amp; bonds <span class="zh">分子运动与作用力</span></summary>
+   <p>Each red oxygen stays attached to two white hydrogens. Dashed links represent selected hydrogen bonds between molecules. The angle within a water molecule is about 104.5°. <span class="zh">每个红色氧原子始终与两个白色氢原子相连，水分子内的键角约为 104.5°。虚线示意部分分子间氢键。物态变化时，分子内的 O–H 共价键保持完整。</span></p>
+   <p>Ice has an open lattice. Melting lets some molecules pack closer, even as the disruption of the network raises the intermolecular potential energy. Liquid water still forms short-lived hydrogen bonds. <span class="zh">冰的晶格较疏松。熔化时部分氢键网络被破坏，分子间势能升高，部分分子反而能靠得更近。这解释了为什么冰能浮在水上。</span></p>
+   <p>Evaporation can occur at a liquid surface below the boiling point. Faster molecules are more likely to escape, cooling the remaining liquid. Boiling forms vapour bubbles throughout the liquid. <span class="zh">蒸发在液体表面发生，低于沸点也能进行。动能较大的分子更容易逸出，剩余液体因而降温。沸腾时液体内部也会形成蒸气泡。</span></p>
+  </details>
+  <details>
+   <summary>Specific heat capacity &amp; latent heat <span class="zh">比热容与比潜热</span></summary>
+   <p>Specific heat capacity c is the heat needed per kilogram for a 1 K temperature rise without a change of state. On a T–q graph the slope is 1/(mc). At constant power P, the heating rate is P/(mc). <span class="zh">比热容是物态不变时，单位质量物质升温 1 K 所需的热量。等质量时，比热容越大，温度对吸热量的曲线越平缓。改变功率只改变所需时间。</span></p>
+   <p>Specific latent heat L is the energy transferred per kilogram during a change of state at constant temperature. Plateau width is mL for a complete change. During a partial change, only the mass that converts enters the calculation. <span class="zh">比潜热是单位质量物质在温度不变时改变物态所需传递的能量。整个平台的宽度是 mL，若只有部分发生相变，只计算发生变化的质量。凝固和液化时会放出相同大小的热量。</span></p>
+   <p id="constants"></p>
+   <p>Heating within a phase may change both kinetic and potential energy. The bars above divide the transferred heat by stage, not by microscopic energy type. <span class="zh">升温时动能和势能都可能变化。上方色条按加热或冷却阶段划分热量，无法据此确定动能与势能各占多少。</span></p>
+  </details>
+  <details>
+   <summary>From temperature to internal energy <span class="zh">从温度到内能</span></summary>
+   <p>Internal energy includes microscopic random kinetic energy and interaction potential energy. At fixed temperature the mean translational kinetic energy stays constant in this model. Individual molecules still exchange energy. <span class="zh">内能包括微观粒子的无规则运动动能和相互作用势能。在这个模型中，温度不变时平均平动动能不变，单个分子仍在交换能量。</span></p>
+   <p>For an ideal gas, pressure comes from momentum transfer to the walls. Combining pV = ⅓Nm⟨v²⟩ and pV = NkT gives ⟨E<sub>trans</sub>⟩ = ³⁄₂kT. <span class="zh">气体分子碰撞器壁并传递动量，形成压强。联立两式可得单个分子的平均平动动能，T 必须用开尔文。这个理想气体关系并不能给出液态水或冰的全部内能。</span></p>
+   <p id="gasKE"></p>
+   <p>At constant pressure, work done on the sample is W<sub>on</sub> = −pΔV. During boiling, expansion transfers some energy to the surroundings. During condensation, the surroundings do work on the sample. <span class="zh">恒压下，外界对样品做功 W<sub>on</sub> = −pΔV。沸腾时，部分吸热用于膨胀对外做功。液化时，外界对样品做正功。</span></p>
+  </details>
+  <details>
+   <summary>Model &amp; sources <span class="zh">模型假设与参考资料</span></summary>
+   <p>Pure water beneath a freely moving piston at 1 atm. The model assumes uniform temperature, no heat loss, no separate surface evaporation and negligible container heat capacity. Thermal equilibrium is assumed at each step. <span class="zh">纯水在可动活塞下保持 1 个标准大气压。假定每个状态达到热平衡，不计散热、额外表面蒸发和容器热容。</span></p>
+   <p>Heat and work use rounded data. Volume work is neglected in ice, melting and liquid heating. At 100 °C, Δv ≈ 1.671 m³/kg for vaporisation. Above 100 °C the steam expansion uses the ideal gas approximation. <span class="zh">热学常数取近似值。忽略冰、熔化和液态升温时微小的体积功。汽化时用饱和蒸气和水的比容差估算膨胀功，过热蒸气采用理想气体近似。</span></p>
+   <p>Particle spacing, vibration, piston travel and time are illustrative. The lens samples a small region. Molecule counts and dashed links are not measurements. <span class="zh">镜头内是局部结构示意，压缩了蒸气的体积变化。分子间距、振动和运动速度不按实际比例。请以质量占比读数为准，不要通过数分子或虚线进行定量计算。</span></p>
+   <div class="refs">
+    <a href="https://www.cambridgeinternational.org/Images/697209-2026-2028-syllabus.pdf#page=19">Cambridge IGCSE Physics 0625 · 2.1–2.2 ↗</a>
+    <a href="https://www.cambridgeinternational.org/Images/664565-2025-2027-syllabus.pdf#page=28">Cambridge A Level Physics 9702 · 14.3, 15.3, 16 ↗</a>
+    <a href="https://openstax.org/books/university-physics-volume-2/pages/1-5-phase-changes">OpenStax · Phase Changes ↗</a>
+    <a href="https://www.nist.gov/system/files/documents/srd/NISTIR5078-Tab1.pdf">NIST · Saturated water ↗</a>
+   </div>
+  </details>
+ </section>
+</main>
+<footer class="course-width"><a href="index.html#labs-physics">← Physics labs <span class="zh">物理实验室</span></a><a href="privacy.html">Privacy <span class="zh">隐私说明</span> ↗</a></footer>
+<dialog id="settings" aria-labelledby="settingTitle">
+ <form method="dialog">
+  <h2 id="settingTitle">Experiment settings <span class="zh">实验设置</span></h2>
+  <div id="params"></div>
+  <p>Changing the sample or initial temperature resets the run. Power changes the time scale. <span class="zh">改变质量或初温会从头开始。功率只影响时间尺度。</span></p>
+  <div class="between"><button value="cancel" class="pill">Cancel <span class="zh">取消</span></button><button class="primary" value="apply">Apply <span class="zh">应用</span></button></div>
+ </form>
+</dialog>
+<script src="motion.js?v=9"></script>
+<script src="phase-model.js?v=1"></script>
+<script src="phase-scene.js?v=1"></script>
+<script src="phase.js?v=1"></script>
+</body>
+</html>

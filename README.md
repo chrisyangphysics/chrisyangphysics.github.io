@@ -42,6 +42,7 @@
 | 物理、化学与下载页导航及公共样式 | `motion.js`、`motion.css`、`lab.css` |
 | 核物理与学习工具 | `nuclear.html`、`lab.js`、`nucleus.js`、`reaction.js`、`study.js` |
 | 量子物理 | `quantum.html`、`quantum-theme.css` |
+| 物态变化 | `phase.html`、`phase.css`、`phase-model.js`、`phase-scene.js`、`phase.js` |
 | 电容与电路 | `capacitance.html`、`capacitance.js`、`capacitance.css`、`capacitor-model.js`、`circuit-model.js`、`circuit-3d.js` |
 | 实验目录与旧物理入口 | `index.html#labs`、`study-hub.js`、`labs.html`、`labs.js` |
 | 资料下载 | `downloads.html`、`downloads.css`、`ig-*.pdf`、`ig-physics.zip` |
