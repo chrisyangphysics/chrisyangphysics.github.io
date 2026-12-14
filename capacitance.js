@@ -352,7 +352,7 @@ function render(){
    if(key==='flow'){
      document.title='3D charge flow · Physics Lab';
      $('app').innerHTML=`<article class="wrap sheet course-lesson"><div class="lesson-head">
-       <div class="lesson-meta"><a href="labs.html#all">← ${pair('All experiments','全部实验')}</a><span>3D　/　${pair('Electricity','电学')}</span></div>
+       <div class="lesson-meta"><a href="index.html#labs-physics">← ${pair('Physics labs','物理实验室')}</a><span>3D　/　${pair('Electricity','电学')}</span></div>
        <h1>${pair('Charge in motion','电荷的运动')}</h1>
        <p>${pair('Pause the circuit and switch views. Which way do the electrons move?','暂停后切换视图，判断电子和电流各自的方向。')}</p></div>
        <div id="experiment"></div>
@@ -363,8 +363,8 @@ function render(){
  }else{
    $('app').innerHTML=`<article class="wrap sheet course-lesson">${courseUI.lessonHead(19,i)}<div id="experiment"></div>${courseUI.lessonFoot(19,i,checks[i])}</article>`;
    if(inLibrary){
-     document.querySelector('.lesson-meta').innerHTML=`<a href="#all">← ${pair('All experiments','全部实验')}</a><a href="capacitance.html">${pair('Capacitance','电容')} ↗</a>`;
-     document.querySelector('.lesson-next').innerHTML=`<a href="#all">← ${pair('Lab','实验室')}</a><a href="nuclear.html#workbook-19">${pair('Workbook','练习册')} →</a>`;
+     document.querySelector('.lesson-meta').innerHTML=`<a href="index.html#labs-physics">← ${pair('Physics labs','物理实验室')}</a><a href="capacitance.html">${pair('Capacitance','电容')} ↗</a>`;
+     document.querySelector('.lesson-next').innerHTML=`<a href="index.html#labs-physics">← ${pair('Physics labs','物理实验室')}</a><a href="nuclear.html#workbook-19">${pair('Workbook','练习册')} →</a>`;
    }
    cleanup=experiments[i]();
  }

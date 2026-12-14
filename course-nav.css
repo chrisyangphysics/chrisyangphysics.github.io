@@ -69,9 +69,6 @@ header:has(.directory:not([hidden]))::after{content:"";position:fixed;inset:var(
 #stageInfo{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;padding:12px 0 0}
 #stageInfo b{font-weight:600;margin-right:auto}
 #stageInfo a{display:flex;align-items:center;gap:6px;color:var(--teal);font-size:14px;min-height:44px}
-#stageInfo:not([hidden])+#filters{margin-top:12px}
-.launchers:has(>:only-child){display:flex}
-.launchers>:only-child{padding:10px 18px;min-width:min(100%,270px)}
 @media(prefers-reduced-motion:no-preference){
  .directory:not([hidden]){animation:open-directory .18s ease-out}
  @keyframes open-directory{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
@@ -86,7 +83,6 @@ header:has(.directory:not([hidden]))::after{content:"";position:fixed;inset:var(
  .directory a,.directory button{font-size:14px}
  .directory .cn{font-size:12px}
  .level-head span{font-size:12px}
- #revision{left:auto;right:-22px}
 }
 @media(max-width:965px) and (min-width:881px){
  header .wrap.row{--gap:11px}
@@ -165,4 +161,51 @@ header:has(.directory:not([hidden]))::after{content:"";position:fixed;inset:var(
  .programme>button{gap:4px;font-size:14px}
  .programme:first-child{flex:1.18}
  #stagePicker a{font-size:13px}
+}
+
+
+/* The three destinations stay in sight on small screens. */
+#nav [data-area]{position:relative;height:100%;white-space:nowrap}
+#nav [data-area][aria-current]{color:var(--teal)}
+#nav [data-area][aria-current]:after{content:"";position:absolute;inset:auto 0 0;height:3px;border-radius:2px;background:var(--teal)}
+#nav .cn{color:var(--dim);font-size:13px;font-weight:400}
+#labMenu{left:auto;right:-12px;width:252px}
+#labMenu a{gap:10px;justify-content:flex-start}
+#labMenu a:hover{background:var(--wash)}
+#labMenu a>.cn{margin-left:auto}
+#labMenu svg,.level-links svg{width:17px;flex:none;color:var(--teal)}
+@media(max-width:1130px){
+ #nav [data-area] .cn{display:none}
+}
+@media(min-width:721px) and (max-width:880px){
+ header .wrap.row{--gap:13px}
+ header .brand{font-size:19px;gap:4px}
+ header .brand svg{width:27px}
+ header .tools .icon{width:34px}
+ #nav,.programme>button{font-size:13px}
+ #pathways::after{display:block}
+ .programme>button{gap:4px}
+}
+@media(max-width:720px){
+ header .wrap.row{grid-template-columns:40% 60%}
+ .tools{justify-self:end}
+ #pathways,#nav{grid-row:2;display:flex;align-items:center;justify-content:space-around}
+ #pathways{grid-column:1;gap:0;border-bottom:none}
+ #nav{grid-column:2;gap:0;border-top:1px solid var(--line)}
+ header .brand{grid-row:1;grid-column:1/-1;justify-self:start}
+ .tools{grid-row:1;grid-column:1/-1;justify-self:end}
+ .programme>button span,.lab-menu>a>svg{display:none}
+ .programme>button{font-size:14px;gap:4px}
+ #nav [data-area]{font-size:14px;justify-content:center}
+ .lab-menu{position:static}
+ #labMenu{right:4%}
+ #pathways::after{display:block;height:16px}
+}
+@media(max-width:420px){
+ #nav [data-area],.programme>button{font-size:13px}
+ #nav{padding-left:4px;justify-content:space-around}
+}
+@media(max-width:368px){
+ #nav [data-area],.programme>button{font-size:12px}
+ #pathways::after{display:none}
 }

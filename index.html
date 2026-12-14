@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chris’s Utopia · International learning</title>
-<meta name="description" content="Explore interactive models, bilingual Cambridge physics and chemistry lessons, practice questions and revision cards.">
+<meta name="description" content="Explore interactive labs and find bilingual study materials by subject and level.">
 <script>
 // Preserve bookmarks from the original Physics Lab root, including same-page hash changes.
 function legacyLesson(){
@@ -35,7 +35,7 @@ nav a,nav button{display:flex;align-items:center;gap:6px;min-height:44px}
 nav svg{width:14px}.menu{position:relative;height:100%;display:flex}.pop{position:absolute;top:100%;left:-22px;width:286px;padding:10px;background:var(--paper);border:1px solid var(--line);box-shadow:0 12px 26px #00191e12}
 .pop a,.pop button{width:100%;padding:10px 12px;justify-content:space-between}.pop a:hover,.pop button:hover{background:var(--bg)}
 small{font-size:13px;color:var(--dim);font-weight:400}.tools{gap:6px}.icon{width:42px;height:42px;display:grid;place-items:center;border-radius:5px}.icon:hover{background:var(--grid)}#lang{font-size:14px;border-inline:1px solid var(--line);padding:0 16px;margin:0 3px}
-#hamburger,[hidden],.en .cn{display:none!important}
+[hidden],.en .cn{display:none!important}
 #art{width:100%;height:clamp(410px,35vw,505px);touch-action:pan-y;cursor:grab}#art:active{cursor:grabbing}
 .caption{margin:auto 4% 0;padding-top:13px;border-top:1px solid var(--line);gap:6px}
 .stage figure .caption{margin-top:0}.controls{gap:3px}.caption strong{font:500 21px var(--serif);letter-spacing:-.03em}.caption .number{margin-right:12px;font-size:12px}.caption small{display:block;margin-top:2px}.caption small .cn{display:inline-block}.caption .number{display:block;font-size:11px}.caption strong{display:block}.controls button{border:1px solid var(--line);background:var(--bg)}.controls button:hover{border-color:var(--teal)}.controls svg{width:18px}
@@ -49,7 +49,7 @@ dialog{width:min(560px,92%);padding:25px;color:var(--ink);background:var(--paper
 #modelTitle{min-height:74px;min-width:0}
 .subject-label{display:block;margin:6px 12px;color:var(--accent);font-weight:600}
 @media(max-width:1050px){.wrap{width:92%}nav{gap:14px;font-size:14px}.brand{font-size:22px}.tools{gap:0}#lang{padding:0 10px}}
-@media(max-width:880px){#hamburger{display:grid!important}nav{position:absolute;top:100%;left:0;right:0;height:auto;background:var(--paper);border-bottom:1px solid var(--line);padding:12px 5% 22px;display:none;overflow:auto;max-height:80svh}nav.open,.menu{display:block}nav a,nav button{width:100%;justify-content:space-between}.pop{position:static;width:100%;box-shadow:none}}
+
 @media(max-width:730px){.brand{font-size:20px;gap:5px}.brand svg{width:29px}.tools .icon{width:38px}#lang{font-size:12px;padding:0 7px}.head h2{font-size:30px}.head span{font-size:15px;margin-left:7px}.head{margin-bottom:20px}footer .row{flex-wrap:wrap;gap:10px}}
 @media(max-width:370px){.brand{font-size:17px}.brand svg{width:23px}.tools .icon{width:34px}#lang{padding:0 4px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
@@ -219,9 +219,9 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
 }
 
 </style>
-<link rel="stylesheet" href="study-hub.css?v=1">
+<link rel="stylesheet" href="study-hub.css?v=3">
 <link rel="stylesheet" href="postcards.css?v=1">
-<link rel="stylesheet" href="course-nav.css?v=1">
+<link rel="stylesheet" href="course-nav.css?v=3">
 </head>
 <body>
 <a href="#subjects" class="skip">Skip to subjects <span class="cn">进入学科目录</span></a>
@@ -237,16 +237,18 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
   <div id="ib" class="directory" hidden></div>
  </div>
 </div>
-<nav id="nav" aria-label="Study tools · 学习工具">
-<div class="menu"><button aria-expanded="false">Interactive <svg viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></button><div class="pop" hidden><a href="#models">3D models <small class="cn">三维模型</small></a><a href="labs.html#all">Physics labs <small class="cn">物理实验室</small></a><a href="chemistry.html#shape">Molecular models <small class="cn">分子模型</small></a><a href="chemistry.html#imf">Particle simulations <small class="cn">粒子模拟</small></a><a href="chemistry.html#water">Water &amp; ice <small class="cn">水与冰</small></a></div></div>
-<div class="menu"><button aria-expanded="false">Practice <svg viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></button><div class="pop" hidden id="practice"></div></div>
-<div class="menu"><button aria-expanded="false">Revision <svg viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></button><div class="pop" hidden id="revision"></div></div>
-<a href="#resources">Downloads</a>
+<nav id="nav" aria-label="Learning resources · 学习资源">
+ <a href="#downloads" data-area="files">Downloads <span class="cn">资料下载</span></a>
+ <a href="#videos" data-area="videos">Videos <span class="cn">视频</span></a>
+ <div class="menu lab-menu">
+  <a href="#labs" data-area="labs" aria-expanded="false" aria-controls="labMenu">Labs <span class="cn">实验室</span><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></a>
+  <div class="pop" id="labMenu" hidden></div>
+ </div>
 </nav>
 <div class="tools"><button class="icon" id="search" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
 <button id="lang" aria-label="中文辅助" aria-pressed="true">中 / EN</button>
 <button id="theme" class="icon" aria-label="Switch theme"><svg id="moon" viewBox="0 0 24 24"><path d="M21 14A9.3 9.3 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z"/></svg><svg id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></button>
-<button class="icon" id="hamburger" aria-label="Study tools · 学习工具" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button></div>
+</div>
 </div></header>
 <main id="top">
 <section class="hero" aria-labelledby="welcome">
@@ -263,11 +265,7 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
    </div>
    <div id="matches" role="dialog" aria-label="Suggestions" hidden></div>
   </form>
-  <div class="shortcuts">
-   <a href="#physics-labs"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M8 14q3-2 8 0"/></svg>Labs <span class="cn">实验</span></a>
-   <a href="#practice-all"><svg viewBox="0 0 24 24"><path d="m16 4 2-2 4 4-2 2-4-4Zm0 0L5 15l-1 5 5-1L20 8M3 22h18"/></svg>Practice <span class="cn">练习</span></a>
-   <a href="downloads.html"><svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Downloads <span class="cn">下载</span></a>
-  </div>
+  <div class="shortcuts" id="shortcuts"></div>
  </div>
  <div id="island">
   <button id="fly" aria-label="Fly the paper plane · 放飞纸飞机" title="Click to fly · 点击放飞纸飞机"></button>
@@ -287,6 +285,18 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
 <dialog id="album" aria-labelledby="starTitle"><div class="head"><h2 id="starTitle">Star book<span class="cn">星星册</span></h2><button id="albumClose" class="icon" aria-label="Close star book"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M6 18L18 6"/></svg></button></div>
 <div id="bonus"><img id="postcard" alt="Stay curious. The little cat rests on books beneath five stars."><button id="saveCard">Save souvenir <span class="cn">下载纪念明信片</span> ↓</button></div><p id="albumIntro"></p><div id="pages"></div></dialog>
 </section>
+<section id="labSpace" class="wrap" aria-labelledby="labHeading" hidden>
+ <div class="lab-top">
+  <h1 id="labHeading" tabindex="-1">Labs <span class="cn">实验室</span></h1>
+  <label class="lab-search"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+   <input type="search" id="labQuery" autocomplete="off" aria-label="Search labs · 搜索实验和模型" placeholder="Search labs · 搜索实验和模型">
+  </label>
+ </div>
+ <div id="labSubjects" role="navigation" aria-label="Labs by subject · 按学科浏览实验室"></div>
+ <div id="labCount" role="status"></div>
+ <div id="labResults"></div>
+ <div class="tail"><a href="#subjects">← Subjects <span class="cn">返回学科</span></a><a href="#labs">All labs <span class="cn">全部实验室</span> ↑</a></div>
+</section>
 <div id="courses">
  <div class="wrap library">
   <div class="rail">
@@ -296,15 +306,14 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
   </div>
   <div id="shelf">
    <div id="libraryTop" class="row"><h2 tabindex="-1" id="currentName"></h2><button id="shelfMail" aria-haspopup="dialog" aria-controls="mailbox" aria-label="Subject postcards · 学科明信片"><span class="mail-icon"></span><span>Postcards <span class="cn">明信片</span></span></button><button id="findInShelf" class="icon" aria-label="Search resources"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button></div>
+   <div id="filters" aria-label="Resource types · 资源类型" role="navigation"></div>
    <div id="stagePicker" role="group" aria-label="Study level · 学习阶段"></div>
    <div id="stageInfo"></div>
-   <div id="filters" aria-label="Resource types" role="group"></div>
    <div id="resources"></div>
    <div class="tail"><a href="#subjects">↑ All subjects <span class="cn">返回学科</span></a><a href="#top">Back to top <span class="cn">回到顶部</span> ↑</a></div>
   </div>
  </div>
 </div>
-<dialog id="mini" class="viewer" aria-labelledby="miniTitle"><div class="row"><h2 id="miniTitle"></h2><button class="icon" aria-label="Close activity" data-dismiss>✕</button></div><div id="miniHost"></div></dialog>
 <dialog id="model" class="viewer" aria-label="Interactive model"><div class="row"><div class="hint">Drag to rotate <span class="cn">拖动旋转</span></div><button data-dismiss class="icon" aria-label="Close model">✕</button></div>
 <figure id="display"><canvas id="art" tabindex="0" aria-label="Rotate model using arrow keys or drag"></canvas>
 <figcaption class="caption"><div id="modelTitle" aria-live="polite"></div><div class="controls"><button class="icon" aria-label="Previous model" id="prev"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button class="icon" id="pause"></button><button class="icon" id="next" aria-label="Next model"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div></figcaption>
@@ -330,7 +339,6 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
  <p id="mailRules">One draw per subject each day. Each card has a 25% chance, including repeats.<span class="cn">每天每科随机下载一张，四款等概率，可能重复。</span></p>
  <p class="mail-local">This browser only · Resets at local midnight <span class="cn">本机保存，零点刷新</span></p>
 </dialog>
-<script src="subject-minis.js?v=1"></script>
 <script src="subject-art.js?v=3"></script>
 <script>
 const $=id=>document.getElementById(id),root=document.documentElement;
@@ -358,14 +366,13 @@ const facts=[
  ['One coin, two wishes','一枚金币，两个愿望','One last coin. A book or a cake? The value of your next best choice is the opportunity cost.','最后一枚金币，买书还是买蛋糕？你放弃的最佳选择的价值，就是机会成本。']
 ];
 const keys=models.map(([en])=>en.toLowerCase());
-const blurbs=['Graphs & knots','IGCSE & A Level','Chemical bonding','DNA base pairs','Opportunity cost'];
 $('cards').innerHTML=models.map(([en,zh],i)=>{
  const [x,y]=starSpots[i];
  return '<article class="subject-entry" data-subject="'+i+'">'+
   '<a class="card" href="#'+keys[i]+'">'+
   '<span class="scene">'+subjectArt(i)+'</span>'+
   '<span class="card-title">'+en+cn(zh)+'</span>'+
-  '<span class="model-link">'+blurbs[i]+arrow+'</span></a>'+
+  '<span class="model-link">Browse '+cn('进入学科')+arrow+'</span></a>'+
   '<button class="secret" aria-expanded="false" aria-controls="starNote" style="left:clamp(23px,'+x+'%,100% - 23px);top:max(23px,'+y+'cqw)">'+starIcon+'</button></article>'
 }).join('');
 const album=$('album'),starBtn=$('starBtn'),entries=[...document.querySelectorAll('.subject-entry')];
@@ -860,8 +867,8 @@ root.classList.toggle('dark',pref('theme')==='dark');language(pref('zh')==='0');
 new ResizeObserver(redraw).observe(art);
 play(run);
 </script>
-<script src="course-nav.js?v=1"></script>
-<script src="study-hub.js?v=2"></script>
+<script src="course-nav.js?v=3"></script>
+<script src="study-hub.js?v=3"></script>
 <script src="postcards-mathematics.js?v=1"></script>
 <script src="postcards-physics-chemistry.js?v=1"></script>
 <script src="postcards-biology-economics.js?v=1"></script>

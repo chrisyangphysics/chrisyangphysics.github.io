@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f8f6ee">
-<title>IGCSE Physics 0625 · 资料下载 · Physics Lab</title>
+<title>IGCSE Physics 0625 · 资料下载 · Chris’s Utopia</title>
 <link rel="stylesheet" href="lab.css">
 <script>
 function pref(key, value){
@@ -17,7 +17,7 @@ function pref(key, value){
 document.documentElement.dataset.theme=pref('theme')||'light';
 document.documentElement.classList.toggle('english',pref('zh')==='0');
 </script>
-<link rel="stylesheet" href="motion.css?v=7">
+<link rel="stylesheet" href="motion.css?v=8">
 <script defer src="site-stats.js"></script>
 <meta name="description" content="IGCSE Physics 0625 revision notes and definition worksheets with answer keys. IG 物理知识点总结、必背定义和默写练习下载。">
 <link rel="stylesheet" href="downloads.css">
@@ -98,10 +98,11 @@ document.documentElement.classList.toggle('english',pref('zh')==='0');
  </section>
  </div>
 </main>
-<footer class="course-width"><span>Physics Lab　/　Cambridge IGCSE Physics 0625</span><a href="labs.html#all">Lab <span class="zh" lang="zh">实验室</span> ↗</a><a href="privacy.html">Privacy <span class="zh" lang="zh">隐私与统计</span></a></footer>
-<script src="motion.js?v=8"></script>
+<footer class="course-width"><span>Chris’s Utopia　/　Cambridge IGCSE Physics 0625</span><a href="index.html#labs-physics">Labs <span class="zh" lang="zh">实验室</span> ↗</a><a href="privacy.html">Privacy <span class="zh" lang="zh">隐私与统计</span></a></footer>
+<script src="motion.js?v=9"></script>
 <script>
-courseUI.navigation(23,'downloads');
+function currentSection(){courseUI.navigation('downloads',location.hash.slice(1))}
+addEventListener('hashchange',currentSection);currentSection();
 const root=document.documentElement, lang=document.getElementById('lang'), theme=document.getElementById('theme');
 function syncTools(){
  lang.setAttribute('aria-checked',!root.classList.contains('english'));

@@ -12,7 +12,8 @@ function createCourseNav(){
  const codes=[['0580','9709'],['0625','9702'],['0620','9701'],['0610','9700'],['0455','9708']];
  const isIB=s=>programmes.ib.includes(s);
  const code=(i,s)=>codes[i][s==='ig'?0:1];
- const path=(i,s='')=>'#'+keys[i]+(s?'-'+s:'');
+ const path=(i,s='',type='')=>'#'+(i<0?(type==='videos'?'videos':'downloads'):keys[i])+
+  (s?'-'+s:'')+(i>=0&&type?'-'+type:'');
  const ibRoot='https://www.ibo.org/';
  const ibPDF=ibRoot+'globalassets/new-structure/';
  function guides(i,s){
@@ -30,30 +31,6 @@ function createCourseNav(){
     'recognition/pdfs/dp_sciences_'+keys[i]+'_subject-brief_jan_2022_e.pdf'),'IB subject brief','官方课程简介']]
  }
  const ext=([url,en,zh])=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer"><span>'+en+' '+cn(zh)+'</span><span aria-hidden="true">↗</span></a>';
- const shortcuts={
-  'physics-ig':[['downloads.html#notes','Topic notes','章节笔记'],['ig-definitions.pdf'],['downloads.html#definitions','Definition practice','定义默写']],
-  'physics-a2':chapters.map(([,en,zh,url])=>[url,en,zh]),
-  'chemistry-as':[['chemistry.html#shape','Shape & polarity','形状与极性'],['chemistry.html#imf','Intermolecular forces','分子间作用力'],['chemistry.html#summary','Review & quiz','复习与自测']]
- };
- // Shortcuts for explorers. These are common activities, not IB or Cambridge-specific lessons.
- function related(i,s){
-  if(i===1){
-   if(s==='as')return ['labs.html#flow','model:1'];
-   if(s==='hl')return ['quantum.html#intro','nuclear.html#curve','nuclear.html#half','model:1'];
-   return ['model:1','nuclear.html#half','quantum.html#spectra']
-  }
-  if(i===2){
-   if(s==='ig')return ['model:2','chemistry.html#water'];
-   return ['chemistry.html#shape','chemistry.html#imf','chemistry.html#water','model:2']
-  }
-  return ['mini:'+i,'model:'+i]
- }
- const byPath=url=>records.find(r=>r.path===url);
- function link([url,en,zh]){
-  const r=byPath(url);
-  const text='<span>'+(en||r.en)+' '+cn(zh||r.zh)+'</span>';
-  return /^(mini|model):/.test(url)?'<button data-action="'+url+'">'+text+'</button>':'<a href="'+url+'">'+text+'</a>'
- }
  const symbols=[
   'M3 20 12 4l9 16H3Zm5-8h8M12 4v16M9 17h3',
   'M12 12h.01M20.5 3.5c-4-4-21 13-17 17s21-13 17-17ZM3.5 3.5c4-4 21 13 17 17s-21-13-17-17Z',
@@ -62,43 +39,39 @@ function createCourseNav(){
   'M3 7c0-4 14-4 14 0S3 11 3 7Zm0 0v5c0 2 4 3 7 3M3 12v4c0 2 3 3 6 3M17 7v3M21 16a5 5 0 1 1-10 0 5 5 0 1 1 10 0Z'
  ];
  function panelBody(programme,i){
-  const ib=programme==='ib',physics=i===1&&!ib;
-  const sharedGuide=ib&&i!==4;
+  const ib=programme==='ib';
   const stagesHTML=programmes[programme].map(s=>{
    const [key,title]=stages[s],target=path(i,s);
-   const items=shortcuts[keys[i]+'-'+s];
-   let links=items?items.map(link).join(''):guides(i,s).map(ext).join('');
-   if((physics&&s==='as')||sharedGuide){
-    let picks=related(i,s).slice(0,2);
-    if(i===2)picks=[s==='sl'?'model:2':'chemistry.html#imf'];
-    if(i===0||i===3)picks=[(s==='sl'?'mini:':'model:')+i];
-    links='<small class="related-label">Related '+cn('拓展资源')+'</small>'+picks.map(url=>link([url])).join('')
-   }
-   const selected=current===i&&(currentStage===s||s==='ig'&&currentType==='files');
+   const links=['files','videos'].map(kind=>{
+    const [en,zh,icon]=groups[kind];
+    return '<a href="'+path(i,s,kind)+'">'+graphic(icon)+'<span>'+en+' '+cn(zh)+'</span></a>'
+   }).join('');
+   const selected=current===i&&currentStage===s;
    return '<div class="level level-'+s+'"><a class="level-head" href="'+target+'"'+
     (selected?' aria-current="page"':'')+'><strong>'+key+'</strong><span>'+
     (s==='a2'?'Year 2':title)+(s==='ig'?' '+cn('衔接'):'')+(ib?'':' · '+code(i,s))+'</span>'+arrow+'</a>'+
     '<div class="level-links">'+links+'</div></div>'
   }).join('');
-  const extras=physics?'':sharedGuide?'<div class="common-links"><small>SL + HL</small>'+
-    guides(i,'sl').map(ext).join('')+'</div>':'<div class="common-links"><small>Explore '+cn('通用拓展')+'</small>'+
-    related(i,ib?'sl':'ig').slice(0,2).map(url=>link([url])).join('')+'</div>';
   return '<div class="directory-title"><h2>'+models[i][0]+' '+cn(models[i][1])+'</h2>'+
-   '<a href="'+path(i)+'">All resources '+cn('全部资料')+arrow+'</a></div>'+
-   '<div class="level-grid">'+stagesHTML+'</div>'+extras
+   '<a href="'+path(i)+'">Overview '+cn('学科概览')+arrow+'</a></div>'+
+   '<div class="level-grid">'+stagesHTML+'</div>'+
+   '<div class="common-links"><a href="#labs-'+keys[i]+'">'+graphic(groups.labs[2])+models[i][0]+' labs '+cn(models[i][1]+'实验室')+arrow+'</a></div>'
  }
  function overview(i,s){
   for(const [id,list] of Object.entries(programmes)){
-   $(id).previousElementSibling.classList.toggle('in-programme',list.includes(s)||id==='cambridge'&&currentType==='files')
+   $(id).previousElementSibling.classList.toggle('in-programme',list.includes(s))
   }
-  $('stagePicker').hidden=i<0;
-  $('stageInfo').hidden=!s;
-  if(i<0)return;
+  if(currentType==='labs'){
+   $('stagePicker').replaceChildren();
+   $('stageInfo').replaceChildren();
+   return
+  }
   $('stagePicker').innerHTML=['',...Object.keys(stages)].map(k=>{
    const text=k?(isIB(k)?'IB ':'')+stages[k][0]:'All stages '+cn('全部阶段');
-   return '<a href="'+path(i,k)+'"'+(k===s?' aria-current="page"':'')+'>'+text+'</a>'
+   return '<a href="'+path(i,k,currentType)+'"'+(k===s?' aria-current="page"':'')+'>'+text+'</a>'
   }).join('');
-  if(!s)return;
+  $('stageInfo').hidden=!s||i<0;
+  if($('stageInfo').hidden)return;
   const title=(isIB(s)?'IB · ':'Cambridge ')+stages[s][1]+(isIB(s)?'':' · '+code(i,s));
   $('stageInfo').innerHTML='<b>'+title+' '+cn(stages[s][2])+'</b>'+guides(i,s).map(ext).join('')
  }
@@ -152,17 +125,12 @@ function createCourseNav(){
    }
   })
  }
- function mobileNav(open){
-  $('nav').classList.toggle('open',open);
-  $('hamburger').setAttribute('aria-expanded',open)
- }
  function toggle(menu,hover=false){
   clearTimeout(openTimer);clearTimeout(closeTimer);clearTimeout(subjectTimer);
   active=menu;hoverOpen=hover;
   for(const m of menus){
    const on=m===menu,panel=m.lastElementChild;
    if(on&&panel.hidden&&m.classList.contains('programme')){
-    mobileNav(false);
     build(panel);select(panel,current<0?1:current);
     panel.scrollTop=0
    }
@@ -170,7 +138,7 @@ function createCourseNav(){
    m.firstElementChild.setAttribute('aria-expanded',on)
   }
  }
- function close(){toggle();mobileNav(false)}
+ function close(){toggle()}
  for(const m of menus){
   const trigger=m.firstElementChild,panel=m.lastElementChild;
   const hoverable=()=>!mobile.matches||m.classList.contains('programme')&&!compact.matches;
@@ -184,35 +152,32 @@ function createCourseNav(){
    clearTimeout(openTimer);
    if(active&&!active.lastElementChild.contains(document.activeElement))closeTimer=setTimeout(()=>toggle(),240)
   };
-  trigger.onclick=()=>toggle(m!==active||hoverOpen?m:null);
+  if(trigger.tagName==='BUTTON')trigger.onclick=()=>toggle(m!==active||hoverOpen?m:null);
   trigger.onkeydown=e=>{
    if(e.key!=='ArrowDown')return;
    e.preventDefault();toggle(m);
    (panel.querySelector('[aria-pressed="true"]')||panel.querySelector('a,button')).focus()
   }
  }
- $('hamburger').onclick=()=>{toggle();mobileNav(!$('nav').classList.contains('open'))};
+
  document.addEventListener('click',e=>{
-  if(e.target.closest('#hamburger,.menu>button,.directory [data-subject]'))return;
+  if(e.target.closest('.menu>button,.directory [data-subject]'))return;
   if(e.target.closest('.directory')&&!e.target.closest('a,[data-action]'))return;
   if(active&&e.target.closest('[data-action]'))active.firstElementChild.focus({preventScroll:true});
   close()
  });
  document.addEventListener('focusin',e=>{
   if(active&&!active.contains(e.target))toggle();
-  if(!e.target.closest('#nav,#hamburger'))mobileNav(false)
  });
  document.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;
   if(active){
    const trigger=active.firstElementChild;
    toggle();trigger.focus({preventScroll:true})
-  }else if($('nav').classList.contains('open')){
-   mobileNav(false);$('hamburger').focus({preventScroll:true})
   }
  });
  for(const media of [mobile,compact])media.addEventListener('change',close);
  addEventListener('hashchange',close);
  return {close,path,overview,searchItems,hasStage:s=>Object.hasOwn(stages,s),
-  related:(i,s)=>related(i,s).map(byPath)}
+  symbols,stageName:(i,s)=>(isIB(s)?'IB ':'')+stages[s][0]+(isIB(s)?'':' · '+code(i,s))}
 }

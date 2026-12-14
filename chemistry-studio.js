@@ -18,10 +18,12 @@ const chapters=[
  ['water','Water','Hydrogen bonding','氢键与物性'],
  ['summary','Review','Think like a chemist','考点与自测']
 ];
-put('nav',chapters.map(([id,n],i)=>'<a href="#'+id+'"><small>0'+(i+1)+'</small>'+n+'</a>').join(''));
+const setChapter=mountCourseNav('chemistry',`<div id="nav">${chapters.map(([id,n,title,zh],i)=>
+ '<a href="#'+id+'"><b>0'+(i+1)+'</b> '+title+' <span class="zh" lang="zh">'+zh+'</span></a>').join('')}</div>`);
 let motion=!reduce.matches;
 function updateControls(){
- press($('lang'),!root.classList.contains('en'));press($('theme'),dark());
+ $('lang').setAttribute('aria-checked',!root.classList.contains('en'));
+ put('theme',themeIcon());
  $('theme').setAttribute('aria-label',dark()?'Light theme':'Dark theme');
  put('motion',motion?svg('M8 5v14m8-14v14')+label('Pause','暂停'):svg('M6 4l13 8-13 8z')+label('Play','播放'));
  put('spin',cycle+label('Auto rotate','自转'));press($('spin'),mv.spin)
@@ -43,14 +45,11 @@ reduce.addEventListener('change',e=>{motion=!e.matches;if(!motion)mv.spin=false;
 function openLesson(){
  const index=max(0,chapters.findIndex(c=>c[0]===location.hash.slice(1)));
  const [id,,title,zh]=chapters[index];
- chapters.forEach((c,i)=>{
-  $(c[0]).hidden=i!==index;
-  const a=$('nav').children[i];
-  if(index===i)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
- });
+ chapters.forEach((c,i)=>$(c[0]).hidden=i!==index);
+ setChapter('chemistry',id);
  put('title',label(title,zh));document.title=title+' · Chemistry · Chris’s Utopia';
- $('back').href=index?'#'+chapters[index-1][0]:'index.html#chemistry';
- put('back','← '+(index?chapters[index-1][1]:label('Chemistry','化学')));
+ $('back').href=index?'#'+chapters[index-1][0]:'index.html#labs-chemistry';
+ put('back','← '+(index?chapters[index-1][1]:label('Labs','实验室')));
  $('next').href='#'+chapters[(index+1)%5][0];
  put('next',(index<4?label(chapters[index+1][1],chapters[index+1][3]):label('Start again','再来一次'))+' &nbsp;→');
  put('progress','0'+(index+1)+' / 05');

@@ -1,7 +1,7 @@
 // Common interactions for the stand-alone chapters.
 const quietMotion = matchMedia('(prefers-reduced-motion: reduce)');
 function themeIcon(){
- return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(document.documentElement.dataset.theme==='light'?
+ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(!document.documentElement.matches('[data-theme=dark],.dark')?
  '<path d="M21 14a9.2 9.2 0 0 1-11-11A9.2 9.2 0 1 0 21 14Z"/>':
  '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/>')+'</svg>';
 }
@@ -40,8 +40,41 @@ function hoverMenu(box,button,toggle,isOpen){
    }
  });
 }
-// All chapters use one navigation menu, lesson structure and set of study links.
+// Keep chapter menus local to the current subject and route the three site links through the hub.
+function mountCourseNav(subject,contents){
+ const bar=document.querySelector('header'),id=s=>document.getElementById(s);
+ const zh=s=>'<span class="zh" lang="zh">'+s+'</span>';
+ const files=bar.dataset.topic==='downloads';
+ bar.innerHTML=`<div class="course-width course-top">
+ <a class="course-brand" href="index.html" aria-label="Chris’s Utopia · Home"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7Q12 4 20 13Q28 4 37 7V32Q27 29 20 36Q13 29 3 32Z M20 13V36 M7 12Q14 12 20 20Q26 12 33 12 M7 18Q14 18 20 26Q26 18 33 18 M7 24Q14 24 20 32Q26 24 33 24"/><circle cx="20" cy="4" r="3" fill="currentColor" stroke="none"/></svg>Chris’s Utopia</a>
+ <div role="navigation" aria-label="Course" class="course-nav">
+ <div class="picker"><button id="chapters" aria-expanded="false" aria-controls="options">${files?'Contents '+zh('目录'):'Chapters '+zh('章节')}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></button>
+ <div id="options" hidden>${contents}</div></div>
+ <a id="downloads" href="index.html#downloads">Downloads ${zh("资料下载")}</a>
+ <a href="index.html#videos">Videos ${zh("视频")}</a>
+ <a id="labHub" href="index.html#labs-${subject}">Labs ${zh("实验室")}</a>
+ </div>
+ <div class="course-tools"><button id="lang" role="switch" aria-label="中文辅助">中文 <i></i></button>
+ <button id="theme" aria-label="Switch theme">${themeIcon()}</button></div></div>`;
+ function menu(open){
+   id('options').hidden=!open;
+   id('chapters').setAttribute('aria-expanded',open);
+ }
+ hoverMenu(bar.querySelector('.picker'),id('chapters'),menu,()=>!id('options').hidden);
+ const active=files?'downloads':bar.dataset.topic==='lab'?'labHub':'chapters';
+ id(active).classList.add('active');
+ if(active!=='chapters')id(active).setAttribute('aria-current','location');
+ return function navigation(topic,slug){
+   menu(false);
+   for(const link of id('options').querySelectorAll('a')){
+     if(link.hash==='#'+slug)link.setAttribute('aria-current','page');
+     else link.removeAttribute('aria-current');
+   }
+ };
+}
+// Shared lesson structure for the original physics chapters.
 const courseUI=(()=>{
+ if(document.querySelector('header').dataset.topic==='chemistry')return;
  const zh=s=>'<span class="zh" lang="zh">'+s+'</span>';
  const pair=(a,b)=>a+' '+zh(b);
  const quantum=[
@@ -68,44 +101,13 @@ const courseUI=(()=>{
  const path=topic=>topic===current?'':({19:'capacitance.html',22:'quantum.html',23:'nuclear.html'})[topic];
  const overview=topic=>path(topic)+({19:'#capacitance',22:'#home',23:'#nuclear'})[topic];
  const study=(type,topic)=>path(23)+'#'+type+'-'+topic;
- const bar=document.querySelector('header');
- const id=s=>document.getElementById(s);
  const topicColumn=t=>`<div><a class="topic-link" href="${overview(t)}"><b>${t}</b> ${names[t]}</a>
  ${t===22?`<a href="${path(22)}#photon">Photon energy ${zh("光子能量与动量")}</a>`:""}
  ${courses[t].map(([slug,en,cn])=>`<a href="${path(t)}#${slug}">${pair(en,cn)}</a>`).join('')}</div>`;
- bar.innerHTML=`<div class="course-width course-top">
- <a class="course-brand" href="index.html" aria-label="Chris’s Utopia · Home"><svg viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><ellipse cx="21" cy="21" rx="19" ry="7.5"/><ellipse cx="21" cy="21" rx="19" ry="7.5" transform="rotate(60 21 21)"/><ellipse cx="21" cy="21" rx="19" ry="7.5" transform="rotate(120 21 21)"/><circle cx="21" cy="21" r="2.6" fill="currentColor"/></svg>Chris’s Utopia</a>
- <div role="navigation" aria-label="Course" class="course-nav">
- <div class="picker"><button id="chapters" aria-expanded="false" aria-controls="options">${pair('Chapters','章节')}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></button>
- <div id="options" hidden>${topicColumn(19)}${topicColumn(22)}${topicColumn(23)}</div></div>
- <a id="labHub" href="labs.html#all">${pair("Lab","实验室")}</a>
- <a id="workbook">${pair('Workbook','练习册')}</a><a id="cards">${pair('Flashcards','知识卡片')}</a>
- <a id="downloads" href="downloads.html"><span class="dl-long">Downloads</span><span class="dl-short">Files</span> ${zh("资料下载")}</a>
- </div>
- <div class="course-tools"><button id="lang" role="switch" aria-label="中文辅助">中文 <i></i></button>
- <button id="theme" aria-label="Switch theme">${themeIcon()}</button></div></div>`;
- function menu(open){
-   id('options').hidden=!open;
-   id('chapters').setAttribute('aria-expanded',open);
- }
- hoverMenu(bar.querySelector('.picker'),id('chapters'),menu,()=>!id('options').hidden);
- function navigation(topic,slug){
-   menu(false);
-   for(const key of ['workbook','cards']){
-     id(key).href=study(key,topic);
-     id(key).classList.toggle('active',slug===key+'-'+topic);
-   }
-   id('labHub').classList.toggle('active',bar.dataset.topic==='lab');
-   if(bar.dataset.topic==='downloads'){
-     id('downloads').classList.add('active');
-     id('downloads').setAttribute('aria-current','page');
-   }
-   id('chapters').classList.toggle('active',current&&!/^(cards|workbook)-/.test(slug));
-   for(const link of id('options').querySelectorAll('a')){
-     if(link.hash==='#'+slug)link.setAttribute('aria-current','page');
-     else link.removeAttribute('aria-current');
-   }
- }
+ const contents=document.querySelector('header').dataset.topic==='downloads'
+  ? `<div><a href="#notes">${pair('Topic notes','知识点总结')}</a><a href="#definitions">${pair('Definitions','必背定义与默写')}</a></div>`
+  : [19,22,23].map(topicColumn).join('');
+ const navigation=mountCourseNav('physics',contents);
  function tiles(t,art){
    const others=[19,22,23].filter(n=>n!==t);
    return `<div class="lab-heading"><h2>${pair('Interactive labs','互动实验')}</h2>
@@ -147,6 +149,7 @@ const courseUI=(()=>{
 })();
 
 const observePage=(()=>{
+ if(!courseUI)return;
  const progress=document.createElement('div');
  progress.className='reader-progress';
  const bar=document.querySelector('header');

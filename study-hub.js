@@ -28,11 +28,10 @@ flight.onanimationend=e=>{if(e.animationName==='airmail')flight.classList.remove
 
 // A single resource list supplies the directory, navigation and search.
 const groups={
- lessons:['Lessons','课程','M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14'],
- labs:['Labs','实验','M9 3h6M10 3v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M8 14q3-2 8 0'],
- practice:['Practice','练习','m16 4 2-2 4 4-2 2-4-4Zm0 0L5 15l-1 5 5-1L20 8M3 22h18'],
- revision:['Revision','复习','M3 7h15v14H3zM7 3h14v14M6 12h9M6 16h6'],
- files:['Downloads','下载','M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5'],
+ files:['Downloads','资料下载','M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5'],
+ videos:['Videos','视频','M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM10 8l6 4-6 4z'],
+ labs:['Labs','实验室','M9 3h6M10 3v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M8 14q3-2 8 0'],
+ lessons:['Topic','专题','M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14'],
  models:['3D models','三维模型','m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5']
 };
 const graphic=d=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
@@ -40,28 +39,25 @@ const records=[];
 const register=(i,stage='',meta='')=>(type,en,zh,path,tag='',keywords='',hidden=false)=>{
  records.push({i,stage,type,en,zh,path,tag,hidden,keywords:keywords+' '+meta})
 };
+// Only approved files and videos get a programme stage. Lab links are subject-wide.
 const physicsIG=register(1,'ig','IGCSE 0625 IG PDF 资料');
-const physicsA2=register(1,'a2','A Level 9702');
-const chemistryAS=register(2,'as','A Level 9701');
-const chapters=[
- ['19','Capacitance','电容','capacitance.html#capacitance','capacitor 电容器',9,12],
- ['22','Quantum physics','量子物理','quantum.html#home','quanta photon',4,6],
- ['23','Nuclear physics','核物理','nuclear.html#nuclear','nucleus radioactivity',8,10]
-];
-for(const [n,en,zh,url,alias,qs,cards] of chapters){
- physicsA2('lessons',en,zh,url,'9702 · '+n,alias);
- physicsA2('practice',en,zh,'nuclear.html#workbook-'+n,'Ch. '+n+' · '+qs+' Qs',alias+' workbook questions 练习册 习题 答案');
- physicsA2('revision',en,zh,'nuclear.html#cards-'+n,'Ch. '+n+' · '+cards+' cards',alias+' flashcards 知识卡片 总结')
+const topics={
+ 19:['Capacitance','电容','capacitance.html#capacitance','Electricity 电学 capacitor 电容器 电路 电子 电流'],
+ 22:['Quantum physics','量子物理','quantum.html#home','photon 光子 频率'],
+ 23:['Nuclear physics','核物理','nuclear.html#nuclear','nucleus 原子核 放射性 衰变'],
+ bonding:['Chemical bonding','化学键','','IMF 分子 互动 模型']
+};
+for(const [en,zh,url,tags] of Object.values(topics)){
+ if(url)register(1)('lessons',en,zh,url,'',tags,true)
 }
-physicsA2('lessons','Photon energy & momentum','光子能量与动量','quantum.html#photon','22.1','photon planck 普朗克',true);
-physicsA2('labs','Physics lab index','物理实验目录','labs.html#all','13 labs','interactive 互动实验 实验室',true);
-const labs=[
- ['Charge flow','电荷流动','labs.html#flow','3D current electrons 电流 电子 电路', '3D'],
- ['Capacitor plates','电荷分离与平行板','capacitance.html#plates','charge separation capacitor farad 孤立球 法拉',19],
+register(1)('lessons','Photon energy & momentum','光子能量与动量','quantum.html#photon','','photon planck 普朗克',true);
+const physicsLabs=[
+ ['Charge flow','电荷流动','labs.html#flow','3D current electrons 电流 电子 电路',19],
+ ['Capacitor plates','电荷分离与平行板','capacitance.html#plates','charge separation capacitor farad 电容 电压 电场 孤立球 法拉',19],
  ['Capacitor networks','电容器串并联','capacitance.html#networks','series parallel',19],
  ['Energy stored','电容器储能','capacitance.html#storage','V Q graph energy',19],
  ['RC circuits','充电与放电','capacitance.html#rc','charging discharge time constant 时间常数 充放电',19],
- ['Photoelectric effect','光电效应','quantum.html#intro','work function threshold 逸出功 阈频',22],
+ ['Photoelectric effect','光电效应','quantum.html#intro','work function threshold photon 光子 频率 逸出功 阈频',22],
  ['Photoelectric lab','光电实验','quantum.html#lab','光电效应实验 stopping potential photocurrent 遏止电压 光电流',22],
  ['Electron diffraction','电子衍射','quantum.html#diffraction','de Broglie 德布罗意',22],
  ['Line spectra','线状光谱','quantum.html#spectra','hydrogen emission absorption energy levels 氢 发射 吸收 能级',22],
@@ -70,167 +66,239 @@ const labs=[
  ['Random decay','随机衰变','nuclear.html#random','activity radioactivity 活度 放射性',23],
  ['Half-life','半衰期','nuclear.html#half','exponential decay 指数衰减',23]
 ];
-for(const [en,zh,url,alias,n] of labs){
- const ch=chapters.find(c=>c[0]==n);
- physicsA2('labs',en,zh,url,ch?'Ch. '+n:n,alias+(ch?' '+ch[1]+' '+ch[2]:''))
+for(const [en,zh,url,alias,n] of physicsLabs){
+ const [topic,name]=topics[n];
+ register(1)('labs',en,zh,url,n,alias+' '+topic+' '+name+(n===19?' Electricity 电学':''))
 }
 const chem=[
  ['Molecular shape & polarity','分子形状与极性','shape','dipole electronegativity lone pairs 键角 极性 电负性 偶极 孤对电子 H2O CO2 NH3 VSEPR'],
  ['Intermolecular forces','分子间作用力','imf','IMF London dispersion id-id pd-pd 范德华力 接触点 电子数 hydrogen bonding 氢键'],
  ['Group trends','族趋势与熔点沸点','trends','halogens hydrides group 14 group 15 group 16 group 17 MP BP 卤素 氢化物 周期表'],
  ['Hydrogen bonding in water','氢键与水的性质','water','water ice density viscosity volatility solubility surface tension 冰 密度 黏度 粘度 挥发性 溶解性 表面张力'],
- ['IMF summary & quiz','作用力总结与自测','summary','revision practice questions 练习 考点 复习 自测']
 ];
-chem.forEach(([en,zh,id,tags],i)=>chemistryAS(i===4?'revision':'lessons',en,zh,'chemistry.html#'+id,i===4?'08 Qs':'9701 · 0'+(i+1),'chemical bonding 化学键 分子 互动 模型 interactive '+tags));
+chem.forEach(([en,zh,id,tags])=>register(2)('labs',en,zh,'chemistry.html#'+id,'bonding','chemical bonding 化学键 分子 互动 模型 interactive '+tags));
 const downloads=[
- ['All physics downloads','全部物理资料','downloads.html','9 PDFs','zip 打包 整包 习题'],
+ ['All physics downloads','全部物理资料','downloads.html','9 PDFs','zip 打包 整包 习题',true],
  ['Motion, forces & energy','运动、力与能量','ig-motion-forces-energy.pdf','PDF','mechanics 力学 笔记 notes'],
  ['Thermal physics','热学','ig-thermal-physics.pdf','PDF','temperature 温度 笔记 notes'],
  ['Waves','波','ig-waves.pdf','PDF','sound light 光 声 笔记 notes'],
  ['Electricity & magnetism','电与磁','ig-electricity-magnetism.pdf','PDF','electric field 电磁学 笔记 notes'],
  ['85 key definitions','85 个必背定义','ig-definitions.pdf','PDF','definitions 词汇'],
- ['Definition practice & answers','定义默写与答案','downloads.html#definitions','4 PDFs','ordered shuffled 乱序 正序 答案 81 题 练习']
+ ['Definition practice & answers','定义默写与答案','downloads.html#definitions','4 PDFs','ordered shuffled 乱序 正序 答案 81 题 练习',true]
 ];
 downloads.forEach(a=>physicsIG('files',...a));
 for(const [mode,order] of [['ordered','正序'],['shuffled','乱序']]){
  for(const [part,cnPart] of [['questions','题目'],['answers','答案']]){
-  physicsIG('files','Definitions · '+mode+' '+part,order+'默写'+cnPart,'ig-'+mode+'-'+part+'.pdf','PDF','81 定义 练习',true)
+  physicsIG('files','Definitions · '+mode+' '+part,order+'默写'+cnPart,'ig-'+mode+'-'+part+'.pdf','PDF','81 定义 练习')
  }
 }
 models.forEach(([, ,en,zh],i)=>{
  register(i)('models',en,zh,'model:'+i,'3D','rotate interactive 三维模型 旋转');
- const mini=subjectMinis[keys[i]];
- if(mini)register(i)('practice',mini.en,mini.zh,'mini:'+i,'1 min',mini.keywords+' mini quiz 自测 挑战')
 });
-const shortMenu=r=>'<a href="'+r.path+'">'+r.en+'<small class="cn">'+r.zh+'</small></a>';
-for(const id of ['practice','revision']){
- $(id).innerHTML='<a href="#'+id+'-all">'+groups[id][0]+' <small class="cn">全部'+groups[id][1]+'</small></a>'+
- '<small class="subject-label">Physics '+cn('物理')+'</small>'+records.filter(r=>r.type===id&&r.i===1).map(shortMenu).join('')+
- '<small class="subject-label">Chemistry '+cn('化学')+'</small>'+shortMenu(records.find(r=>r.i===2&&r.type==='revision'))
-}
-
-
-// Stable hashes also work from lessons, from a bookmark and with Back/Forward.
 const library=$('courses'), finder=$('finder'), quick=$('quick'), query=$('query');
-const pageTypes={'practice-all':'practice','revision-all':'revision',models:'models'};
-const subjectNames=models.map(([en,zh])=>en+' '+cn(zh));
+const areas=['files','videos','labs'];
+const subjectList=[-1,...models.map((_,i)=>i)];
+const subjectName=i=>models[i]||['All subjects','全部学科'];
+const labPath=i=>i<0?'#labs':'#labs-'+keys[i];
+const subjectLabel=i=>subjectName(i)[0]+' '+cn(subjectName(i)[1]);
 const folderLinks=models.map(([en,zh],i)=>({i,en,zh,path:'#'+keys[i],type:'subjects',tag:'',keywords:i===1?'9702':i===2?'9701':''}));
-$('subjectLinks').innerHTML=models.map(([en,zh],i)=>'<a href="#'+keys[i]+'"><span>'+en+' '+cn(zh)+'</span>'+arrow+'</a>').join('');
-let current=1,currentType='',currentStage='';
+let current=-1,currentType='files',currentStage='';
 const courseNav=createCourseNav();
+const labEntries=records.filter(r=>r.type==='labs'||r.type==='models');
+function areaLinks(i,stage,active){
+ return areas.map(type=>{
+  const [en,zh,icon]=groups[type],href=type==='labs'?labPath(i):courseNav.path(i,stage,type);
+  return '<a href="'+href+'"'+(type===active?' aria-current="page"':'')+'>'+graphic(icon)+en+' '+cn(zh)+(active&&type==='labs'?arrow:'')+'</a>'
+ }).join('')
+}
+$('shortcuts').innerHTML=areaLinks(-1,'');
+$('labMenu').innerHTML=subjectList.map(i=>'<a href="'+labPath(i)+'">'+
+ graphic(i<0?groups.labs[2]:courseNav.symbols[i])+(i<0?'All labs '+cn('全部实验室'):subjectLabel(i))+'</a>').join('');
 function rowItem(r,context=false){
  const [en,zh,d]=groups[r.type]||['Subject','学科','M3 6h7l2 2h9v12H3z'];
- const info=context?(models[r.i][0]+' · '+en+' '+cn(zh)+(r.tag?' · '+r.tag:'')):r.tag;
+ const tag=r.type==='labs'?'':r.tag;
+ const info=context?models[r.i][0]+' · '+en+' '+cn(zh)+(tag?' · '+tag:''):tag;
  const contents='<span class="glyph">'+graphic(d)+'</span><span class="rowname">'+r.en+' '+cn(r.zh)+'</span><small>'+info+'</small>'+arrow;
- return r.path.includes(':')?'<button type="button" class="resource" data-action="'+r.path+'">'+contents+'</button>':'<a class="resource" href="'+r.path+'">'+contents+'</a>'
+ return r.path.startsWith('model:')?'<button type="button" class="resource" data-action="'+r.path+'">'+contents+'</button>':'<a class="resource" href="'+r.path+'"'+(!context&&r.type==='files'?' download':'')+'>'+contents+'</a>'
 }
-function belongs(r,i,type){
- return (i<0||r.i===i)&&(!type||r.type===type||type==='practice'&&r.i===2&&r.type==='revision')
-}
+// All five subjects share this shelf. Switching between downloads and videos
+// preserves both filters. Entering a lab deliberately drops the stage.
 function options(){
- const name=([en,zh])=>en+(root.classList.contains('en')?'':' · '+zh);
- $('pick').innerHTML=(current<0?'<option value="">'+name(groups[currentType])+'</option>':'')+
-   models.map((m,i)=>'<option value="'+keys[i]+'">'+name(m)+'</option>').join('');
- $('pick').value=keys[current]||''
-}
-$('pick').onchange=()=>{if($('pick').value)location.hash=courseNav.path(keys.indexOf($('pick').value),currentStage)};
-$('lang').addEventListener('click',options);
-const previewObserver=new ResizeObserver(([item])=>{if(item.target.isConnected)paint(item.target,current,1.2,true)});
-function miniSpread(i){
- const m=models[i], activity=subjectMinis[keys[i]];
- $('resources').innerHTML='<div class="spread">'+
-  '<section class="collection spotlight"><button data-action="model:'+i+'"><canvas id="modelPreview" aria-hidden="true"></canvas>'+
-  '<strong>'+m[2]+' '+cn(m[3])+'</strong><span class="model-description">'+m[6]+' '+cn(m[7])+'</span>'+
-  '<span class="launch">'+cube+'<span>Explore in 3D '+cn('打开模型')+'</span>'+arrow+'</span></button></section>'+
-  '<section class="collection exercise"><h3>'+activity.en+' '+cn(activity.zh)+'</h3><div id="activity"></div></section></div>';
- activity.mount($('activity'));
- const canvas=$('modelPreview');
- previewObserver.observe(canvas);
-}
-function physicsShelf(stage){
- const lessonRows=chapters.map(([n,en,zh,path])=>
-  '<div class="chapter"><a href="'+path+'"><b>'+n+'</b><span>'+en+' '+cn(zh)+'</span></a>'+
-  ['practice','revision'].map(kind=>{
-   const row=records.find(r=>r.i===1&&r.type===kind&&r.tag.startsWith('Ch. '+n));
-   return '<a aria-label="'+en+' · '+groups[kind][0]+'" href="'+row.path+'">'+graphic(groups[kind][2])+groups[kind][0]+' '+cn(groups[kind][1])+'</a>'
-  }).join('')+'</div>').join('');
- const sets=stage==='a2'?[['#physics-a2-labs','labs','13 interactive labs','互动实验']]:[
-  ['#physics-labs','labs','13 interactive labs','互动实验'],
-  ['#resources','files','IGCSE 0625','物理资料下载'],
-  ['#physics-models','models','Atomic model','原子模型']
- ];
- return '<section class="collection lessons"><h3>A2 Physics · 9702 '+cn('物理课程')+'</h3>'+lessonRows+'</section>'+
- '<div class="launchers">'+sets.map(([hash,kind,en,zh])=>{
-  const tag=kind==='models'?'button':'a',attr=kind==='models'?'data-action="model:1"':'href="'+hash+'"';
-  return '<'+tag+' '+attr+'><span class="glyph">'+graphic(groups[kind][2])+'</span><span>'+en+' '+cn(zh)+'</span>'+arrow+'</'+tag+'>'
- }).join('')+'</div>'
-}
-function renderDirectory(i,type='',stage=''){
- previewObserver.disconnect();
- const all=records.filter(r=>!r.hidden&&belongs(r,i,'')&&(!stage||stage===r.stage));
- current=i;currentType=type;currentStage=stage;
- $('shelfMail').hidden=i<0;
- const name=i<0?groups[type]:models[i];
- $('currentName').innerHTML=name[0]+' '+cn(name[1]);
- document.querySelectorAll('#subjectLinks a').forEach((a,k)=>{
-  a.href=courseNav.path(k,stage);
-  if(k===i)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
- });
- options();
- courseNav.overview(i,stage);
- const kinds=Object.keys(groups).filter(t=>all.some(r=>r.type===t));
- $('filters').hidden=i<0||kinds.length<=2;
- $('filters').innerHTML=i<0?'':['',...kinds].map(t=>{
-  const [en,zh]=i===2&&t==='revision'?['Review & quiz','复习与自测']:groups[t]||['All','全部'];
-  return '<a href="'+courseNav.path(i,stage)+(t?'-'+t:'')+'"'+(t===type?' aria-current="page"':'')+'>'+en+' '+cn(zh)+'</a>'
+ $('pick').innerHTML=subjectList.map(i=>{
+  const [en,zh]=subjectName(i);
+  return '<option value="'+i+'">'+en+(root.classList.contains('en')?'':' · '+zh)+'</option>'
  }).join('');
- if(stage&&!all.length){
-  $('resources').innerHTML='<section class="collection"><h3>Related activities '+cn('站内拓展 · 非本阶段专属')+'</h3>'+
-   courseNav.related(i,stage).map(r=>rowItem(r)).join('')+'</section>';
+ $('pick').value=current
+}
+$('pick').onchange=()=>{location.hash=courseNav.path(+$('pick').value,currentStage,currentType)};
+$('lang').addEventListener('click',()=>{
+ options();
+ $('labQuery').placeholder=root.classList.contains('en')?'Search labs':'Search labs · 搜索实验和模型'
+});
+if(root.classList.contains('en'))$('labQuery').placeholder='Search labs';
+const resourcesFor=(i,type,stage)=>records.filter(r=>
+ !r.hidden&&r.type===type&&(i<0||r.i===i)&&(!stage||r.stage===stage)
+);
+function subjectOverview(i,stage){
+ const count=labEntries.filter(r=>r.i===i).length;
+ const links=['files','videos'].map(kind=>{
+  const [en,zh,icon]=groups[kind],n=resourcesFor(i,kind,stage).length;
+  const status=n?n+' '+(kind==='files'?'files '+cn('· '+n+' 份资料'):'videos '+cn('· '+n+' 个视频')):'Not published yet '+cn('暂未发布');
+  return '<a class="subject-section" href="'+courseNav.path(i,stage,kind)+'"><span class="glyph">'+graphic(icon)+'</span>'+
+    '<span><strong>'+en+' '+cn(zh)+'</strong><small>'+status+'</small></span>'+arrow+'</a>'
+ }).join('');
+ const [,,en,zh,tint]=models[i];
+ return '<div class="subject-sections">'+links+'<a class="subject-lab" href="'+labPath(i)+'">'+
+  '<span class="specimen-art" style="--tint:'+tint+';--tone:'+models[i][5]+'"><canvas data-preview="'+i+'" aria-hidden="true"></canvas></span>'+
+  '<span class="subject-section"><span><strong>Labs '+cn('实验室')+'</strong><small>'+
+  (count===1?en+' '+cn(zh):count+' activities '+cn('· '+count+' 个互动项目'))+'</small></span>'+arrow+'</span></a></div>'
+}
+function emptyShelf(type){
+ const [en,zh]=type==='videos'?['No videos published yet','暂无已发布的视频']:['No downloads here yet','暂无可下载的资料'];
+ return '<div class="shelf-empty">'+graphic(groups[type][2])+'<p>'+en+cn(zh)+'</p></div>'
+}
+function renderDirectory(i,type,stage){
+ $('shelfMail').hidden=i<0;
+ $('currentName').innerHTML=subjectLabel(i);
+ $('subjectLinks').innerHTML=subjectList.map(k=>
+  '<a href="'+courseNav.path(k,stage,type)+'"'+(k===i?' aria-current="page"':'')+'><span>'+subjectLabel(k)+'</span>'+arrow+'</a>'
+ ).join('');
+ options();
+ $('filters').hidden=!type;
+ $('stagePicker').hidden=!type&&!stage;
+ courseNav.overview(i,stage);
+ if(!type){
+  $('filters').replaceChildren();
+  $('resources').innerHTML=subjectOverview(i,stage);
+  labObserver.observe($('resources').querySelector('canvas'));
   return
  }
- if(!type&&i>=0&&subjectMinis[keys[i]])return miniSpread(i);
- if(!type&&i===1&&stage!=='ig'){$('resources').innerHTML=physicsShelf(stage);return}
- const shown=all.filter(r=>belongs(r,i,type));
- const sections=i<0?[...new Set(shown.map(r=>r.i))].sort():[...new Set(shown.map(r=>r.type))];
- $('resources').innerHTML=sections.map(k=>{
-  const rows=shown.filter(r=>(i<0?r.i:r.type)===k);
-  const label=i<0?subjectNames[k]:i===2&&k==='revision'?'Review & quiz '+cn('复习与自测'):k==='files'?'IGCSE 0625 · PDF '+cn('物理资料'):k==='lessons'?(i===2?'Chemical bonding '+cn('化学键'):'A Level 9702 '+cn('物理课程')):groups[k][0]+' '+cn(groups[k][1]);
-  const more=k==='labs'?'<a href="labs.html#all">Lab index '+cn('实验目录')+' ↗</a>':k==='files'?'<a href="downloads.html">All downloads '+cn('下载页')+' ↗</a>':'';
-  return '<section class="collection"><div class="row"><h3>'+label+'</h3>'+more+'</div>'+rows.map(r=>rowItem(r)).join('')+'</section>'
- }).join('');
+ $('filters').innerHTML=areaLinks(i,stage,type);
+ const rows=resourcesFor(i,type,stage);
+ const sets=new Map();
+ for(const row of rows){
+  const key=row.i+'-'+row.stage;
+  if(!sets.has(key))sets.set(key,[]);
+  sets.get(key).push(row)
+ }
+ $('resources').innerHTML=[...sets.values()].map(items=>{
+  const first=items[0],label=subjectLabel(first.i)+' · '+courseNav.stageName(first.i,first.stage);
+  const bundle=first.type==='files'&&first.i===1&&first.stage==='ig'?
+   '<div class="file-actions"><a href="downloads.html">Preview '+cn('预览资料')+' ↗</a><a download href="ig-physics.zip">'+graphic(groups.files[2])+' ZIP '+cn('整包下载')+'</a></div>':'';
+  return '<section class="collection"><div class="row"><h3>'+label+'</h3>'+bundle+'</div>'+
+   items.map(r=>rowItem(r)).join('')+'</section>'
+ }).join('')||emptyShelf(type)
 }
+
+const labBox=$('labSpace'),labQuery=$('labQuery'),labResults=$('labResults');
+const labObserver=new ResizeObserver(entries=>{
+ for(const item of entries){
+  const canvas=item.target;
+  if(canvas.isConnected)paint(canvas,+canvas.dataset.preview,1.2,true)
+ }
+});
+$('theme').addEventListener('click',()=>{
+ for(const canvas of document.querySelectorAll('canvas[data-preview]'))paint(canvas,+canvas.dataset.preview,1.2,true)
+});
+function labFilters(i){
+ $('labSubjects').innerHTML=subjectList.map(k=>{
+  const count=k<0?labEntries.length:labEntries.filter(r=>r.i===k).length;
+  const label=k<0?'All '+cn('全部'):subjectLabel(k);
+  return '<a href="'+labPath(k)+'"'+(i===k?' aria-current="page"':'')+'>'+
+   graphic(k<0?'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z':courseNav.symbols[k])+
+   '<span>'+label+'</span><b>'+count+'</b></a>'
+ }).join('')
+}
+function labModel(r){
+ const i=r.i,[,,en,zh,tint,ink,desc,local]=models[i];
+ return '<button class="specimen" data-action="'+r.path+'" style="--tint:'+tint+';--tone:'+ink+'">'+
+  '<span class="specimen-art"><canvas aria-hidden="true" data-preview="'+i+'"></canvas><span>'+cube+' 3D</span></span>'+
+  '<span class="specimen-copy"><span class="specimen-subject">'+subjectLabel(i)+'</span>'+
+  '<strong>'+en+' '+cn(zh)+'</strong>'+
+  (current>=0?'<span class="specimen-note">'+desc+' '+cn(local)+'</span><span class="open-model">Open model '+cn('打开模型')+arrow+'</span>':arrow)+
+  '</span></button>'
+}
+function labTopic(rows){
+ const {i,tag}=rows[0],[en,zh,path]=topics[tag];
+ const title=en+' '+cn(zh);
+ return '<section class="lab-topic" style="--topic:'+models[i][5]+'">'+
+  '<div class="topic-subject">'+graphic(courseNav.symbols[i])+subjectLabel(i)+'</div>'+
+  '<h2>'+(path?'<a href="'+path+'">'+title+' <span aria-hidden="true">↗</span></a>':title)+'</h2>'+
+  rows.map(r=>'<a class="experiment" href="'+r.path+'"><span>'+r.en+' '+cn(r.zh)+'</span>'+arrow+'</a>').join('')+
+  '</section>'
+}
+function renderLabs(){
+ labObserver.disconnect();
+ const term=labQuery.value.trim();
+ const matches=term?new Set(find(term)):null;
+ const entries=labEntries.filter(r=>(current<0||r.i===current)&&(!matches||matches.has(r)));
+ const modelsHere=entries.filter(r=>r.type==='models');
+ const topicsHere=Object.keys(topics).map(tag=>entries.filter(r=>r.type==='labs'&&String(r.tag)===tag)).filter(rows=>rows.length);
+ $('labCount').innerHTML=term?entries.length+' '+(entries.length===1?'result':'results')+' '+cn('条结果'):'';
+ labResults.classList.toggle('single-subject',current>=0);
+ labResults.innerHTML=(modelsHere.length?'<div class="specimens">'+modelsHere.map(labModel).join('')+'</div>':'')+
+  (topicsHere.length?'<div class="lab-topics">'+topicsHere.map(labTopic).join('')+'</div>':'');
+ if(!entries.length)labResults.innerHTML='<div class="lab-empty">No matching labs. '+cn('没有找到匹配的实验。')+
+  '<button id="clearLab">Clear search '+cn('清空搜索')+'</button></div>';
+ for(const canvas of labResults.querySelectorAll('canvas'))labObserver.observe(canvas)
+}
+labQuery.oninput=renderLabs;
+labResults.addEventListener('click',e=>{
+ if(!e.target.closest('#clearLab'))return;
+ labQuery.value='';renderLabs();labQuery.focus()
+});
+const homeTitle=document.title;
 function route(scroll=true){
- const hash=location.hash.slice(1),[subject,part,subtype]=hash.split('-');
- const stage=courseNav.hasStage(part)?part:'',filter=stage?subtype:part;
- const i=keys.indexOf(subject);
- if(i>=0)renderDirectory(i,Object.hasOwn(groups,filter)&&records.some(r=>!r.hidden&&belongs(r,i,filter)&&(!stage||r.stage===stage))?filter:'',stage);
- else if(Object.hasOwn(pageTypes,hash))renderDirectory(-1,pageTypes[hash]);
- else if(hash==='resources'||hash==='courses')renderDirectory(1,hash==='resources'?'files':'');
- else return;
- if(scroll){
+ const hash=location.hash.slice(1),[part,second,third]=hash.split('-');
+ let i=keys.indexOf(part),stage=courseNav.hasStage(second)?second:'';
+ const filter=stage?third:second;
+ const inLab=part==='labs'||part==='models'||(i>=0&&['labs','models','lessons'].includes(filter));
+ if(part==='labs')i=keys.indexOf(second);
+ const isShelf=!inLab&&(i>=0||['downloads','videos','resources','courses','files','practice','revision'].includes(part));
+ current=inLab||isShelf?i:-1;
+ currentStage=isShelf?stage:'';
+ if(inLab)currentType='labs';
+ else if(part==='videos'||filter==='videos')currentType='videos';
+ else if(i>=0&&filter!=='files')currentType='';
+ else currentType='files';
+ courseNav.close();
+ for(const link of document.querySelectorAll('[data-area]')){
+  if((isShelf||inLab)&&link.dataset.area===currentType)link.setAttribute('aria-current','page');
+  else link.removeAttribute('aria-current')
+ }
+ const wasLab=!labBox.hidden;
+ labBox.hidden=!inLab;
+ for(const el of [document.querySelector('.hero'),$('subjects'),library])el.hidden=inLab;
+ const skip=document.querySelector('.skip');
+ skip.href=inLab?'#labs':'#subjects';
+ skip.innerHTML=inLab?'Skip to labs '+cn('进入实验室'):'Skip to subjects '+cn('进入学科目录');
+ document.title=inLab||isShelf?((current<0?'':models[current][0]+' · ')+(currentType?groups[currentType][0]+' · ':'')+'Chris’s Utopia'):homeTitle;
+ if(inLab){
+  courseNav.overview(current,'');
+  labQuery.value='';
+  labFilters(current);renderLabs();
+  if(scroll){$('labHeading').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'})}
+  return
+ }
+ labObserver.disconnect();
+ labResults.replaceChildren();
+ renderDirectory(current,currentType,currentStage);
+ if(!scroll)return;
+ if(isShelf){
   $('currentName').focus({preventScroll:true});
-  library.scrollIntoView({block:'start'})
+  library.scrollIntoView({block:'start',behavior:wasLab?'instant':'auto'})
+ }else if(wasLab||hash==='top'||hash==='subjects'){
+  (hash==='subjects'?$('subjects'):$('top')).scrollIntoView({behavior:wasLab?'instant':'auto'})
  }
 }
-renderDirectory(1);
-addEventListener('hashchange',()=>route());
-if(location.hash)requestAnimationFrame(()=>route());
-$('theme').addEventListener('click',()=>{if($('modelPreview'))paint($('modelPreview'),current,1.2,true)});
+
 function openModel(i){
  $('model').showModal();
  show(i);art.focus({preventScroll:true});checkView()
 }
 $('model').addEventListener('close',checkView);
-function openMini(i){
- const item=subjectMinis[keys[i]];
- $('miniTitle').innerHTML=item.en+' '+cn(item.zh);
- $('miniHost').replaceChildren();
- $('mini').showModal();
- item.mount($('miniHost'));$('mini').scrollTop=0
-}
 document.querySelectorAll('[data-dismiss]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-for(const d of [finder,$('mini'),$('model'),$('mailbox')]){
+for(const d of [finder,$('model'),$('mailbox')]){
  d.addEventListener('click',e=>{
   if(e.target!==d)return;
   const r=d.getBoundingClientRect();
@@ -244,12 +312,12 @@ const norm=x=>x.normalize('NFKC').toLowerCase().replace(/[^a-z0-9\u3400-\u9fff]+
 const indexItems=[...folderLinks,...records,...courseNav.searchItems()].map(r=>{
  const names=norm(r.en+r.zh),subject=norm(models[r.i][0]+models[r.i][1]);
  const kind=groups[r.type]||['subjects','学科'];
- return {r,names,subject,text:names+subject+norm(kind[0]+kind[1]+r.tag+r.keywords)}
+ return {r,names,subject,text:names+subject+norm(kind[0]+kind[1]+(r.type==='labs'?'':r.tag)+r.keywords+(labEntries.includes(r)?' labs 实验室 interactive 可视化':''))}
 });
 function find(value){
  const terms=value.normalize('NFKC').toLowerCase().trim()
   .replace(/([a-z0-9])([\u3400-\u9fff])|([\u3400-\u9fff])([a-z0-9])/g,'$1$3 $2$4')
-  .replace(/(数学|物理|化学|生物|经济学|练习册|练习|实验|自测|复习|课程|下载|卡片|资料)/g,' $1 ')
+  .replace(/(数学|物理|化学|生物|经济学|实验室|实验|课程|下载|资料|视频|模型)/g,' $1 ')
   .split(/\s+/).map(norm).filter(Boolean);
  if(!terms.length)return [];
  const stageTerms=terms.filter(w=>courseNav.hasStage(w)||w==='ib');
@@ -311,7 +379,7 @@ document.addEventListener('click',e=>{
  const command=target.dataset.action;
  if(command){
   const [kind,id]=command.split(':');
-  if(kind==='model')openModel(+id);else openMini(+id)
+  if(kind==='model')openModel(+id)
  }else if(target.hash&&target.hash===location.hash&&target.getAttribute('href').startsWith('#'))route()
 });
 document.addEventListener('keydown',e=>{
@@ -333,3 +401,7 @@ document.addEventListener('keydown',e=>{
   (rows[index]||box).focus()
  }
 });
+
+
+addEventListener('hashchange',()=>route());
+route(!!location.hash);

@@ -1,15 +1,17 @@
 # Chris’s Utopia
 
-[访问首页](https://chrisyangphysics.github.io/) · [物理课程](https://chrisyangphysics.github.io/#physics) · [化学课程](https://chrisyangphysics.github.io/#chemistry) · [物理实验室](https://chrisyangphysics.github.io/labs.html#all) · [IGCSE 物理资料](https://chrisyangphysics.github.io/downloads.html)
+[访问首页](https://chrisyangphysics.github.io/) · [物理课程](https://chrisyangphysics.github.io/#physics) · [化学课程](https://chrisyangphysics.github.io/#chemistry) · [跨学科实验室](https://chrisyangphysics.github.io/#labs) · [IGCSE 物理资料](https://chrisyangphysics.github.io/downloads.html)
 
 正式站从 `main` 发布，整合测试使用 `preview`。跨电脑接手请先读 [HANDOFF.md](HANDOFF.md)，再核对远程分支。首页源文件为 `index.html`，旧预览入口 `home.html` 仅负责跳转。
 
 ## 多学科网站结构
 
-- 首页的五张插画指向学科目录。顶部 A Level 菜单内有 IG（IGCSE 衔接）、AS、A2，IB 菜单内有 SL、HL。所有学科都能按阶段浏览，有专属资料的阶段包括 IG 物理、A2 物理和 AS 化学。其他阶段提供官方链接和站内拓展。
-- 章节按课程体系组织。新增课程同步检查 `study-hub.js` 中的目录、搜索、相关练习与复习链接和课程页返回首页的路径。
+- 首页五张插画进入对应学科的概览。数学、物理、化学、生物、经济学共用三个入口。顶部的 A Level 和 IB 菜单提供按阶段查找的快捷方式。
+- 资料下载 `#downloads` 和视频 `#videos` 共用学科和阶段筛选。A Level 下有 IG、AS、A2，IB 下有 SL、HL。按学科进入时可用 `#physics-ig-files`、`#physics-ig-videos` 这样的链接。视频尚未发布。资料页保留原有 9 份 IG 物理 PDF、预览和 ZIP。
+- 实验室 `#labs` 按学科分区，入口如 `#labs-physics`、`#labs-chemistry`，无课程体系或阶段参数。模型与专题演示共用搜索。旧的 `labs.html#all` 转到总览，`labs.html#flow` 等具体实验仍在原地址。
+- 内容只收录负责人提供或明确指定的项目。无内容的栏目显示未发布状态。不要自行生成题目、练习册、视频示例或追加实验。课程内原有练习、复习及旧链接保留。
 - 首页和各学科目录可以直接打开明信片册。每科四款，每天每科一次，独立等概率抽取，允许重复。学习进度和星星数量不影响领取。星星册中的全站纪念卡另计。
-- 课程页使用稳定的小节锚点。Interactive、Practice、Revision 和 Resources 仅列出已有的互动内容、练习、复习与资料。物理练习和知识卡片由 `nuclear.html` 加载。化学复习链接指向专题总结。
+- 维护目录时在 `study-hub.js` 的 `records` 中登记资料或视频，用 `register` 指定学科、阶段和类型 `files` 或 `videos`。实验用学科和专题归类，不标阶段。课程页的三个主入口由 `motion.js` 中的 `mountCourseNav` 统一提供。
 - 物理与化学的双语和主题沿用同一组偏好。不要把搜索词或答题内容加入统计。根路径下的历史物理锚点必须继续可用。
 
 ## 默认修改与发布规则
@@ -33,15 +35,15 @@
 
 | 范围 | 主要文件 |
 | --- | --- |
-| 多学科首页、目录、插画和旧入口 | `index.html`、`course-nav.js`、`course-nav.css`、`study-hub.js`、`study-hub.css`、`subject-art.js`、`subject-minis.js`、`home.html` |
+| 多学科首页、目录、插画和旧入口 | `index.html`、`course-nav.js`、`course-nav.css`、`study-hub.js`、`study-hub.css`、`subject-art.js`、`home.html` |
 | [认识荔枝](https://chrisyangphysics.github.io/lychee.html) | `lychee.html`、`lychee-art.js`、`lychee.js`、`lychee-storybook.png` |
 | 明信片册与插画 | `postcards.js`、`postcards.css`、`postcard-print.js`、`postcards-mathematics.js`、`postcards-physics-chemistry.js`、`postcards-biology-economics.js` |
 | 化学 | `chemistry.html`、`chemistry.js`、`chemistry-more.js`、`chemistry-studio.js`、`chemistry.css` |
-| 物理导航与公共样式 | `motion.js`、`motion.css`、`lab.css` |
+| 物理、化学与下载页导航及公共样式 | `motion.js`、`motion.css`、`lab.css` |
 | 核物理与学习工具 | `nuclear.html`、`lab.js`、`nucleus.js`、`reaction.js`、`study.js` |
 | 量子物理 | `quantum.html`、`quantum-theme.css` |
 | 电容与电路 | `capacitance.html`、`capacitance.js`、`capacitance.css`、`capacitor-model.js`、`circuit-model.js`、`circuit-3d.js` |
-| 实验目录 | `labs.html`、`labs.js` |
+| 实验目录与旧物理入口 | `index.html#labs`、`study-hub.js`、`labs.html`、`labs.js` |
 | 资料下载 | `downloads.html`、`downloads.css`、`ig-*.pdf`、`ig-physics.zip` |
 
 在仓库根目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`，通过 [本地预览](http://127.0.0.1:8000/) 检查改动，无需构建。
