@@ -36,62 +36,23 @@ nav svg{width:14px}.menu{position:relative;height:100%;display:flex}.pop{positio
 .pop a,.pop button{width:100%;padding:10px 12px;justify-content:space-between}.pop a:hover,.pop button:hover{background:var(--bg)}
 small{font-size:13px;color:var(--dim);font-weight:400}.tools{gap:6px}.icon{width:42px;height:42px;display:grid;place-items:center;border-radius:5px}.icon:hover{background:var(--grid)}#lang{font-size:14px;border-inline:1px solid var(--line);padding:0 16px;margin:0 3px}
 #hamburger,[hidden],.en .cn{display:none!important}
-.hero{position:relative;border-bottom:1px solid var(--line);isolation:isolate}
-.hero:before{content:'';position:absolute;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:27px 27px;mask-image:linear-gradient(90deg,transparent 22%,#000 68%,transparent 110%);z-index:-1}
-.stage{display:grid;grid-template-columns:43fr 57fr;align-items:center;min-height:clamp(555px,45vw,660px);gap:2%}
-.copy{padding:48px 0;z-index:1}
-.label,.number{font:600 13px/1.5 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--accent)}
-.label{gap:12px}.label:before{content:"";width:8px;height:8px;background:currentColor}
-h1{font:400 clamp(85px,8.7vw,132px)/.9 var(--serif);letter-spacing:-.069em;margin:26px 0 24px}
-h1 em{color:var(--teal);font-weight:400;display:block;letter-spacing:-.055em}
-.slogan{font:clamp(20px,1.78vw,26px)/1.36 var(--serif);letter-spacing:-.02em}
-.slogan .cn{display:block;color:var(--dim);margin-top:9px;font:15px/1.6 'Microsoft YaHei',sans-serif;letter-spacing:.03em}
-.actions{gap:12px;margin-top:32px;flex-wrap:wrap}.action{padding:0 18px;min-height:49px;gap:11px;border-radius:5px;border:1px solid var(--line);font-weight:550;font-size:15px}
-.action:first-child{color:#fff;background:#09655e;border-color:transparent}.action:first-child:hover{background:#104743}.action:hover{border-color:var(--teal)}
-.stage figure{position:relative;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:24px 0}
 #art{width:100%;height:clamp(410px,35vw,505px);touch-action:pan-y;cursor:grab}#art:active{cursor:grabbing}
 .caption{margin:auto 4% 0;padding-top:13px;border-top:1px solid var(--line);gap:6px}
 .stage figure .caption{margin-top:0}.controls{gap:3px}.caption strong{font:500 21px var(--serif);letter-spacing:-.03em}.caption .number{margin-right:12px;font-size:12px}.caption small{display:block;margin-top:2px}.caption small .cn{display:inline-block}.caption .number{display:block;font-size:11px}.caption strong{display:block}.controls button{border:1px solid var(--line);background:var(--bg)}.controls button:hover{border-color:var(--teal)}.controls svg{width:18px}
 .head{margin-bottom:25px;gap:12px;flex-wrap:wrap}.head h2,dialog h2{font:400 clamp(32px,3vw,44px)/1.16 var(--serif);letter-spacing:-.045em}.head span{font:400 18px var(--serif);letter-spacing:.03em;margin-left:14px}
 section.wrap{padding:48px 0 58px}.head a{font-size:15px;color:var(--teal)}
-.physics{background:var(--paper);border-block:1px solid var(--line)}
-.list a{display:flex;align-items:center;gap:22px;border-top:1px solid var(--line);padding:22px 4px;font:24px var(--serif)}
-.list a:hover{color:var(--teal);background:var(--grid)}.list svg{margin-left:auto}.list .cn{font-size:16px;color:var(--dim)}
 footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-size:14px}
 dialog{width:min(560px,92%);padding:25px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;max-height:78svh}dialog::backdrop{background:#001a2080}
-dialog input{width:100%;background:var(--bg);border:1px solid var(--line);padding:12px 16px;margin:20px 0 12px}#results a{display:block;padding:12px 8px;border-bottom:1px solid var(--line)}
-#results a:hover{background:var(--grid)}
 #sun{display:none}.dark #sun{display:block}.dark #moon{display:none}
-@media(max-width:1020px){.wrap{width:92%}nav{gap:15px;font-size:14px}.brand{font-size:22px}.action{font-size:14px;padding:0 12px}.tools{gap:0}.caption{margin-inline:0}.caption .number{display:block}#lang{padding:0 10px}}
-@media(max-width:880px){#hamburger{display:grid!important}nav{position:absolute;top:100%;left:0;right:0;height:auto;background:var(--paper);padding:12px 5% 22px;border-bottom:1px solid var(--line);display:none;overflow:auto;max-height:80svh}nav.open,.menu{display:block}nav a,nav button{width:100%;justify-content:space-between}.pop{position:static;width:100%;box-shadow:none}.caption strong{font-size:18px}.stage{grid-template-columns:42fr 56fr}.action{min-height:44px;font-size:13px}.actions{gap:6px}.action svg{width:15px}.controls .icon{width:38px}}
-@media(max-width:730px){header .row{height:63px;gap:0}.brand{font-size:20px;gap:5px}.brand svg{width:29px}.tools .icon{width:35px}#lang{font-size:12px;padding:0 8px}.stage{display:block}.copy{padding:36px 0 0}.hero:before{mask-image:linear-gradient(transparent 24%,#000 75%)}.label{font-size:11px}h1{font-size:clamp(41px,11.9vw,80px);margin:20px 0}h1 em{display:inline}.slogan{font-size:20px}.slogan .cn{font-size:13px}.actions{margin-top:19px;gap:10px}.stage figure{padding:6px 0 20px}#art{height:clamp(260px,72vw,385px)}.caption strong{font-size:19px}.caption small{font-size:11px}.caption .number{display:block;font-size:10px;margin-right:5px}.head h2{font-size:30px}.head span{font-size:15px;margin-left:7px}.head{margin-bottom:20px}section.wrap{padding:32px 0}.list a{font-size:19px;gap:12px}.list .cn{font-size:13px}h3{font-size:21px}h3 span{display:block;margin:4px 0}.head a{font-size:13px}footer .row{flex-wrap:wrap;gap:10px}}
-@media(max-width:370px){.brand{font-size:17px}.brand svg{width:24px}.caption .number{display:none}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-#results button{display:block;width:100%;padding:12px 8px;text-align:left;border-bottom:1px solid var(--line)}
-.en .pop small.cn{display:none}
-.caption strong .cn{font-size: .8em;color:var(--dim);margin-left:4px}
-#display{position:relative}
-.hint{display:flex;align-items:center;gap:6px;position:absolute;top:6%;right:2%;font-size:12px;color:var(--dim);pointer-events:none}
-.hint svg{width:17px}
-@media(max-width:730px){.hint{font-size:11px;top:3%;right:0}.hint .cn{display:none}.caption small{max-width:90%}}
-@media(min-width:1050px){.stage.with-login{grid-template-columns: minmax(0,1fr) minmax(0,1.28fr) minmax(300px,.9fr)}.stage.with-login h1{font-size:clamp(72px,7vw,100px)}}
-#modelTitle{min-height:58px;min-width:0}
-@media(max-width:1100px){#modelTitle{min-height:90px}}
-@media(max-width:730px){#modelTitle{min-height:74px}.caption strong{font-size:17px}}
-@media(max-width:540px){.caption{display:grid;grid-template-columns:1fr auto}.caption strong .cn{display:block;margin:2px 0}.caption #modelTitle small{max-width:none}#modelTitle{min-height:92px}}
-@media(max-width:370px){.caption strong{font-size:16px}.controls .icon{width:33px}.head h2{font-size:26px}.list a{gap:7px;font-size:17px}}
-
-
-
-@media(max-width:1100px){.hint .cn{display:none}}
-@media(max-width:540px){.caption small .cn{display:block}.caption{align-items:flex-start}#modelTitle{min-height:114px}.caption .number{display:block}.controls{margin-top:4px}}
+.caption strong .cn{font-size:.8em;color:var(--dim);margin-left:4px}
+.hint{font-size:14px;color:var(--dim)}
+#modelTitle{min-height:74px;min-width:0}
 .subject-label{display:block;margin:6px 12px;color:var(--accent);font-weight:600}
-.topic{display:inline-block;margin-bottom:20px;color:var(--teal);font-weight:600}
-.topic .cn{margin-left:8px}
-#resources{border-top:1px solid var(--line)}
-.list a svg{flex-shrink:0}
-@media(max-width:600px){.list a{display:grid;grid-template-columns:auto 1fr auto;column-gap:14px;row-gap:5px}.list .cn{grid-column:2}.list svg{grid-column:3;grid-row:1}.list b{grid-row:1}}
-
+@media(max-width:1050px){.wrap{width:92%}nav{gap:14px;font-size:14px}.brand{font-size:22px}.tools{gap:0}#lang{padding:0 10px}}
+@media(max-width:880px){#hamburger{display:grid!important}nav{position:absolute;top:100%;left:0;right:0;height:auto;background:var(--paper);border-bottom:1px solid var(--line);padding:12px 5% 22px;display:none;overflow:auto;max-height:80svh}nav.open,.menu{display:block}nav a,nav button{width:100%;justify-content:space-between}.pop{position:static;width:100%;box-shadow:none}}
+@media(max-width:730px){.brand{font-size:20px;gap:5px}.brand svg{width:29px}.tools .icon{width:38px}#lang{font-size:12px;padding:0 7px}.head h2{font-size:30px}.head span{font-size:15px;margin-left:7px}.head{margin-bottom:20px}footer .row{flex-wrap:wrap;gap:10px}}
+@media(max-width:370px){.brand{font-size:17px}.brand svg{width:23px}.tools .icon{width:34px}#lang{padding:0 4px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 /* Five illustrated book covers */
 #subjects{--serif:Georgia,'Times New Roman',SimSun,serif}
 #subjects .head{margin-bottom:23px}
@@ -110,15 +71,12 @@ dialog input{width:100%;background:var(--bg);border:1px solid var(--line);paddin
 svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-width:1;transition:transform .5s cubic-bezier(.16,.65,.36,1)}
 .card-title{display:flex;align-items:baseline;gap:7px;font:400 clamp(21px,11.9cqw,30px)/1.25 var(--serif);letter-spacing:-.04em;margin:0 7%;padding:14px 0 12px;border-bottom:1px solid var(--edge)}
 .card-title .cn{font:400 clamp(13px,6.1cqw,16px)/1.3 'Microsoft YaHei',sans-serif;letter-spacing:.04em;color:var(--dim);white-space:nowrap}
-.model-link,.course-jump{display:flex;align-items:center;gap:6px;min-height:45px;line-height:1.25;font-size:clamp(13px,6.05cqw,15px);font-weight:500;color:var(--tone)}
+.model-link{display:flex;align-items:center;gap:6px;min-height:45px;line-height:1.25;font-size:clamp(13px,6.05cqw,15px);font-weight:500;color:var(--tone)}
 .model-link{padding:4px 7% 1px}
-.model-link .cn,.course-jump .cn{font-size:.91em;font-weight:400}
-.model-link svg,.course-jump svg{width:17px;flex:none}
+.model-link .cn{font-size:.91em;font-weight:400}
+.model-link svg{width:17px;flex:none}
 .model-link svg:last-child{margin-left:auto;width:15px;transform:rotate(-45deg);transition:transform .25s}
-.course-jump{position:absolute;bottom:5px;right:0;padding:4px 7% 1px 5%;border-radius:9px 0 18px 0;font-weight:600}
-.course-jump:before{content:'';position:absolute;left:0;height:16px;width:1px;background:var(--edge)}
-#cards .card:focus-visible,#cards .course-jump:focus-visible{outline-offset:1px}
-.course-jump:hover{background:color-mix(in srgb,var(--tone) 8%,transparent);color:var(--tone)}
+#cards .card:focus-visible{outline-offset:2px}
 #starBtn,.pocket,.secret,.page,.page button{display:flex;align-items:center}
 #starBtn{font-size:14px;gap:8px;min-height:44px;border-radius:10px;color:var(--dim)}
 #starBtn>span{margin:0;font:inherit;letter-spacing:0}
@@ -230,15 +188,15 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
  .card-title .cn{font-size:12px}
 }
 @container(max-width:228px){
- .model-link,.course-jump{gap:4px}
+ .model-link{gap:4px}
 }
 /* Switch an entire row at once, even when grid tracks round differently. */
 @media(max-width:470px),(min-width:681px) and (max-width:730px),(min-width:1041px) and (max-width:1259px){
  .card-title{display:block;line-height:1.15;padding:11px 0 7px}
  .card-title .cn{display:block;font-size:13px;margin:4px 0 0}
- .model-link,.course-jump{font-size:13px}
- .course-jump .cn,.model-link .cn{display:none}
- .model-link svg,.course-jump svg{width:15px}
+ .model-link{font-size:13px}
+ .model-link .cn{display:none}
+ .model-link svg{width:15px}
 }
 @media(max-width:470px){
  .subject-entry:last-child .card-title{display:block;line-height:1.15;padding:9px 0 7px}
@@ -254,58 +212,126 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
 }
 @media(max-width:360px){
  .card-title{font-size:19px}
- .model-link svg:last-child,.course-jump svg{display:none}
+ .model-link svg:last-child{display:none}
  #starBtn{gap:1px}
  #starBtn b{padding-inline:4px}
  #starBtn svg{width:17px}
 }
 
 </style>
+<link rel="stylesheet" href="study-hub.css?v=1">
+<link rel="stylesheet" href="postcards.css?v=1">
+<link rel="stylesheet" href="course-nav.css?v=1">
 </head>
 <body>
+<a href="#subjects" class="skip">Skip to subjects <span class="cn">进入学科目录</span></a>
 <header><div class="wrap row">
 <a class="brand" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 7Q12 4 20 13Q28 4 37 7V32Q27 29 20 36Q13 29 3 32Z M20 13V36 M7 12Q14 12 20 20Q26 12 33 12 M7 18Q14 18 20 26Q26 18 33 18 M7 24Q14 24 20 32Q26 24 33 24"/><circle cx="20" cy="4" r="3" fill="var(--accent)" stroke="none"/></svg>Chris’s Utopia</a>
-<nav id="nav" aria-label="Main">
-<div class="menu"><button aria-expanded="false">Subjects <svg viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></button><div class="pop" hidden><a href="#subjects">All subjects <small class="cn">全部学科</small></a><div id="modelLinks"></div></div></div>
-<div class="menu"><button aria-expanded="false">Interactive <svg viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></button><div class="pop" hidden><a href="labs.html#all">Physics labs <small class="cn">物理实验室</small></a><a href="chemistry.html#shape">Molecular models <small class="cn">分子模型</small></a><a href="chemistry.html#imf">Particle simulations <small class="cn">粒子模拟</small></a><a href="chemistry.html#water">Water &amp; ice <small class="cn">水与冰</small></a></div></div>
+<div id="pathways" role="navigation" aria-label="Courses by programme · 课程体系">
+ <div class="menu programme">
+  <button aria-expanded="false" aria-controls="cambridge">A Level <span>IG · AS · A2</span><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></button>
+  <div id="cambridge" class="directory" hidden></div>
+ </div>
+ <div class="menu programme">
+  <button aria-expanded="false" aria-controls="ib">IB <span>SL · HL</span><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></button>
+  <div id="ib" class="directory" hidden></div>
+ </div>
+</div>
+<nav id="nav" aria-label="Study tools · 学习工具">
+<div class="menu"><button aria-expanded="false">Interactive <svg viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></button><div class="pop" hidden><a href="#models">3D models <small class="cn">三维模型</small></a><a href="labs.html#all">Physics labs <small class="cn">物理实验室</small></a><a href="chemistry.html#shape">Molecular models <small class="cn">分子模型</small></a><a href="chemistry.html#imf">Particle simulations <small class="cn">粒子模拟</small></a><a href="chemistry.html#water">Water &amp; ice <small class="cn">水与冰</small></a></div></div>
 <div class="menu"><button aria-expanded="false">Practice <svg viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></button><div class="pop" hidden id="practice"></div></div>
 <div class="menu"><button aria-expanded="false">Revision <svg viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></button><div class="pop" hidden id="revision"></div></div>
-<a href="#resources">Resources</a>
+<a href="#resources">Downloads</a>
 </nav>
 <div class="tools"><button class="icon" id="search" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
 <button id="lang" aria-label="中文辅助" aria-pressed="true">中 / EN</button>
 <button id="theme" class="icon" aria-label="Switch theme"><svg id="moon" viewBox="0 0 24 24"><path d="M21 14A9.3 9.3 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z"/></svg><svg id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></button>
-<button class="icon" id="hamburger" aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button></div>
+<button class="icon" id="hamburger" aria-label="Study tools · 学习工具" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button></div>
 </div></header>
 <main id="top">
-<section class="hero"><div class="wrap stage">
-<div class="copy">
-<div class="label">Cambridge IGCSE &amp; A Level</div>
-<h1>Chris’s <em>Utopia</em></h1>
-<p class="slogan">A place for every curious mind.<span class="cn">让每一个好奇的学生，都能自由探索。</span></p>
-<div class="actions"><a href="#subjects" class="action">Explore subjects <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a href="#courses" class="action"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></svg>Browse courses</a></div>
+<section class="hero" aria-labelledby="welcome">
+<div class="wrap stage">
+ <div class="copy">
+  <div class="label">IGCSE · A Level · IB Diploma</div>
+  <h1 id="welcome">Chris’s <em>Utopia</em></h1>
+  <p class="slogan">A place for every curious mind.<span class="cn">让每一个好奇的学生，都能自由探索。</span></p>
+  <form id="lookup" role="search">
+   <div class="searchbox">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+    <input id="quick" type="search" aria-label="Search topics, labs and resources" placeholder="Search topics, labs &amp; notes · 搜索学习资料" autocomplete="off" aria-controls="matches" aria-expanded="false" role="combobox" aria-autocomplete="list" aria-haspopup="dialog">
+    <button type="submit" aria-label="Search all resources"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+   </div>
+   <div id="matches" role="dialog" aria-label="Suggestions" hidden></div>
+  </form>
+  <div class="shortcuts">
+   <a href="#physics-labs"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M8 14q3-2 8 0"/></svg>Labs <span class="cn">实验</span></a>
+   <a href="#practice-all"><svg viewBox="0 0 24 24"><path d="m16 4 2-2 4 4-2 2-4-4Zm0 0L5 15l-1 5 5-1L20 8M3 22h18"/></svg>Practice <span class="cn">练习</span></a>
+   <a href="downloads.html"><svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Downloads <span class="cn">下载</span></a>
+  </div>
+ </div>
+ <div id="island">
+  <button id="fly" aria-label="Fly the paper plane · 放飞纸飞机" title="Click to fly · 点击放飞纸飞机"></button>
+  <a id="meetLink" href="lychee.html"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="4" cy="10" rx="2.3" ry="3.3" transform="rotate(-30 4 10)"/><ellipse cx="9" cy="5.7" rx="2.35" ry="3.45"/><ellipse cx="15" cy="5.7" rx="2.35" ry="3.45"/><ellipse cx="20" cy="10" rx="2.3" ry="3.3" transform="rotate(30 20 10)"/><path d="M4 18C4 15 9 10 12 10S20 15 20 18Q20 22 16 21L12 20 8 21Q4 22 4 18"/></svg>Meet Lychee <span class="cn">认识荔枝</span></a>
+  <button id="animateScene" class="icon" aria-label="Pause illustrations"></button>
+ </div>
 </div>
-<figure id="display"><div class="hint"><svg viewBox="0 0 24 24"><path d="M4 10a9 6 0 1 1 0 4m-1-9v6h6"/></svg>Drag to rotate <span class="cn">拖动旋转</span></div><canvas id="art" tabindex="0" aria-label="Rotate model using arrow keys or drag"></canvas>
-<figcaption class="caption"><div id="modelTitle" aria-live="polite"></div><div class="controls"><button class="icon" aria-label="Previous model" id="prev"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button class="icon" id="pause"></button><button class="icon" id="next" aria-label="Next model"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div></figcaption>
-</figure>
-</div></section>
+</section>
 <section id="subjects" class="wrap">
 <div class="head"><h2>Explore subjects<span class="cn">学科探索</span></h2>
-<button id="starBtn" aria-haspopup="dialog" aria-controls="album" title="Collect the five hidden stars"></button></div>
+<div class="keepsakes">
+ <button id="postBtn" aria-haspopup="dialog" aria-controls="mailbox"><span class="mail-icon"></span>Postcards <span class="cn">明信片册</span><b id="totalCards">0 / 20</b></button>
+ <button id="starBtn" aria-haspopup="dialog" aria-controls="album" title="Collect the five hidden stars"></button>
+</div></div>
 <div id="cards" class="grid"></div>
-<aside hidden id="starNote"><div class="row"><span id="noteCount"></span><button id="noteClose" class="icon" aria-label="Close fact"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M6 18L18 6"/></svg></button></div><div id="clue" aria-live="polite"></div><button id="openGift" aria-haspopup="dialog" aria-controls="album" hidden>Open postcard <span class="cn">领取明信片</span></button></aside>
+<aside hidden id="starNote"><div class="row"><span id="noteCount"></span><button id="noteClose" class="icon" aria-label="Close fact"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M6 18L18 6"/></svg></button></div><div id="clue" aria-live="polite"></div><button id="openGift" aria-haspopup="dialog" aria-controls="album">Star book <span class="cn">查看星星册</span></button></aside>
 <dialog id="album" aria-labelledby="starTitle"><div class="head"><h2 id="starTitle">Star book<span class="cn">星星册</span></h2><button id="albumClose" class="icon" aria-label="Close star book"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M6 18L18 6"/></svg></button></div>
-<div id="bonus" hidden><img id="postcard" alt="Stay curious. The little cat rests on books beneath five stars."><button id="saveCard">Save postcard <span class="cn">保存明信片</span> ↓</button></div><p id="albumIntro"></p><div id="pages"></div></dialog>
+<div id="bonus"><img id="postcard" alt="Stay curious. The little cat rests on books beneath five stars."><button id="saveCard">Save souvenir <span class="cn">下载纪念明信片</span> ↓</button></div><p id="albumIntro"></p><div id="pages"></div></dialog>
 </section>
-<div class="physics" id="courses"><section class="wrap" id="physics"><div class="head"><h2>Physics<span class="cn">物理课程</span></h2><div class="number">Cambridge · 9702</div></div><div class="list" id="chapters"></div></section></div>
-<section id="chemistry" class="wrap"><div class="head"><h2>Chemistry<span class="cn">化学课程</span></h2><div class="number">Cambridge · 9701</div></div>
-<a class="topic" href="chemistry.html">Chemical bonding <span class="cn">化学键</span> ↗</a>
-<div class="list" id="chemLessons"></div></section>
-<section id="resources" class="wrap"><div class="head"><h2>Study resources<span class="cn">学习资料</span></h2></div><div class="list" id="materials"></div></section>
+<div id="courses">
+ <div class="wrap library">
+  <div class="rail">
+   <div class="rail-title"><a href="#subjects"><svg viewBox="0 0 24 24"><path d="M5 12l7-7 7 7m-7-7v15"/></svg>Subjects <span class="cn">学科</span></a></div>
+   <div id="subjectLinks"></div>
+   <label class="choose"><select id="pick" aria-label="Choose subject"></select><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></label>
+  </div>
+  <div id="shelf">
+   <div id="libraryTop" class="row"><h2 tabindex="-1" id="currentName"></h2><button id="shelfMail" aria-haspopup="dialog" aria-controls="mailbox" aria-label="Subject postcards · 学科明信片"><span class="mail-icon"></span><span>Postcards <span class="cn">明信片</span></span></button><button id="findInShelf" class="icon" aria-label="Search resources"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button></div>
+   <div id="stagePicker" role="group" aria-label="Study level · 学习阶段"></div>
+   <div id="stageInfo"></div>
+   <div id="filters" aria-label="Resource types" role="group"></div>
+   <div id="resources"></div>
+   <div class="tail"><a href="#subjects">↑ All subjects <span class="cn">返回学科</span></a><a href="#top">Back to top <span class="cn">回到顶部</span> ↑</a></div>
+  </div>
+ </div>
+</div>
+<dialog id="mini" class="viewer" aria-labelledby="miniTitle"><div class="row"><h2 id="miniTitle"></h2><button class="icon" aria-label="Close activity" data-dismiss>✕</button></div><div id="miniHost"></div></dialog>
+<dialog id="model" class="viewer" aria-label="Interactive model"><div class="row"><div class="hint">Drag to rotate <span class="cn">拖动旋转</span></div><button data-dismiss class="icon" aria-label="Close model">✕</button></div>
+<figure id="display"><canvas id="art" tabindex="0" aria-label="Rotate model using arrow keys or drag"></canvas>
+<figcaption class="caption"><div id="modelTitle" aria-live="polite"></div><div class="controls"><button class="icon" aria-label="Previous model" id="prev"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button class="icon" id="pause"></button><button class="icon" id="next" aria-label="Next model"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div></figcaption>
+</figure>
+</dialog>
 </main>
 <footer><div class="wrap row"><span>Chris’s Utopia &nbsp; / &nbsp; Chris Yang</span><a data-path="privacy.html">Privacy <span class="cn">隐私说明</span> ↗</a></div></footer>
-<dialog id="finder" aria-label="Search"><div class="row"><h2>Search</h2><button class="icon" id="close" aria-label="Close">✕</button></div><input id="query" type="search" aria-label="Search courses and models" placeholder="Search topics, labs and resources…" autocomplete="off"><div id="results"></div></dialog>
-<script src="subject-art.js?v=1"></script>
+<dialog id="finder" aria-label="Search">
+ <div class="row"><h2>Search <span class="cn">搜索</span></h2><button class="icon" id="close" data-dismiss aria-label="Close search">✕</button></div>
+ <input id="query" type="search" aria-label="Search courses and models" placeholder="Topic, syllabus code, resource…" autocomplete="off">
+ <div id="resultCount" role="status"></div><div id="results"></div>
+</dialog>
+<dialog id="mailbox" aria-labelledby="mailTitle" aria-describedby="mailRules">
+ <div class="row mail-head">
+  <h2 id="mailTitle">Postcards <span class="cn">明信片册</span></h2>
+  <b id="postCount"></b><button class="icon" aria-label="Close postcards · 关闭明信片册" data-dismiss><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+ </div>
+ <div id="mailSubjects" role="group" aria-label="Choose a subject · 选择学科"></div>
+ <div id="mailScene"></div>
+ <div id="prints" role="group" aria-label="View collected postcards · 查看已收集的明信片"></div>
+ <div id="mailNotice" role="status" aria-live="polite" aria-atomic="true"></div>
+ <button id="drawPost"></button>
+ <p id="mailRules">One draw per subject each day. Each card has a 25% chance, including repeats.<span class="cn">每天每科随机下载一张，四款等概率，可能重复。</span></p>
+ <p class="mail-local">This browser only · Resets at local midnight <span class="cn">本机保存，零点刷新</span></p>
+</dialog>
+<script src="subject-minis.js?v=1"></script>
+<script src="subject-art.js?v=3"></script>
 <script>
 const $=id=>document.getElementById(id),root=document.documentElement;
 const site='./';
@@ -317,33 +343,9 @@ const models=[
  ['Biology','生物','DNA double helix','DNA 双螺旋','#e7efdb','#56772f','Base pairs connect the two strands.','碱基对连接两条链。'],
  ['Economics','经济学','Coin shower','金币雨','#f9ebcf','#aa481e','What would you do if it rained coins?','如果天上下金币雨，你会怎么花？']
 ];
-const chapters=[['19','Capacitance','电容','capacitance.html#capacitance'],['22','Quantum physics','量子物理','quantum.html#home'],['23','Nuclear physics','核物理','nuclear.html#nuclear']];
-const chemistry=[
- ['01','Molecular shape & polarity','分子形状与极性','chemistry.html#shape','electronegativity dipole bond polarity 电负性 偶极'],
- ['02','Intermolecular forces','分子间作用力','chemistry.html#imf','IMF van der Waals 范德华力'],
- ['03','Group trends','族趋势与熔沸点','chemistry.html#trends','melting boiling point 熔点 沸点'],
- ['04','Hydrogen bonding in water','氢键与水的性质','chemistry.html#water','ice density 冰 密度'],
- ['05','Intermolecular forces summary','分子间作用力总结','chemistry.html#summary','IMF revision 复习']
-];
-const resources=[['IGCSE','Physics downloads','物理资料下载','downloads.html'],['A Level','Interactive labs','互动实验','labs.html#all']];
-const extra=[['3D charge flow','电荷流动','flow.html'],['Photoelectric effect','光电效应','quantum.html#intro'],['Photoelectric lab','光电实验','quantum.html#lab'],['Electron diffraction','电子衍射','quantum.html#diffraction'],['Line spectra','光谱','quantum.html#spectra'],['Mass defect','质量亏损','nuclear.html#mass'],['Nuclear reactions','核反应 结合能','nuclear.html#curve'],['Random decay','衰变','nuclear.html#random'],['Half-life','半衰期','nuclear.html#half']];
 const cn=s=>'<span class="cn">'+s+'</span>';
-const link=([num,en,zh,url])=>'<a href="'+site+url+'"><b class="number">'+num+'</b>'+en+cn(zh)+arrow+'</a>';
-$('chapters').innerHTML=chapters.map(link).join('');
-$('chemLessons').innerHTML=chemistry.map(link).join('');
-$('materials').innerHTML=resources.map(link).join('');
 document.querySelectorAll('[data-path]').forEach(a=>a.href=site+a.dataset.path);
-for(const [id,type] of [['practice','workbook'],['revision','cards']]){
- $(id).innerHTML='<small class="subject-label">Physics '+cn('物理')+'</small>'+chapters.map(([n,title,zh])=>{
- const url='nuclear.html#'+type+'-'+n;
- extra.push([title+' · '+(id==='practice'?'Practice':'Flashcards'),zh+(id==='practice'?'练习':'知识卡片'),url]);
- return '<a href="'+site+url+'">'+title+'<small class="cn">'+zh+'</small></a>'
- }).join('')+(id==='revision'?'<small class="subject-label">Chemistry '+cn('化学')+'</small><a href="chemistry.html#summary">IMF summary '+cn('作用力总结')+'</a>':'');
-}
-// The illustration and title open the original interactive model. The optional
-// course link and the hidden star are siblings, so all three work by keyboard.
 const cube='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg>';
-const bookIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></svg>';
 const starIcon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14.3 4.3Q16 .9 17.7 4.3L21 11l7 1q3 .4.9 2.7l-5.2 5.2 1.3 7q.5 3-2.5 1.4L16 25l-6.5 3.3Q6.5 30 7 27l1.3-7.1-5.2-5.2Q1 12.4 4 12l7-1Z"/></svg>';
 const foundStars=new Set();
 // Coordinates relative to the width of each illustration.
@@ -355,16 +357,16 @@ const facts=[
  ['A perfect match','最佳拍档','In a DNA double helix, A pairs with T and G pairs with C.','DNA 双螺旋里，A 和 T 配对，G 和 C 配对。'],
  ['One coin, two wishes','一枚金币，两个愿望','One last coin. A book or a cake? The value of your next best choice is the opportunity cost.','最后一枚金币，买书还是买蛋糕？你放弃的最佳选择的价值，就是机会成本。']
 ];
-$('cards').innerHTML=models.map(([en,zh,name,sub],i)=>{
- const course=i===1?'#physics':i===2?'#chemistry':'';
- const jump=course?'<a class="course-jump" href="'+course+'" aria-label="'+en+' courses">'+bookIcon+'<span>Courses</span>'+cn('课程')+'</a>':'';
+const keys=models.map(([en])=>en.toLowerCase());
+const blurbs=['Graphs & knots','IGCSE & A Level','Chemical bonding','DNA base pairs','Opportunity cost'];
+$('cards').innerHTML=models.map(([en,zh],i)=>{
  const [x,y]=starSpots[i];
  return '<article class="subject-entry" data-subject="'+i+'">'+
-  '<button class="card" data-model="'+i+'" title="'+name+'" aria-label="'+en+' · '+name+' · 3D">'+
+  '<a class="card" href="#'+keys[i]+'">'+
   '<span class="scene">'+subjectArt(i)+'</span>'+
   '<span class="card-title">'+en+cn(zh)+'</span>'+
-  '<span class="model-link">'+cube+(course?'3D '+cn('模型'):i===3?'DNA helix '+cn('双螺旋'):name+' '+cn(sub))+(course?'':arrow)+'</span></button>'+
-  jump+'<button class="secret" aria-expanded="false" aria-controls="starNote" style="left:clamp(23px,'+x+'%,100% - 23px);top:max(23px,'+y+'cqw)">'+starIcon+'</button></article>'
+  '<span class="model-link">'+blurbs[i]+arrow+'</span></a>'+
+  '<button class="secret" aria-expanded="false" aria-controls="starNote" style="left:clamp(23px,'+x+'%,100% - 23px);top:max(23px,'+y+'cqw)">'+starIcon+'</button></article>'
 }).join('');
 const album=$('album'),starBtn=$('starBtn'),entries=[...document.querySelectorAll('.subject-entry')];
 const starKeys='subjects.stars.v1';
@@ -380,8 +382,7 @@ function refreshStars(){
  });
  starBtn.innerHTML='<span class="pocket">'+starIcon+'</span><span>Star book '+cn('星星册')+'</span><b>'+foundStars.size+' / 5</b>';
  starBtn.setAttribute('aria-label','Star book · '+foundStars.size+' of 5 stars');
- starBtn.classList.toggle('full',foundStars.size===5);
- $('openGift').hidden=foundStars.size!==5
+ starBtn.classList.toggle('full',foundStars.size===5)
 }
 function closeNote(){
  const active=$('cards').querySelector('.celebrate');
@@ -423,13 +424,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('starNote').hidd
 function openAlbum(){
  closeNote();
  const complete=foundStars.size===5;
- $('albumIntro').innerHTML=complete?'Five little worlds, one curious cat. '+cn('五个小世界，一只好奇的猫。'):'Find a star in each picture to unlock a postcard. '+cn('点亮五张插画里的星星，收下小猫寄来的明信片。');
+ $('albumIntro').innerHTML=complete?'Five little worlds, one curious cat. '+cn('五个小世界，一只好奇的猫。'):'Tap a star for a fun fact. '+cn('点点插画中的星星，读一条学科趣闻。');
  $('pages').innerHTML=facts.map(([title,zh,txt,descr],i)=>{
   const unlocked=foundStars.has(i), [en,subject]=models[i];
   return '<div class="page '+(unlocked?'unlocked':'')+'"><span>'+starIcon+'</span><div><strong>'+en+' '+cn(subject)+'</strong>'+(unlocked?'<p>'+txt+' '+cn(descr)+'</p>':'')+'</div><button aria-label="'+(unlocked?'Open 3D model · ':'Find the star · ')+en+'" data-seek="'+i+'">'+(unlocked?'3D':('Find '+cn('寻找')))+arrow+'</button></div>'
  }).join('');
- $('bonus').hidden=!complete;
- if(complete&&!$('postcard').hasAttribute('src')){
+ if(!$('postcard').hasAttribute('src')){
   $('postcard').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(subjectArt.postcard())
  }
  album.showModal();
@@ -457,7 +457,7 @@ new IntersectionObserver(([entry])=>{
 $('pages').onclick=e=>{
  const btn=e.target.closest('[data-seek]');if(!btn)return;
  const i=Number(btn.dataset.seek);album.close();
- if(foundStars.has(i))entries[i].querySelector('.card').click();
+ if(foundStars.has(i))openModel(i);
  else{
   const star=entries[i].querySelector('.secret');
   entries[i].scrollIntoView({block:'center'});
@@ -479,57 +479,15 @@ function paperTexture(){
   pixels.data[n]=pixels.data[n+1]=pixels.data[n+2]=seed>>>24;pixels.data[n+3]=255
  }
  ctx.putImageData(pixels,0,0);
- document.getElementById('cards').style.setProperty('--fiber','url("'+tile.toDataURL()+'")')
+ root.style.setProperty('--fiber','url("'+tile.toDataURL()+'")')
 }
 paperTexture();
-
-$('modelLinks').innerHTML=models.map(([en,zh,name,sub],i)=>{
- const course=i===1?'#physics':i===2?'#chemistry':'';
- return course?'<a href="'+course+'">'+en+'<small class="cn">'+zh+'课程</small></a>':'<button data-model="'+i+'">'+en+'<small class="cn">'+sub+'</small></button>'
-}).join('');
-function menus(active){
- for(const m of document.querySelectorAll('.menu')){
-  m.lastElementChild.hidden=m!==active;
-  m.firstElementChild.setAttribute('aria-expanded',m===active)
- }
-}
-const mobile=matchMedia('(max-width:880px)');
-for(const m of document.querySelectorAll('.menu')){
- const b=m.firstElementChild;let timer,hover=false;
- m.onpointerenter=e=>{if(!mobile.matches&&e.pointerType==='mouse'&&m.lastElementChild.hidden){clearTimeout(timer);timer=setTimeout(()=>{menus(m);hover=true},140)}};
- m.onpointerleave=()=>{clearTimeout(timer);hover=false;if(!mobile.matches)menus()};
- b.onclick=()=>{clearTimeout(timer);menus(m.lastElementChild.hidden||hover?m:null);hover=false};
- b.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();menus(m);m.lastElementChild.firstElementChild.focus()}};
- m.onfocusout=e=>{if(e.relatedTarget&&!m.contains(e.relatedTarget))menus()}
-}
-function mobileNav(open){$('nav').classList.toggle('open',open);$('hamburger').setAttribute('aria-expanded',open)}
-$('hamburger').onclick=()=>mobileNav(!$('nav').classList.contains('open'));
-document.addEventListener('click',e=>{
- if(!e.target.closest('.menu>button')||e.target.closest('[data-model]'))menus();
- if(!e.target.closest('#hamburger,.menu>button'))mobileNav(false);
- const b=e.target.closest('[data-model]');
- if(b){mobileNav(false);$('finder').close();show(+b.dataset.model);$('display').scrollIntoView({block:'center'});$('art').focus({preventScroll:true})}
-});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('finder').open){e.preventDefault();$('finder').close()}menus();mobileNav(false)}});
-const links=[...chapters,...chemistry,...resources].map(r=>r.slice(1)).concat(extra,[
- ['Physics courses','物理课程','#physics','9702'],['Chemistry · Chemical bonding','化学 · 化学键','chemistry.html','9701']
-]);
-function results(){
- const q=$('query').value.trim().toLowerCase();
- const matches=([en,zh,url,keywords])=>[en,zh,keywords].join(' ').toLowerCase().includes(q);
- $('results').innerHTML=links.filter(matches).map(([en,zh,url])=>'<a href="'+url+'">'+en+'　'+cn(zh)+'</a>').join('')+
- models.map(([en,zh,name,sub],i)=>matches([en+' '+name,zh+sub])?'<button data-model="'+i+'">'+en+' · '+name+' '+cn(sub)+'</button>':'').join('')||'No matches. '+cn('请尝试其他关键词。')
-}
-$('search').onclick=()=>{$('query').value='';results();$('finder').showModal();$('query').focus()};
-$('query').oninput=results;$('close').onclick=()=>$('finder').close();
-$('finder').onclick=e=>{if(e.target.closest('a'))$('finder').close()};
 
 const {PI,sin,cos,hypot}=Math,T=2*PI,art=$('art'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
 const unit=v=>{const len=hypot(...v);return v.map(x=>x/len)};
 const diff=(a,b)=>a.map((v,i)=>v-b[i]);
-let touring=true,elapsed=0;
-let model=0,angle=0,yaw=0,pitch=0,drag=null,run=!reduce.matches,visible=true,last=0,frame=0;
+let model=0,angle=0,yaw=0,pitch=0,drag=null,run=!reduce.matches,visible=false,last=0,frame=0;
 const dark=()=>root.classList.contains('dark');
 
 // Closed tubes and spheres share the same surface grid. Store positions, normals
@@ -859,7 +817,7 @@ function draw(){paint(art,model,angle)}
 function redraw(){draw()}
 function tick(now){
  frame=0;if(!visible||!run||document.hidden||drag)return;
- if(now-last>=32){const dt=Math.min(64,now-last);last=now;angle+=dt*.00024;elapsed+=dt;if(touring&&elapsed>=11000){elapsed=0;show(model+1,true)}else draw()}
+ if(now-last>=32){const dt=Math.min(64,now-last);last=now;angle+=dt*.00024;draw()}
  animate()
 }
 function animate(){if(!frame&&visible&&run&&!document.hidden&&!drag)frame=requestAnimationFrame(tick)}
@@ -867,8 +825,7 @@ function play(value){
  run=value;checkView();$('pause').innerHTML='<svg viewBox="0 0 24 24"><path d="'+(run?'M9 5v14M15 5v14':'M7 5l11 7-11 7Z')+'"/></svg>';
  $('pause').setAttribute('aria-label',run?'Pause animation':'Play animation');animate()
 }
-function show(n,auto=false){
- if(!auto)touring=false;
+function show(n){
  model=(n+models.length)%models.length;angle=pitch=yaw=0;
  const [name,zh,en,sub,tint,col,idea,description]=models[model];
  $('modelTitle').innerHTML='<span class="number">0'+(model+1)+' · '+name+'</span><strong>'+en+' '+cn(sub)+'</strong><small>'+idea+' '+cn(description)+'</small>';
@@ -877,24 +834,37 @@ function show(n,auto=false){
 }
 $('prev').onclick=()=>show(model-1);$('next').onclick=()=>show(model+1);
 $('pause').onclick=()=>play(!run);
-art.onpointerdown=e=>{touring=false;art.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
+art.onpointerdown=e=>{art.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
 function rotate(dx,dy){
  yaw+=dx;pitch+=dy;
  draw()
 }
 art.onpointermove=e=>{if(drag){rotate((e.clientX-drag[0])*.012,(e.clientY-drag[1])*.012);drag=[e.clientX,e.clientY]}};
 art.onlostpointercapture=()=>{drag=null;animate()};
-art.onkeydown=e=>{if(e.key.startsWith('Arrow')){touring=false;e.preventDefault();rotate({ArrowRight:.14,ArrowLeft:-.14}[e.key]||0,{ArrowUp:-.14,ArrowDown:.14}[e.key]||0)}};
-function checkView(){const bounds=art.getBoundingClientRect();visible=bounds.bottom>0&&bounds.top<innerHeight;animate()}
+art.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();rotate({ArrowRight:.14,ArrowLeft:-.14}[e.key]||0,{ArrowUp:-.14,ArrowDown:.14}[e.key]||0)}};
+function checkView(){const bounds=art.getBoundingClientRect();visible=$('model').open&&bounds.bottom>0&&bounds.top<innerHeight;animate()}
 window.addEventListener('scroll',checkView,{passive:true});
 window.addEventListener('resize',checkView);
 document.addEventListener('visibilitychange',animate);
 reduce.onchange=()=>play(!reduce.matches);
 function pref(key,v){try{key='caie.9702.22.'+key;if(v!=null)localStorage.setItem(key,v);return localStorage.getItem(key)}catch{}}
-function language(en){root.classList.toggle('en',en);$('lang').setAttribute('aria-pressed',!en);$('lang').textContent=en?'中文':'中 / EN'}
+function setHint(){
+ const en=root.classList.contains('en'),wide=$('quick').clientWidth>305;
+ $('quick').placeholder=en?(wide?'Search topics, labs & notes':'Search study materials'):(wide?'Search topics, labs & notes · 搜索学习资料':'Search · 搜索学习资料')
+}
+new ResizeObserver(setHint).observe($('quick'));
+function language(en){root.classList.toggle('en',en);$('lang').setAttribute('aria-pressed',!en);$('lang').textContent=en?'中文':'中 / EN';setHint()}
 $('lang').onclick=()=>{const hide=!root.classList.contains('en');language(hide);pref('zh',hide?'0':'1')};
 $('theme').onclick=()=>{root.classList.toggle('dark');pref('theme',dark()?'dark':'light');redraw()};
 root.classList.toggle('dark',pref('theme')==='dark');language(pref('zh')==='0');
 new ResizeObserver(redraw).observe(art);
-show(0,true);play(run);
-</script></body></html>
+play(run);
+</script>
+<script src="course-nav.js?v=1"></script>
+<script src="study-hub.js?v=2"></script>
+<script src="postcards-mathematics.js?v=1"></script>
+<script src="postcards-physics-chemistry.js?v=1"></script>
+<script src="postcards-biology-economics.js?v=1"></script>
+<script src="postcard-print.js?v=1"></script>
+<script src="postcards.js?v=1"></script>
+</body></html>
