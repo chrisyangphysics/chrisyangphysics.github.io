@@ -53,28 +53,64 @@ const subjectArt=(()=>{
    return at(x,py,1,path('M0 3 Q-5-8 '+d+' -'+Math.floor(5+r()*22)+'Q3-6 2 3Z',colors[Math.floor(r()*colors.length)]))
   })
  }
- // Character artwork is built from separate ears, scarf, limbs and face layers.
+ // Lychee, the school's ragdoll. Local definitions travel with every standalone print.
  function head(options={}){
   const {sleep=false,glasses=false,look=0}=options;
-  const fur=path('M-49-6C-53-20-52-43-47-47Q-42-51-20-36Q1-42 22-36Q41-52 47-47Q53-42 50-7Q62 22 36 32C21 39-19 39-36 32Q-61 22-49-6Z',url('fur'),ink,2.45)+
-  path('M-48-7Q-53-31-46-46Q-42-48-21-35Q-37-29-48-7 M24-35Q41-48 46-46Q51-43 49-10Q44-27 24-35','#f5bb62')+
-  path('M-44-21Q-45-32-43-39L-31-31Q-38-27-44-21M44-21Q45-32 43-39L32-31Q39-27 44-21','#f88771')+
-  path('M-17-36Q-2-40 10-36Q8-24 4-23L1-31Q-4-17-7-23L-8-31Q-14-20-17-36','#f4be6b')+
-  path('M-48 17Q-33 35 0 32Q39 33 50 15Q39 42-15 35Q-42 34-48 17','#f2d3af');
-  const closed=line('M-26 1Q-21 8-16 1M16 1Q21 8 26 1',ink,2.8);
-  const open=repeat(2,i=>at(i?21:-21,1,1,oval(0,0,3.25,5.35,ink)+dot(-.85,-2,1,'#fff')));
-  const smile=line('M-7 9Q-4 14 0 9Q4 14 7 9',ink,2)+path('M-2 7Q0 5 2 7L0 9Z','#b85b43',ink,1);
-  const happy=line('M-27 1 Q-22-8-15 1M15 1 Q22-8 27 1',ink,2.7)+path('M-6 8Q0 10 6 8Q5 18 0 18Q-5 18-6 8Z','#ce6b53',ink,1.8);
-  const face=at(look,0,1,oval(-32,8,8,4,'#ffab90')+oval(32,8,8,4,'#ffab90')+anim('calm',(sleep?closed:anim('blink',open))+smile)+anim('joy',happy));
-  const frames=glasses?line('M-6-2Q0-6 6-2M-38-4L-50-7M38-4L50-7',ink,3)+repeat(2,i=>at(i?22:-22,0,1,dot(0,0,16.2,'#92e4ee33',ink,2.75)+line('M-12-4Q-10-10-5-11','#ffffff',2.5))):'';
-  return fur+face+frames+line('M-42 6L-54 3M-41 11L-54 13 M42 6L54 3 M41 11L54 14','#634841',1.55)
+  const defs='<defs>'+gradient('ly-head',['#f4dfbc','#fff3d8','#fdf3e6','#f1dfcb'])+
+   gradient('ly-ear',['#332532','#493039','#836653'])+gradient('ly-inner',['#8a6159','#c08877','#f5c7a4'])+
+   gradient('ly-mask',['#322332','#483035','#73534a','#b99373'],'glow')+
+   gradient('ly-iris',['#212845','#225581','#59bfea','#b9f8f5'])+'</defs>';
+  const ear=path('M-122-23C-133-56-135-110-121-123C-112-131-66-106-38-78Z',url('ly-ear'),ink,6.3)+
+   path('M-117-46C-121-83-120-103-114-109Q-88-102-65-75Z',url('ly-inner'),'#49303a',3.2)+
+   path('M-118-48L-121-84Q-108-76-103-65L-104-86L-80-73L-88-86L-63-75L-80-43Z','#f0d3af')+
+   line('M-124-95L-123-106M-103-114L-92-109','#ab8163',2.3);
+  const face=path('M-127-31Q-117-71-65-86L-73-92Q-53-94-38-91Q-20-98-17-105Q-8-105-4-98L15-106Q20-102 16-96Q32-97 54-88L70-91L66-86Q112-73 128-33L137-43Q141-34 137-16Q148 0 147 24L141 20Q150 41 140 60L135 52Q126 74 101 80L108 82Q84 99 55 98L57 102Q12 117-37 106L-33 111Q-70 106-93 90L-90 95Q-124 83-137 61L-130 62Q-151 44-144 14L-149 17Q-149 1-139-17L-139-38Z',url('ly-head'),ink,6.3)+
+   path('M-140 30Q-124 54-106 53L-118 49Q-70 86-8 81Q95 84 138 37Q128 73 83 79L91 82Q50 104 0 101Q-51 100-72 86L-68 92Q-118 74-140 30','#c49c704d');
+  function patch(left){
+   return g(left?'scale(-1 1)':'translate(0 1)',
+    path('M10-78Q38-98 68-78L61-77Q92-73 109-54L117-64L119-45L128-50Q128-26 135-15L129-18Q140 5 136 28L131 26Q132 47 118 54Q75 43 47 21Q26 8 22-25Q19-54 5-79',url('ly-mask'))+
+    path('M26-66Q64-90 106-49L91-55L111-37Q81-54 70-46L74-52Q53-59 34-45Z','#ecbe8f4f')+
+    line('M48-32Q56-37 67-34','#d5a57f',5))
+  }
+  const blaze=path('M-24-3L-29-30L-23-25L-24-54L-20-49Q-19-66-15-73L-11-69L-2-87L6-75L13-78L21-60L26-61L24-38L28-40L23-17Q30 17 50 21Q68 21 75 47Q68 76 30 71Q0 87-34 72Q-78 82-82 44Q-76 21-44 20Q-30 14-24-3','#fffdf5')+
+   oval(-97,38,14,6,'#ff9c89bf')+oval(97,38,14,6,'#ff9c89bf');
+  function eye(x){
+   return g('translate('+x+' 3)',
+    oval(0,0,28.5,29,'#e0edf2',ink,3)+
+    at(look*1.25,0,1,
+      dot(0,-2,25.4,url('ly-iris'),'#252137',2)+
+      line('M-19 9Q-12 21 0 20T19 9','#b7faff',2.5)+
+      oval(0,-5,16.6,19.2,'#171a30')+
+      oval(-5,-8,9,11,'#303555')+
+      dot(-8,-14,6.3,'#fff')+dot(8,-8,2.7,'#fff')+dot(9,11,2.8,'#90ecff')+
+      line('M-16 13l1-3M-11 16l.6-2M15 13l-2-3','#fff',1.2))+
+    line('M-27-10Q-20-31 3-30Q24-29 29-7','#33212b',4.3))
+  }
+  const eyelid=d=>line(d,'#edc8a5',13)+line(d,'#33212b',8);
+  const eyes=anim('calm',sleep?eyelid('M-75-2Q-56 17-40-2M40-2Q56 17 75-2'):anim('blink',eye(-57)+eye(57)))+
+   anim('joy',eyelid('M-75 6Q-56-18-40 6M40 6Q56-18 75 6'));
+  const muzzle=path('M-51 53Q-32 68 0 49Q27 70 52 51Q45 69 16 66Q0 83-19 66Q-43 70-51 53','#e9cfb673')+
+   anim('calm',line('M0 36v11M-25 50Q-15 60 0 47Q14 60 26 48',ink,4.6))+
+   anim('joy',path('M-17 46Q0 52 17 46Q16 67 0 67Q-15 66-17 46','#ed7e70',ink,4.5))+
+   path('M-11 29C-13 22 13 22 11 29Q7 38 0 38Q-7 38-11 29Z','#f48f86','#713e3a',2.8)+
+   oval(-4,28,3.5,1.8,'#ffe6df')+
+   line('M-93 22Q-126 14-162 20M-96 29Q-128 29-159 43M89 25Q134 13 163 18M93 33Q133 29 161 38','#503c3a',2.3)+
+   line('M-90 21L-117 17M91 24L116 18','#fff7de',2.6);
+
+  const frames=glasses?line('M-6-2Q0-6 6-2M-38-4L-50-7M38-4L50-7',ink,3)+repeat(2,i=>at(i?22:-22,0,1,dot(0,0,16.2,'#92e4ee1c',ink,2.65)+line('M-12-4Q-10-10-5-11','#ffffff',2.5))):'';
+  return defs+at(0,-1,.35,ear+g('scale(-1 1)',ear)+face+patch(true)+patch(false)+blaze+eyes+muzzle)+frames
  }
  function scarf(){
-  return path('M-36 27Q-4 37 35 26Q42 29 38 39Q16 49-31 43Q-43 40-36 27',red,ink,2)+path('M-35 32Q-2 42 36 31Q29 40-28 38','#ff9662')+path('M16 32L18 44 26 43 24 30Z','#ffcb6e')
+  const pin=at(29,40,.35,path('M0-11Q-23-10-23-29Q-5-32 0-11Q11-36 29-28Q22-11 0-11Z','#458b61',ink,3)+
+   line('M-12-23L0-11L16-22','#a0cd6b',2.6)+dot(0,3,19,'#ffc96b',ink,3.3)+dot(0,3,15,'#eb4737')+
+   line('M-11 3l3-4 3 2M-2-5l3-2 3 2M-2 7l4-4 3 3M7-1l3-2 2 2M-8 10l2-2 2 2','#ffe4a8',2.2),-12);
+  return path('M-36 25Q-4 36 35 25Q42 29 38 39Q16 50-31 44Q-43 40-36 25',red,ink,2)+path('M-35 33Q-2 43 36 31Q29 42-28 39','#ff9662')+path('M-23 33L-22 45  -17 45 -18 34Z','#ffcb6e')+pin
  }
  const paw=(x,y,s=1,deg=0)=>at(x,y,s,oval(0,0,10,12,url('fur'),ink,2)+line('M-4 9v-3M1 11V7','#bf8464',1.2),deg);
- const body=()=>path('M-28 21Q-42 45-37 72Q-26 90 31 77Q46 65 28 19',url('fur'),ink,2.4)+oval(0,64,25,15,'#ffefcf');
- const tail=()=>anim('tail',path('M22 72Q59 82 62 48C64 35 81 38 80 50Q78 95 21 86',url('fur'),ink,2.2)+path('M62 54Q64 32 77 43Q82 48 77 60Z M60 61L74 68 69 75 55 68Z','#f6b058'));
+ const body=()=>path('M-28 21Q-42 45-37 72Q-26 90 31 77Q46 65 28 19','#d3ae8b',ink,2.4)+
+  path('M-30 35Q-37 44-35 56L-32 53Q-27 66-16 67L-18 64Q-4 72 2 71L1 68Q19 71 30 58L29 62Q37 53 31 33Z',url('fur'),'#b49380',1.4);
+ const tail=()=>anim('tail',path('M22 69Q41 75 52 66L48 66Q58 61 57 51L55 53Q54 37 68 34L65 37Q83 31 84 51L82 48Q83 65 70 76L74 75Q62 92 21 86Z','#533b3b',ink,2.2)+
+  path('M61 55Q61 39 73 41Q68 42 65 52L64 49Z M40 83Q60 79 70 65L68 72L73 69Q62 83 40 83','#9d7760')+line('M61 68l4-5M76 42l2 3','#c08b68',1.3));
  const book=(x,y,s,color,angle)=>at(x,y,s,path('M-48-9H46V8H-48Q-56 0-48-9Z',color,ink,1.5)+path('M-42-5H46V4H-42Q-46 0-42-5','#fff0cb')+line('M-36 0H39','#e3b68c',.8)+path('M18-5H26V10L22 7L18 10Z','#dc4d3c'),angle);
 
  function maths(){
@@ -251,7 +287,85 @@ const subjectArt=(()=>{
   const caption='<g fill="#fff4d8" font-family="Georgia,serif"><text x="49" y="107" font-family="Arial,sans-serif" font-size="13" letter-spacing="3.7">CHRIS’S UTOPIA</text><text x="46" y="160" font-size="50" font-style="italic">Stay curious.</text></g>';
   return ('<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="900" viewBox="0 0 600 300" role="img" aria-label="Chris’s Utopia · Stay curious." stroke="none" fill="none" stroke-linecap="round" stroke-linejoin="round"><defs>'+defs+'</defs>'+
    sky+valley+scholar+ground+caption+rect(11,11,578,278,'none',7,'#fff0bc99',1)+'</svg>')
-   .replaceAll('@','gift-').replace('<g class="ill-joy">','<g display="none">')
+   .replaceAll('@','gift-').replaceAll('<g class="ill-joy">','<g display="none">')
  };
+ // The homepage is a pop-up book. Each group moves around its own origin.
+ picture.campus=()=>{
+  const defs=gradient('sky',['#89d6df','#c2ebdf','#fff2be'])+gradient('night',['#202e5b','#52588e','#ec9a76'])+
+   gradient('fur',['#fffdf3','#fff4d9','#ffe3c0'],'angle')+gradient('page',['#ffe1a1','#fff8dc','#fff9df','#ebc271'],'across')+
+   gradient('paper',['#d9a456','#fff0be','#fffde3','#f4ca86'],'across')+
+   gradient('copper',['#ffdf98','#ed8756','#ad4d37'],'angle')+gradient('dome',['#81dcc0','#258d91','#125568'],'across')+
+   gradient('sun',['#fff59c','#ffbc50'])+gradient('shade',['#114c522f','#18444600'],'glow');
+  const top='M109 262Q68 231 104 180Q118 159 136 158Q126 99 195 95Q229 43 299 73C331 11 463 13 507 85Q578 65 605 145Q666 164 620 246L535 317H153Z';
+  const night=path(top,url('night'))+dot(236,116,32,'#fff3b2')+dot(248,106,29,'#374579')+powder(47,58,'#fff5cd',31,169)+at(292,5,1,powder(55,36,'#fffae6ea',35,144));
+  const day=path(top,url('sky'))+dot(236,117,44,'#fffad465')+dot(236,117,32,url('sun'));
+  const vapor=clouds(220,160,1.02)+clouds(370,82,.54,'#fffce8dd')+clouds(515,130,.87,'#fffcec99')+
+   clouds(124,198,.99)+clouds(591,186,.89);
+  const distance=path('M108 238L175 176L219 206L282 125L338 207L379 151L414 184L451 136L531 230L600 194L615 285H138Z','#83b9b4')+
+   path('M244 174L282 125L319 179L291 161L280 167L273 154ZM421 175L451 136L478 168L456 157L448 165L442 155Z','#fff4d7')+
+   path('M101 228Q156 174 267 224Q304 176 349 202Q411 153 512 218L597 204L620 286H97Z','#53998e')+
+   forest(280,23,1.37,'#377872',95)+at(301,-6,1,forest(280,24,1.17,'#317573',92));
+  const vista='<clipPath id="@land">'+path(top,'#fff')+'</clipPath><g clip-path="url(#@land)">'+anim('day',day)+anim('night',night)+anim('drift',vapor)+distance+'</g>';
+  const arch=(x,y,s,c)=>at(x,y,s,path('M-6 0V-12A6 6 0 0 1 6-12V0Z',c,'#a76a49',1.15)+line('M-6-10H6M0-16V0','#f9c583',1.25));
+  const flag=anim('banner',path('M0 0Q12-6 31 1L24 6L30 13Q16 8 0 14Z','#f2653d','#ab4332',1.1));
+  const library=at(199,255,.94,
+   rect(-49,-39,103,56,'#ffdb98')+path('M-60-38L-40-72H45L65-38Z',url('copper'),'#b04e36',1.7)+
+   repeat(5,i=>arch(-38+i*20,-11,.89,'#397677'))+rect(-22,-96,43,109,'#fff4bf',1,'#a06243',1.7)+
+   path('M9-94H21V8H9Z','#e4a361')+rect(-26,-57,50,5,'#e69850',1,'#aa633f',1.2)+
+   arch(-1,-16,1.6,'#23515f')+dot(-1,-77,13,'#fffce8','#c4833d',2.3)+line('M-1-86V-77L6-74',ink,2.25)+
+   line('M0-135V-170','#916040',2)+at(0,-169,1,flag)+
+   path('M-30-96Q-8-128 0-151Q10-122 30-96Z',url('copper'),'#a65e31',1.85)+
+   line('M-25-98H24M-16-103L-2-137','#ffcf7c',2.3)+dot(0,-150,3.7,gold),-4);
+  const eyepiece=at(8,-88,1,rect(-7,-9,63,19,'#24495a',3,ink,1.5)+rect(14,-9,10,18,'#ffb855')+rect(45,-12,15,25,'#ffbc4e',3,ink,2)+oval(60,0,4,12,'#6fdbdc',ink,2),-37);
+  const observatory=at(511,245,1.02,
+   rect(-45,-63,90,88,'#ffdd99',3,'#905d37',1.8)+path('M12-62H45V21H12Z','#e9ae68')+repeat(5,i=>arch(i*17-34,-22,.86,'#2f6877'))+
+   path('M-52-59A52 52 0 0 1 52-59Z',url('dome'),'#194f5d',2.2)+
+   line('M-34-62Q-32-105 0-110Q31-100 34-62M-9-61Q-9-96 0-110','#f1cd72',2.1)+
+   dot(0,-111,4.2,gold,'#8f6e37',1.5)+rect(-56,-64,112,10,'#ffbd65',3,'#855838',2)+eyepiece+
+   rect(-48,-13,97,6,'#bf7042',2),4);
+  const balloon=at(618,75,.84,anim('balloon',line('M-20 16L-10 54M20 16L10 54M-6 27L-4 56M6 27L4 56','#7b4938',1.5)+
+   path('M-11 49H11L8 61H-8Z','#bf703b','#805130',1.6)+rect(-13,46,26,5,'#ffbb52',1,'#875534',1.3)+
+   path('M-13 33C-23 18-46 1-38-25C-29-62 28-61 38-25C47 4 23 18 13 33Z','#ed6743','#933f2e',1.6)+
+   path('M-9 33C-33-4-33-44-3-51C-14-31-8 6-2 33ZM9 33C34-3 33-44 3-51C14-31 8 6 2 33Z','#fff3cd')+
+   path('M-30 2Q-4 31 39-12Q37 3 12 33H-13Z','#70261d2b')+rect(-14,30,28,6,'#ffbf59',3,'#aa5436',1.4)+line('M-30-30Q-27-37-20-40','#fff8dc',3)),10);
+  const green='#175759',edge='#183f4a';
+  const bookbase=oval(360,426,309,37,url('shade'))+
+   path('M57 328Q208 284 358 354Q520 278 661 330L609 388Q475 369 391 413Q357 438 325 413Q220 372 112 388Z',green,edge,4)+
+   path('M58 315Q210 268 358 351Q530 269 663 314L608 377Q498 367 365 407Q237 361 114 378Z','#237f76',edge,3.2)+
+   line('M78 324L119 380Q238 367 328 406M395 405Q487 372 600 382L647 326','#ffcb65',2.4)+
+   path('M80 316L117 372Q246 358 357 403L358 345Q233 282 80 316Z',url('page'),'#98693c',2)+
+   path('M357 403Q496 354 601 371L645 310Q525 267 358 345Z',url('paper'),'#98693c',2)+
+   repeat(4,i=>line('M'+(100+5*i)+' '+(332+i*10)+'Q244 '+(307+i*14)+' 353 '+(362+i*11)+'M366 '+(363+i*11)+'Q494 '+(301+i*13)+' '+(628-7*i)+' '+(330+i*11),'#b97e4977',1.25))+
+   path('M357 376C282 322 173 322 109 352L67 278Q223 211 357 314Z',url('page'),'#b27b42',2.5)+
+   path('M357 376C449 319 576 325 613 350L650 276Q522 222 357 314Z',url('paper'),'#b27b42',2.5)+
+   line('M81 283L114 342Q200 310 314 350M397 347Q520 310 609 341L639 281','#fffcec',3.3)+
+   path('M466 363Q480 359 502 358L489 431L474 418L453 439Z','#dc4934','#913d2e',1.6)+line('M473 370L460 427M494 368L486 421','#ffa657',1.9);
+  const hill=path('M103 295Q170 208 287 247Q374 202 416 244Q534 198 616 290Q554 326 353 326Q219 306 103 295Z','#5caa70')+
+   path('M106 291Q155 253 222 273Q286 227 387 279Q526 215 615 292Q507 342 355 339Q192 309 106 291Z','#a5c868')+
+   path('M161 306Q338 253 579 302Q436 316 357 351Q302 321 161 306Z','#73b162')+
+   path('M240 305Q313 310 366 342Q419 309 509 305Q415 302 361 311Z','#ffdc8f');
+  const grove=at(143,273,1,pine(0,0,1.42,green)+pine(-26,19,1.06,'#267768')+pine(109,-7,1.32,'#1e7062'))+
+   pine(573,275,1.62,'#256861')+pine(596,292,1.12,'#418462')+pine(439,263,1.14,'#246562');
+  const hedges=repeat(13,i=>dot(128+i*11,280+Math.sin(i*.57)*12,13+i%4*2,i%2?'#6aa747':'#36815a'))+
+   repeat(11,i=>dot(472+i*12,287+Math.cos(i*.85)*14,13+i%4*2,i%2?'#4d924b':'#226c55'));
+  const foreground=leaves(211,309,.76,-50,green,'#478c53')+leaves(479,310,.87,41,'#337a52','#6ea44f')+
+   leaves(462,316,.68,16,'#164f48','#529853')+leaves(244,308,.67,-23,'#2d6952','#53914b')+
+   repeat(17,i=>flower(i<9?133+i*15:455+(i-9)*18,282+Math.sin(i*2)*13+i%3*7,.65+i%3*.24,i%4?'#fff4ca':'#ff9c4b'));
+  const tinyBook=path('M-48 45Q-19 39 0 51Q23 38 48 45L39 80Q20 76 0 85Q-21 76-39 80Z','#fff7db',ink,1.8)+
+   path('M-49 49Q-21 45 0 57Q18 45 49 49L40 83Q20 80 0 88Q-19 81-40 83Z','#296c76',ink,2)+
+   line('M-42 54Q-23 51-4 61V81Q-17 77-36 78ZM5 61Q23 51 43 54L36 78Q21 77 5 81ZM0 57V86','#ecd07e',1.15)+at(21,66,.56,path(starShape,gold));
+  const cat=at(348,196,1.43,tail()+body()+anim('shawl',path('M35 31Q58 19 78 34T113 16L110 30L118 31Q98 61 69 47T37 46Z',red,ink,1.5)+line('M93 37L99 46M99 35L104 42','#ffcc6c',3))+
+   scarf()+anim('read',at(0,0,1,head({glasses:true,look:1}),-5))+tinyBook+paw(-42,62,.93,69)+paw(42,62,.93,-69));
+  const envelope=at(107,112,.89,anim('plane',path('M-41-8L36-15L-17 16L-21 3Z','#fffce3',ink,2)+path('M-21 3L36-15L-11 6L-17 16Z','#87c5c2',ink,1.8)+path('M-11 6L36-15L-3 18Z','#fff7ce',ink,1.9)),-12);
+  const trace='<g stroke-dasharray="5 7">'+line('M17 209C128 155 22 105 24 157Q31 189 92 119M610 106Q711 113 678 232Q670 266 641 279','#60918d95',1.85)+'</g>';
+  const lights=[[148,66],[293,96],[463,65],[629,226],[49,258],[551,399],[176,413],[674,159],[403,106]].map(([x,y],i)=>
+    at(x,y,.77+i%3*.33,anim('glint glint-'+i%3,spark(0,0,1,i%2?'#fff5bd':'#ffa52f')+dot(8,-8,1.9,'#efa347')))).join('');
+  const layers=trace+anim('world',vista+anim('towers',library+observatory+grove)+bookbase+hill+hedges+cat+foreground)+
+   anim('breeze',balloon+envelope+birds(287,65,.96,'#32576a')+birds(431,90,.76,'#345a6c')+lights+anim('butterfly',butterfly(257,204,.97,'#ffc44c')));
+  return ('<svg class="campus" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 466" aria-hidden="true" stroke="none" fill="none"><defs>'+defs+'</defs>'+layers+'</svg>').replaceAll('@','campus-')
+ };
+ picture.tools=Object.freeze({ink,light,warm,red,gold,repeat,g,at,anim,paint,path,line,dot,oval,rect,url,gradient,randomizer,spark,starShape,powder,clouds,birds,pine,forest,leaves,flower,meadow,head,scarf,paw,body,tail,book});
  return picture
 })();
+// Each subject has a cover illustration and three original scenes.
+const postcardScenes=[];

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meet Lychee · 很高兴认识你，荔枝</title>
+<script>try{if(localStorage.getItem('caie.9702.22.theme')==='dark')document.documentElement.classList.add('night');if(localStorage.getItem('caie.9702.22.zh')==='0')document.documentElement.lang='en'}catch{}</script>
+<style>
+*{box-sizing:border-box}
+:root{--page:#fbf8ed;--ink:#123437;--green:#006960;--dim:#46615d;--red:#bc482e;--rule:#cfdbcd;--serif:Georgia,'Times New Roman','Songti SC',SimSun,serif}
+body{min-height:100svh;margin:0;color:var(--ink);background:var(--page);font:16px/1.6 'Segoe UI','Microsoft YaHei',sans-serif}
+button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none;border:0;background:none;padding:0;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:4px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;transition:color .25s,background .25s,box-shadow .25s}
+svg{display:block}button svg,header svg{width:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+[hidden]{display:none!important}
+.wrap{width:min(1220px,88%);margin:auto}
+header{position:relative;background:#fffdf6;border-bottom:1px solid var(--rule);z-index:1}
+header .wrap,nav,.brand,.actions,.eyebrow{display:flex;align-items:center}
+header .wrap{justify-content:space-between;height:78px}
+.brand{font:600 26px var(--serif);letter-spacing:-1.1px;gap:10px}
+.brand svg{width:37px;color:var(--green)}
+nav{gap:29px;font-size:15px}
+nav button{position:relative;color:var(--dim)}
+nav button[aria-pressed=true]{color:var(--green);font-weight:600}
+nav button[aria-pressed=true]:after{content:"";position:absolute;border-radius:3px;background:var(--green);bottom:-1px;left:0;right:0;height:2px}
+nav button:hover,nav a:hover{color:var(--green)}
+#toggle{border:1px solid var(--rule);width:44px;border-radius:50%;color:var(--green)}
+#toggle:hover,.secondary:hover{background:#e9f1e5}
+#toggle svg{width:18px}#toggle:after{display:none}
+main{background-image:linear-gradient(90deg,#407a660b 1px,transparent 1px),linear-gradient(#407a660b 1px,transparent 1px);background-position:center;background-size:34px 34px;min-height:calc(100svh - 79px);display:grid;align-items:center}
+#meet{display:grid;grid-template-columns:41% 59%;align-items:center;padding-block:clamp(28px,4.5vh,72px)}
+.copy{position:relative;z-index:1;padding-left:2%}
+.eyebrow{gap:12px;color:var(--red);font:600 14px 'Consolas',monospace;letter-spacing:.15em}
+.eyebrow:before{content:"";width:30px;height:2px;background:currentColor}
+h1{font:400 clamp(85px,9.5vw,145px)/.92 var(--serif);letter-spacing:-.071em;margin:27px 0 36px}
+h1 em{display:block;color:var(--green);letter-spacing:-.063em}
+h1 em span{color:var(--red)}
+h2{font:500 clamp(23px,2.1vw,33px)/1.36 var(--serif);margin:0}
+p{margin:13px 0 0;color:var(--dim);line-height:1.85}
+.actions{margin-top:30px;gap:14px}
+.actions button,.save{height:54px;min-width:142px;padding:0 21px;font-size:16px;border-radius:12px;font-weight:500}
+.primary{background:var(--green);color:#fffdf7;box-shadow:0 5px 14px #12555212}
+.primary:hover,.save:hover{background:#12483f}
+.secondary{background:#fffdf6;border:1px solid #afc3b5}
+#stage{position:relative;width:100%;display:block;border-radius:50%;line-height:1;user-select:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#scene{width:100%;overflow:visible}
+#stage:after{content:"";position:absolute;inset:0;background-image:var(--paper);pointer-events:none;opacity:.084;mask-image:radial-gradient(ellipse,#000 54%,transparent 77%)}
+#scene .ly-head{transform-origin:230px 235px}
+#scene .ly-eyes{transform-box:fill-box;transform-origin:center}
+#scene .ly-tail{transform-origin:310px 410px}
+#scene .closed{opacity:0}
+#plane{filter:drop-shadow(2px 4px 0 #41352118)}
+#art{padding-block:28px;text-align:center}
+#art img{width:min(100%,calc((100svh - 210px) * 1.5));max-width:1100px;display:block;margin:auto;border-radius:5px;box-shadow:0 10px 36px #47311218,0 0 0 1px #c4b28e66}
+.save{margin:20px 0 0;display:inline-flex;align-items:center;gap:9px;justify-content:center;background:var(--green);color:white;height:44px;font-size:15px}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(max-width:990px){.wrap{width:92%}#meet{grid-template-columns:42% 58%}.actions{gap:10px}.actions button{min-width:auto;padding:0 16px;height:49px}.copy{padding:0}p{font-size:14px}.eyebrow{font-size:12px}h1{font-size:10.4vw}}
+@media(max-width:740px){
+ header .wrap{height:65px}.brand{font-size:21px;gap:6px}.brand svg{width:29px}nav{gap:14px;font-size:14px}#toggle{position:absolute;right:5vw;top:87px;width:39px;min-height:39px;background:#fffdf7}
+ main{min-height:calc(100svh - 66px)}#meet{display:flex;flex-direction:column;justify-content:center;gap:0;padding:27px 0 26px}.copy{display:contents}h1{font-size:clamp(43px,12vw,70px);margin:7px 0 0;order:2}h1 em{display:inline}.eyebrow{order:1;font-size:11px;letter-spacing:.1em;gap:7px}.eyebrow:before,.eyebrow:after{content:"";width:19px;height:1px;background:currentColor}
+ #stage{order:3;width:min(100%,470px);margin:9px auto 11px}h2{order:4;font-size:23px}p{order:5;text-align:center;font-size:14px;margin:7px 0 0}.actions{order:6;margin-top:17px;gap:12px}.actions button{min-width:126px;padding-inline:15px;font-size:15px}
+ #art img{width:100%}#art{padding-block:52px 20px}#toggle[hidden]{display:none}
+}
+@media(max-width:370px){.brand{font-size:18px}.brand svg{width:24px}nav{gap:12px;font-size:13px}#toggle{width:34px;min-height:34px}.actions button{min-width:113px;padding:0 10px}p{font-size:13px}}
+.night{--page:#0c2226;--ink:#fff8e6;--green:#78dfd2;--red:#ff9a7a;--dim:#c4ded8;--rule:#436460}
+.night header,.night .secondary,.night #toggle{background:#142e32}
+.night .primary,.night .save{background:#116c66}
+.night #stage{filter:brightness(.91)}
+#art:target{scroll-margin-top:90px}
+</style></head>
+<body>
+<header><div class="wrap">
+ <a class="brand" href="index.html" title="返回首页"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 7Q12 4 20 13Q28 4 37 7V32Q27 29 20 36Q13 29 3 32Z M20 13V36 M7 12Q14 12 20 20Q26 12 33 12 M7 18Q14 18 20 26Q26 18 33 18 M7 24Q14 24 20 32Q26 24 33 24"/><circle cx="20" cy="4" r="3" fill="var(--red)" stroke="none"/></svg>Chris’s Utopia</a>
+ <nav aria-label="荔枝的两种画风"><button id="home" aria-pressed="true">认识荔枝</button><button id="book" aria-pressed="false">绘本原画</button><button id="toggle" aria-label="暂停动画"></button></nav>
+</div></header>
+<main>
+ <section class="wrap" id="meet">
+ <div class="copy">
+  <div class="eyebrow">UTOPIA’S LITTLE GUIDE</div>
+  <h1>Meet <em>Lychee<span>.</span></em></h1>
+  <h2>你好呀，我是荔枝。</h2>
+  <p>我喜欢趴在书上，盯着纸飞机发呆。<br>摸摸我的额头，我就把脸靠过来。</p>
+  <div class="actions"><button id="pet" class="primary"><svg viewBox="0 0 24 24" fill="currentColor" style="fill:currentColor;stroke:none"><ellipse cx="4" cy="10" rx="2.3" ry="3.3" transform="rotate(-30 4 10)"/><ellipse cx="9" cy="5.7" rx="2.35" ry="3.45" transform="rotate(-15 9 5.7)"/><ellipse cx="15" cy="5.7" rx="2.35" ry="3.45" transform="rotate(15 15 5.7)"/><ellipse cx="20" cy="10" rx="2.3" ry="3.3" transform="rotate(30 20 10)"/><path d="M4 18C4 15 9 10 12 10S20 15 20 18Q20 22 16 21L12 20 8 21Q4 22 4 18"/></svg>摸摸头</button>
+   <button id="fly" class="secondary"><svg viewBox="0 0 24 24"><path d="m2 10 20-7-7 19-4-8zM22 3 11 14l-2 6 4-3"/></svg>放纸飞机</button>
+  </div><span class="sr" id="say" role="status"></span>
+ </div>
+ <div id="stage" role="button" tabindex="0" aria-label="轻点荔枝，摸摸他的头"></div>
+ </section>
+ <section class="wrap" id="art" hidden><a id="zoom" title="查看原尺寸"><img id="illustration" alt="荔枝歪头望着纸飞机，趴在书上，又蜷在垫子上睡着了。"></a>
+ <a id="save" class="save" download="Lychee-Storybook.png">↓ &nbsp; 保存绘本原画</a></section>
+</main>
+<script src="lychee-art.js?v=1"></script>
+<script src="lychee.js?v=1"></script>
+</body></html>

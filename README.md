@@ -6,8 +6,9 @@
 
 ## 多学科网站结构
 
-- 首页提供五个可操作的模型。物理 9702、化学 9701 已有课程目录。数学、生物和经济学目前只提供首页模型。
-- 学科下按课程体系和章节组织。首页 Subjects 菜单每科一个入口，有课程时指向学科目录。模型在学科卡片中独立展示。新增课程同步检查模型旁的课程链接、目录、站内搜索和返回首页。
+- 首页的五张插画指向学科目录。顶部 A Level 菜单内有 IG（IGCSE 衔接）、AS、A2，IB 菜单内有 SL、HL。所有学科都能按阶段浏览，有专属资料的阶段包括 IG 物理、A2 物理和 AS 化学。其他阶段提供官方链接和站内拓展。
+- 章节按课程体系组织。新增课程同步检查 `study-hub.js` 中的目录、搜索、相关练习与复习链接和课程页返回首页的路径。
+- 首页和各学科目录可以直接打开明信片册。每科四款，每天每科一次，独立等概率抽取，允许重复。学习进度和星星数量不影响领取。星星册中的全站纪念卡另计。
 - 课程页使用稳定的小节锚点。Interactive、Practice、Revision 和 Resources 仅列出已有的互动内容、练习、复习与资料。物理练习和知识卡片由 `nuclear.html` 加载。化学复习链接指向专题总结。
 - 物理与化学的双语和主题沿用同一组偏好。不要把搜索词或答题内容加入统计。根路径下的历史物理锚点必须继续可用。
 
@@ -32,7 +33,9 @@
 
 | 范围 | 主要文件 |
 | --- | --- |
-| 多学科首页、学科插画和旧入口 | `index.html`、`subject-art.js`、`home.html` |
+| 多学科首页、目录、插画和旧入口 | `index.html`、`course-nav.js`、`course-nav.css`、`study-hub.js`、`study-hub.css`、`subject-art.js`、`subject-minis.js`、`home.html` |
+| [认识荔枝](https://chrisyangphysics.github.io/lychee.html) | `lychee.html`、`lychee-art.js`、`lychee.js`、`lychee-storybook.png` |
+| 明信片册与插画 | `postcards.js`、`postcards.css`、`postcard-print.js`、`postcards-mathematics.js`、`postcards-physics-chemistry.js`、`postcards-biology-economics.js` |
 | 化学 | `chemistry.html`、`chemistry.js`、`chemistry-more.js`、`chemistry-studio.js`、`chemistry.css` |
 | 物理导航与公共样式 | `motion.js`、`motion.css`、`lab.css` |
 | 核物理与学习工具 | `nuclear.html`、`lab.js`、`nucleus.js`、`reaction.js`、`study.js` |
@@ -44,5 +47,6 @@
 在仓库根目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`，通过 [本地预览](http://127.0.0.1:8000/) 检查改动，无需构建。
 
 - 页面改动检查桌面和手机布局，以及受影响的导航、中英文和深色模式。
+- 明信片检查零星星领取、不同学科独立次数、刷新、跨日与重复抽取。重复款应增加该款张数，当天不能重抽，集齐进度只按不同款式计算。
 - 实验改动检查关键操作、重置和代表性数值。共享脚本或样式变动时，检查引用它们的页面及资源版本号。
 - 上传资料时保留原文件和水印，核对预览、单独下载和整包内容。除非另有要求，上传任务不包含学科内容审核。
