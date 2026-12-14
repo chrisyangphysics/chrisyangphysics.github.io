@@ -32,7 +32,7 @@
 
 | 范围 | 主要文件 |
 | --- | --- |
-| 多学科首页和旧入口 | `index.html`、`home.html` |
+| 多学科首页、学科插画和旧入口 | `index.html`、`subject-art.js`、`home.html` |
 | 化学 | `chemistry.html`、`chemistry.js`、`chemistry-more.js`、`chemistry-studio.js`、`chemistry.css` |
 | 物理导航与公共样式 | `motion.js`、`motion.css`、`lab.css` |
 | 核物理与学习工具 | `nuclear.html`、`lab.js`、`nucleus.js`、`reaction.js`、`study.js` |
