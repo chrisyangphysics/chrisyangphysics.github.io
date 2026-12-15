@@ -5,7 +5,9 @@ const login=el('login'), edit=el('edit'), fields=edit.elements, panel=el('panel'
 let rows=[],editing=null,queue=[],busy=false;
 function msg(text){el('message').textContent=text}
 el('env').textContent=api.local?'本机试用':api.enabled?'正式资料库':'尚未连接';
-el('hint').textContent=api.local?'仅保存在这台电脑，操作不会影响正式网站。':api.enabled?'仅限网站管理员登录。':'资料服务尚未启用。';
+el('hint').textContent=api.local?'仅保存在这台电脑，操作不会影响正式网站。':api.enabled?'仅限网站管理员登录。':'云端资料库尚未连接，管理员登录和上传暂未开放。学生仍可正常下载公开资料。';
+el('credentials').hidden=!api.enabled;
+el('backToFiles').hidden=api.enabled;
 login.querySelector('button').disabled=!api.enabled;
 if(api.local)login.elements.email.value='admin@localhost.test';
 subjects.forEach((s,i)=>fields.subject.add(new Option(s,i)));

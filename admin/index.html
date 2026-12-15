@@ -26,10 +26,12 @@
  <g fill="#fff9eb"><ellipse cx="99" cy="161" rx="22" ry="17"/><ellipse cx="221" cy="161" rx="22" ry="17"/></g></g></svg>
  <p>Chris’s Library</p></div>
  <form id="login"><small>LIBRARY / ADMIN</small><h1>资料管理</h1>
+ <div id="credentials" hidden>
  <label>管理员邮箱<input name="email" type="email" autocomplete="username" required></label>
  <label>密码<input name="pass" type="password" autocomplete="current-password" maxlength="128" required></label>
- <button class="primary">登录管理台 →</button>
- <p id="hint"></p></form>
+ <button class="primary" disabled>登录管理台 →</button></div>
+ <p id="hint">正在检查资料服务…</p>
+ <a id="backToFiles" href="../#downloads" hidden>浏览公开资料 →</a></form>
 </section>
 <section id="desk" hidden>
  <small>LIBRARY / COLLECTION</small>
