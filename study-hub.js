@@ -81,7 +81,8 @@ const chem=[
 ];
 chem.forEach(([en,zh,id,tags])=>register(2)('labs',en,zh,'chemistry.html#'+id,'bonding','chemical bonding 化学键 分子 互动 模型 interactive '+tags));
 models.forEach(([, ,en,zh],i)=>{
- register(i)('models',en,zh,'model:'+i,'3D','rotate interactive 三维模型 旋转');
+ register(i)('models',en,zh,'model:'+i,'3D','rotate interactive 三维模型 旋转'+
+   (i===2?' sodium chloride ionic bonding brittle brittleness repulsion 晶体 离子键 钠离子 氯离子 脆性 易碎 脆裂 相斥':''));
 });
 const library=$('courses'), finder=$('finder'), quick=$('quick'), query=$('query');
 const areas=['files','videos','labs'];
@@ -241,7 +242,9 @@ labResults.addEventListener('click',e=>{
  labQuery.value='';renderLabs();labQuery.focus()
 });
 const homeTitle=document.title;
+const saltLink='#labs-chemistry-nacl';
 function route(scroll=true){
+ if($('model').open&&location.hash!==saltLink)$('model').close();
  const hash=location.hash.slice(1),[part,second,third]=hash.split('-');
  let i=keys.indexOf(part),stage=courseNav.hasStage(second)?second:'';
  const filter=stage?third:second;
@@ -271,6 +274,7 @@ function route(scroll=true){
   labQuery.value='';
   labFilters(current);renderLabs();
   if(scroll){$('labHeading').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'})}
+  if(location.hash===saltLink)openModel(2);
   return
  }
  labObserver.disconnect();
@@ -289,7 +293,10 @@ function openModel(i){
  $('model').showModal();
  show(i);art.focus({preventScroll:true});checkView()
 }
-$('model').addEventListener('close',checkView);
+$('model').addEventListener('close',()=>{
+ checkView();
+ if(location.hash===saltLink)history.replaceState(history.state,'',labPath(2))
+});
 document.querySelectorAll('[data-dismiss]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 for(const d of [finder,$('model'),$('mailbox')]){
  d.addEventListener('click',e=>{

@@ -1,0 +1,114 @@
+/* Only the NaCl viewer needs room for an explanation beside the model. */
+.viewer:not(.salt) .salt-only,.viewer.salt :is(.hint,#pause,#modelTitle){display:none}
+.viewer.salt{width:min(966px,95%);max-width:96%;max-height:95svh;padding:0 24px 24px;--ion:#704797;--field:#f6f3fc;--axis:#7659a317}
+.dark .viewer.salt{--ion:#dbbaff;--field:#182936;--axis:#ac93e818}
+.viewer.salt>.row{top:0;gap:14px;padding:16px 0;z-index:2}
+.salt-heading{flex:1;font:normal 29px/1.1 var(--serif);letter-spacing:-.03em}
+.salt-heading .cn{color:var(--dim);font:normal 16px var(--serif);letter-spacing:.02em;margin-left:4px}
+.salt .controls{gap:6px}
+.salt .controls .icon{background:transparent}
+.salt #display{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);gap:clamp(18px,3vw,38px);align-items:center}
+.salt .model-scene{
+ min-width:0;border-radius:16px;border:1px solid var(--axis);overflow:hidden;
+ background:linear-gradient(90deg,var(--axis) 1px,transparent 1px) center/32px 32px,
+ linear-gradient(var(--axis) 1px,transparent 1px) center/32px 32px,radial-gradient(ellipse,var(--paper),var(--field) 80%)
+}
+.salt #art{height:clamp(345px,min(44vw,59svh),474px);max-height:none;outline-offset:-4px;border-radius:16px}
+.salt #art:focus-visible{outline:2px solid var(--ion)}
+.salt-view,.salt-view>span,.salt-actions,.salt-actions button{display:flex;align-items:center;gap:6px}
+.salt-view{padding:0 14px 9px;justify-content:space-between;font-size:13px;color:var(--dim)}
+.salt-view svg{width:18px}
+#saltCamera{color:var(--ion);font-weight:600;min-height:38px;white-space:nowrap}
+.salt .caption{display:block;padding:0 6px 0 0;border:0}
+.salt-panel h2{font-size:clamp(28px,3vw,36px);letter-spacing:-.035em}
+.salt-panel h2 .cn{display:block;color:var(--dim);letter-spacing:0;font:normal 18px/1.5 var(--serif);margin-top:4px}
+#saltSteps{display:grid;grid-template-columns:repeat(4,1fr);margin:24px 0 18px;gap:4px}
+#saltSteps button{border-bottom:2px solid var(--line);color:var(--dim);font-weight:600;font-size:14px;min-height:44px;padding:6px 0 9px;border-radius:7px 7px 0 0}
+#saltSteps .cn{display:block;margin:0;font-weight:400;font-size:13px}
+#saltSteps button:hover{background:var(--grid)}
+#saltSteps button[aria-current]{color:var(--ion);background:var(--field);border-color:currentColor}
+#saltNote{font-size:16px;line-height:1.5;min-height:8.4em;text-wrap:pretty}
+#saltNote .cn{display:block;margin-top:8px;font-size:14px;line-height:1.65;color:var(--dim)}
+.en #saltNote{min-height:5em}
+#saltTime{display:block;cursor:pointer;width:100%;height:36px;margin:6px 0;accent-color:var(--ion)}
+.salt-actions{gap:10px}
+.salt-actions button{height:48px;justify-content:center;border-radius:10px;font-weight:600}
+#saltPlay{flex:1;background:var(--teal);color:var(--paper);gap:10px}
+#saltPlay:hover{filter:brightness(1.1)}
+#saltPlay .cn{display:inline;font-size:14px;font-weight:400;margin:0}
+#saltReset{width:48px;border:1px solid var(--line)}
+#saltReset:hover{border-color:var(--teal)}
+@media(max-width:800px) and (orientation:portrait), (max-width:554px){
+ .viewer.salt{width:min(96%,540px);padding:0 14px 14px}
+ .viewer.salt>.row{padding:10px 0;gap:8px}
+ .salt-heading{font-size:23px}
+ .salt-heading .cn{display:block;margin:3px 0 0;font-size:14px}
+ .salt .controls{gap:2px}
+ .salt #display{grid-template-columns:100%;gap:14px}
+ .salt .caption{padding:0 2px}
+ .salt #art{height:clamp(208px,min(83vw,calc(95svh - 440px)),400px)}
+ .salt-view{font-size:12px;padding:0 10px 2px}
+ .salt-view>span{gap:4px}
+ .salt-panel h2{font-size:24px}
+ .salt-panel h2 .cn{display:inline-block;margin:0 0 0 7px;font-size:14px}
+ #saltSteps{margin:12px 0}
+ #saltSteps button{padding:3px 0 4px;font-size:13px}
+ #saltSteps .cn{font-size:12px}
+ #saltNote{font-size:15px;line-height:1.35;min-height:7.5em}
+ #saltNote .cn{line-height:1.45;margin-top:5px;font-size:13px}
+ .en #saltNote{min-height:4.2em}
+ #saltTime{margin:1px 0}
+ .salt-actions button{height:44px}
+}
+@media(max-width:380px){
+ .viewer.salt{padding:0 10px 10px}
+ .salt-heading{font-size:21px}
+ .salt-panel h2{font-size:clamp(18px,5.8vw,22px)}
+ .salt-panel h2 .cn{font-size:12px;margin-left:5px}
+ .salt-view{padding-inline:7px;font-size:11px}
+ #saltNote{font-size:14px}
+}
+@media(max-height:730px) and (orientation:portrait){
+ .salt #art{height:clamp(180px,calc(95svh - 394px),310px)}
+ .salt #display{gap:9px}
+ .viewer.salt>.row{padding-block:6px}
+ #saltSteps{margin:7px 0}
+ #saltNote{font-size:14px;min-height:7.2em}
+}
+@media(max-height:605px) and (orientation:portrait){
+ .salt #display{gap:6px}
+ .salt #art{height:180px}
+ #saltSteps{margin:4px 0}
+ #saltTime{height:30px}
+ .salt-view,#saltCamera{min-height:32px}
+ .salt-actions button{height:40px}
+}
+@media(orientation:landscape) and (min-width:555px) and (max-height:570px){
+ .viewer.salt{padding:0 12px 10px;max-height:98svh}
+ .viewer.salt>.row{padding:3px 0}
+ .salt #display{grid-template-columns:minmax(0,1fr) minmax(290px,.92fr);gap:14px}
+ .salt #art{height:clamp(200px,calc(98svh - 110px),385px)}
+ .salt-view{padding:0 9px 2px;font-size:12px}
+ .salt-panel h2{font-size:21px}
+ .salt-panel h2 .cn{display:inline-block;font-size:13px;margin:0 0 0 6px}
+ #saltSteps{margin:6px 0}
+ #saltSteps button{padding:2px 0;font-size:13px}
+ #saltNote{font-size:14px;min-height:7em;line-height:1.4}
+ #saltNote .cn{font-size:13px;line-height:1.4;margin-top:4px}
+ #saltTime{margin:0}
+ .salt-actions button{height:40px}
+}
+@media(orientation:landscape) and (min-width:555px) and (max-width:680px){
+ .viewer.salt{padding:0 8px 6px}
+ .salt #display{grid-template-columns:minmax(0,1fr) minmax(255px,1fr);gap:10px}
+ .salt .caption{padding:0}
+ .salt-heading{font-size:24px}
+ .salt-panel h2{font-size:17px}
+ .salt-panel h2 .cn{font-size:12px}
+ .salt-view{font-size:11px;padding-inline:4px}
+ .salt-view>span{gap:2px}
+ #saltSteps{margin:4px 0}
+ #saltNote{font-size:13px;min-height:7.5em}
+ #saltTime{height:30px}
+ #saltPlay{font-size:14px;gap:6px}
+}
