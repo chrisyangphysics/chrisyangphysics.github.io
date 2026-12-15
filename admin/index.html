@@ -37,7 +37,7 @@
  <small>LIBRARY / COLLECTION</small>
  <div class="bar" style="flex-wrap:wrap"><h1>教学资料</h1><a href="../#downloads" id="manageDownloads">前往下载页设置权限 →</a><button class="primary" id="newFile">＋ 上传资料</button></div>
  <p id="stats"></p>
- <p>此处只管理通过后台上传的资料。原网站的公开文件和整包下载仍按原方式提供。</p>
+ <p>封锁下载后，学生能看到标题。需要开放时，进入下载页设置新口令或改为公开。</p>
  <div class="bar filters"><input type="search" placeholder="搜索资料名称、章节或学科" aria-label="搜索资料" id="filter"><select id="scope" aria-label="筛选资料"><option value="">全部状态</option><option value="open">公开</option><option value="locked">口令下载</option><option value="draft">未发布</option></select><button id="refresh">刷新</button></div>
  <div id="items"></div>
 </section>
@@ -54,10 +54,10 @@
  <label>章节<input name="chapter" placeholder="如 Thermal physics" maxlength="60"></label>
  <label>资料类型<select name="kind"><option value="Notes">笔记</option><option value="Slides">课件</option><option value="Worksheet">练习</option><option value="Answers">答案</option><option value="Other">其他</option></select></label>
  </div>
- <label>下载权限<select name="access"><option value="locked">口令下载</option><option value="open">公开下载</option></select></label>
+ <label>下载权限<select name="access"><option value="blocked">封锁下载（不分发口令）</option><option value="locked">口令下载</option><option value="open">公开下载</option></select></label>
  <label id="lock">下载口令<input name="pass" autocomplete="new-password" type="password" maxlength="128" minlength="8" placeholder="至少 8 位，建议使用随机口令"></label>
  <p role="status" id="progress"></p>
  <div class="bar actions"><button id="draft" value="false">保存草稿</button><button class="primary" value="true" id="publish">发布资料</button></div>
 </form></dialog>
-<script src="../library-api.js?v=3"></script><script src="admin.js?v=3"></script>
+<script src="../library-api.js?v=3"></script><script src="admin.js?v=4"></script>
 </html>

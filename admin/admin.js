@@ -95,6 +95,20 @@ el('cancel').onclick=()=>panel.close();
 panel.onclose=()=>{edit.reset();queue=[];editing=null};
 panel.oncancel=e=>{if(busy)e.preventDefault()};
 const basename=f=>f.name.replace(/\.[^.]+$/,'').slice(0,100);
+const igNames={
+ 'ig-motion-forces-energy':['Motion, forces & energy','运动、力与能量'],
+ 'ig-thermal-physics':['Thermal physics','热学'],
+ 'ig-waves':['Waves','波'],
+ 'ig-electricity-magnetism':['Electricity & magnetism','电与磁'],
+ 'ig-definitions':['85 key definitions','85 个必背定义'],
+ 'ig-ordered-questions':['Definitions · ordered questions','正序默写题目','Worksheet'],
+ 'ig-ordered-answers':['Definitions · ordered answers','正序默写答案','Answers'],
+ 'ig-shuffled-questions':['Definitions · shuffled questions','乱序默写题目','Worksheet'],
+ 'ig-shuffled-answers':['Definitions · shuffled answers','乱序默写答案','Answers']
+};
+async function fingerprint(blob){
+ return new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())).join('.');
+}
 function choose(files){
  if(!files.length||busy)return;
  queue=Array.from(files);upload.value='';
@@ -128,8 +142,17 @@ edit.onsubmit=async e=>{
   for(let i=0;i<count;i++){
    progress.textContent='正在保存 '+(i+1)+' / '+count;
    const file=queue[0];
-   await api.call('save',{...values,title:values.title||basename(file),file,published});
+   const meta=!editing&&values.subject==='1'&&values.stage==='ig'&&file.name.endsWith('.pdf')&&Object.hasOwn(igNames,basename(file))?igNames[basename(file)]:null;
+   const data={...values,title:values.title||meta?.[0]||basename(file),file,published};
+   if(meta&&!values.title){data.chapter=values.chapter||meta[1];data.kind=meta[2]||values.kind}
+   const block=values.access==='blocked';
+   if(block){data.access='locked';data.pass=crypto.randomUUID()+crypto.randomUUID()}
+   const {id}=await api.call('save',data);
    queue.shift();done++;
+   if(block&&published&&file){
+    const saved=await api.call('download',{id,pass:data.pass});
+    if(await fingerprint(saved)!==await fingerprint(file))throw Error('云端文件校验失败，请核对后替换');
+   }
   }
   panel.close();await refresh();msg('已'+(published?'发布':'保存为草稿')+' '+done+' 份资料');
  }catch(err){

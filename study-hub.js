@@ -40,7 +40,6 @@ const register=(i,stage='',meta='')=>(type,en,zh,path,tag='',keywords='',hidden=
  records.push({i,stage,type,en,zh,path,tag,hidden,keywords:keywords+' '+meta})
 };
 // Only approved files and videos get a programme stage. Lab links are subject-wide.
-const physicsIG=register(1,'ig','IGCSE 0625 IG PDF 资料');
 const topics={
  19:['Capacitance','电容','capacitance.html#capacitance','Electricity 电学 capacitor 电容器 电路 电子 电流'],
  22:['Quantum physics','量子物理','quantum.html#home','photon 光子 频率'],
@@ -81,21 +80,6 @@ const chem=[
  ['Hydrogen bonding in water','氢键与水的性质','water','water ice density viscosity volatility solubility surface tension 冰 密度 黏度 粘度 挥发性 溶解性 表面张力'],
 ];
 chem.forEach(([en,zh,id,tags])=>register(2)('labs',en,zh,'chemistry.html#'+id,'bonding','chemical bonding 化学键 分子 互动 模型 interactive '+tags));
-const downloads=[
- ['All physics downloads','全部物理资料','downloads.html','9 PDFs','zip 打包 整包 习题',true],
- ['Motion, forces & energy','运动、力与能量','ig-motion-forces-energy.pdf','PDF','mechanics 力学 笔记 notes'],
- ['Thermal physics','热学','ig-thermal-physics.pdf','PDF','temperature 温度 笔记 notes'],
- ['Waves','波','ig-waves.pdf','PDF','sound light 光 声 笔记 notes'],
- ['Electricity & magnetism','电与磁','ig-electricity-magnetism.pdf','PDF','electric field 电磁学 笔记 notes'],
- ['85 key definitions','85 个必背定义','ig-definitions.pdf','PDF','definitions 词汇'],
- ['Definition practice & answers','定义默写与答案','downloads.html#definitions','4 PDFs','ordered shuffled 乱序 正序 答案 81 题 练习',true]
-];
-downloads.forEach(a=>physicsIG('files',...a));
-for(const [mode,order] of [['ordered','正序'],['shuffled','乱序']]){
- for(const [part,cnPart] of [['questions','题目'],['answers','答案']]){
-  physicsIG('files','Definitions · '+mode+' '+part,order+'默写'+cnPart,'ig-'+mode+'-'+part+'.pdf','PDF','81 定义 练习')
- }
-}
 models.forEach(([, ,en,zh],i)=>{
  register(i)('models',en,zh,'model:'+i,'3D','rotate interactive 三维模型 旋转');
 });
@@ -188,9 +172,7 @@ function renderDirectory(i,type,stage){
  }
  $('resources').innerHTML=[...sets.values()].map(items=>{
   const first=items[0],label=subjectLabel(first.i)+' · '+courseNav.stageName(first.i,first.stage);
-  const bundle=first.type==='files'&&first.i===1&&first.stage==='ig'?
-   '<div class="file-actions"><a href="downloads.html">Preview 9 PDFs '+cn('预览原有资料')+' ↗</a><a download href="ig-physics.zip">'+graphic(groups.files[2])+' ZIP '+cn('原有 9 份')+'</a></div>':'';
-  return '<section class="collection"><div class="row"><h3>'+label+'</h3>'+bundle+'</div>'+
+  return '<section class="collection"><div class="row"><h3>'+label+'</h3></div>'+
    items.map(r=>{
     const link=rowItem(r);
     if(type!=='files'||!window.utopiaLibrary?.manager)return link;
