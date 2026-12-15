@@ -6,21 +6,89 @@
  const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  const tr=(en,zh)=>root.classList.contains('en')?en:zh;
  let selected;
- api.call('list').then(items=>{
+ const panel=$('accessPanel'),settings=$('accessForm'),pass=$('accessPass'),save=$('accessSave');
+ let editing=null,revision=0;
+ function notice(message=''){
+  $('libraryStatus').hidden=!message;
+  $('libraryStatus').textContent=message;
+ }
+ function display(items,admin){
+  api.manager=admin;
+  files.clear();
+  for(let i=records.length-1;i>=0;i--)if(records[i].fileId)records.splice(i,1);
+  for(let i=indexItems.length-1;i>=0;i--)if(indexItems[i].r.fileId)indexItems.splice(i,1);
   for(const item of items){
+   if(admin&&!item.published)continue;
    const {id,subject,stage,title,chapter,kind,ext,access}=item;
    if(!/^[a-f0-9-]{36}$/.test(id)||!courseNav.hasStage(stage)||!/^[0-4]$/.test(subject))continue;
    const r={i:+subject,type:'files',stage,en:escape(title),zh:escape(chapter),path:'file:'+id,fileId:id,
-    tag:escape(ext.toUpperCase())+(access==='locked'?' · Code '+cn('口令'):''),keywords:kind+' '+stage+' '+title+' '+chapter};
+    tag:escape(ext.toUpperCase())+(access==='locked'?' · Code '+cn('口令'):admin?' · Public '+cn('公开'):''),keywords:kind+' '+stage+' '+title+' '+chapter};
    files.set(id,item);records.push(r);indexItems.push(indexResource(r));
   }
-  if(items.length&&!library.hidden)renderDirectory(current,currentType,currentStage);
+  if(!library.hidden&&['','files'].includes(currentType))renderDirectory(current,currentType,currentStage);
   if(finder.open)displayResults();
   if(! $('matches').hidden)suggest();
- }).catch(()=>{
-  $('libraryStatus').hidden=false;
-  $('libraryStatus').textContent=tr('Additional resources unavailable. Reload to retry.','新增资料暂时无法加载，请刷新重试。');
+ }
+ async function loadFiles(){
+  const seq=++revision,admin=api.hasSession;
+  try{
+   const items=await api.call(admin?'manage':'list');
+   if(seq===revision)display(items,admin);
+  }catch{
+   if(seq===revision)notice(tr('Additional resources unavailable. Reload to retry.','新增资料暂时无法加载，请刷新重试。'));
+  }
+ }
+ function leave(){
+  api.clear();panel.close();display([],false);loadFiles();
+ }
+ window.addEventListener('library-expired',()=>{
+  leave();notice(tr('Session expired. Sign in again.','管理员登录已过期，请重新登录。'));
  });
+ $('accessLogout').onclick=async()=>{
+  const pending=api.call('logout');leave();notice();
+  try{await pending}catch{notice(tr('Local sign-out only.','仅已退出本机，服务器会话可能仍有效。'))}
+ };
+ function mode(){
+  const lock=settings.elements.mode.value==='locked',wasLocked=editing.access==='locked';
+  $('accessSecret').hidden=pass.disabled=!lock;
+  pass.required=lock&&!wasLocked;
+  if(!lock)pass.value='';
+  $('accessHint').textContent=lock?(wasLocked?
+    tr('Leave blank to keep the code. A new code replaces it.','留空保留原口令。输入至少 8 位新口令，保存后原口令失效。'):
+    tr('Enter at least 8 characters.','请设置至少 8 位口令。已下载的副本无法收回。')):
+    tr('Anyone can download. Saving removes the previous code.','任何人都可以下载。保存后将清除原口令。');
+ }
+ settings.onchange=e=>{if(e.target.name==='mode')mode()};
+ document.addEventListener('click',e=>{
+  const id=e.target.closest('[data-settings]')?.dataset.settings;
+  if(!api.manager||!files.has(id))return;
+  editing=files.get(id);settings.reset();
+  $('accessFile').textContent=editing.title;
+  $('accessError').textContent='';
+  settings.elements.mode.value=editing.access;mode();panel.showModal();
+ });
+ panel.onclose=()=>{pass.value='';editing=null};
+ panel.oncancel=e=>{if(save.disabled)e.preventDefault()};
+ settings.onsubmit=async e=>{
+  e.preventDefault();
+  if(!editing||save.disabled||!api.manager)return;
+  const item=editing,access=settings.elements.mode.value;
+  if(access==='open'&&item.access==='locked'&&!confirm(tr('Allow everyone to download this file?','确定清除口令，允许所有人下载这份资料？')))return;
+  const {id,title,version,subject,stage,chapter,kind}=item;
+  save.disabled=true;panel.querySelector('[data-dismiss]').disabled=true;
+  try{
+   await api.call('save',{id,title,version,subject,stage,chapter,kind,published:true,access,pass:pass.value});
+   panel.close();
+   notice(title+tr(' · Download requirements updated',' · 下载要求已更新'));
+   await loadFiles();
+   document.querySelector('[data-settings="'+id+'"]')?.focus({preventScroll:true});
+  }catch(err){
+   $('accessError').textContent=err.message;
+   if(err.status===409||err.status===404)await loadFiles();
+  }
+  finally{save.disabled=false;panel.querySelector('[data-dismiss]').disabled=false}
+ };
+ loadFiles();
  document.addEventListener('click',e=>{
   const key=e.target.closest('[data-action^="file:"]')?.dataset.action.slice(5);
   if(!files.has(key)||gate.open)return;
@@ -44,7 +112,16 @@
    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
    gate.close();
   }catch(err){
-   if(selected===file){msg.textContent=tr('Download unavailable. Check the code or retry later.',err.message);input.select()}
+   if(selected===file){
+    if(err.status===403&&input.disabled){
+     input.disabled=$('gateCode').hidden=false;
+     msg.textContent=tr('A code is now required.','下载要求已更新，请输入口令。');
+     input.focus();loadFiles();
+    }else{
+     msg.textContent=tr('Download unavailable. Check the code or retry later.',err.message);
+     input.select();
+    }
+   }
   }finally{if(selected===file)btn.disabled=false}
  };
 })();

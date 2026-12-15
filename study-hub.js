@@ -169,6 +169,7 @@ function renderDirectory(i,type,stage){
  ).join('');
  options();
  $('filters').hidden=!type;
+ $('accessBar').hidden=type!=='files'||!window.utopiaLibrary?.manager;
  $('stagePicker').hidden=!type&&!stage;
  courseNav.overview(i,stage);
  if(!type){
@@ -190,7 +191,13 @@ function renderDirectory(i,type,stage){
   const bundle=first.type==='files'&&first.i===1&&first.stage==='ig'?
    '<div class="file-actions"><a href="downloads.html">Preview 9 PDFs '+cn('预览原有资料')+' ↗</a><a download href="ig-physics.zip">'+graphic(groups.files[2])+' ZIP '+cn('原有 9 份')+'</a></div>':'';
   return '<section class="collection"><div class="row"><h3>'+label+'</h3>'+bundle+'</div>'+
-   items.map(r=>rowItem(r)).join('')+'</section>'
+   items.map(r=>{
+    const link=rowItem(r);
+    if(type!=='files'||!window.utopiaLibrary?.manager)return link;
+    const action=r.fileId?'<button class="setAccess" data-settings="'+r.fileId+'">'+graphic('M12 5v14M4 8h5m6 0h5M4 16h10m4 0h2M9 6v4h6V6zM14 14v4h4v-4z')+' Settings '+cn('下载要求设置')+'</button>':
+     '<span class="legacyAccess">Public PDF '+cn('原站公开文件')+'</span>';
+    return '<div class="managedRow">'+link+action+'</div>'
+   }).join('')+'</section>'
  }).join('')||emptyShelf(type)
 }
 

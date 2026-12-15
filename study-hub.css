@@ -10,6 +10,29 @@ html:has(dialog[open]){overflow:hidden}
 #gateButton{background:#066d61;color:white}
 #gateMessage,#libraryStatus{margin-block:12px;color:var(--ink)}
 #gateButton:disabled{opacity:.65}
+#accessBar:not([hidden]),.managedRow,.setAccess{display:flex;align-items:center;gap:10px}
+#accessBar:not([hidden]){flex-wrap:wrap;padding:12px 16px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:18px 0;font-size:14px;column-gap:20px}
+#accessBar strong{margin-right:auto;color:var(--teal)}
+#accessBar :is(a,button){padding-block:8px}
+.managedRow{border-bottom:1px solid var(--line)}
+.managedRow .resource{flex:1;min-width:0;border:0}
+.setAccess,.legacyAccess{font-size:14px;white-space:nowrap}
+.setAccess{padding:10px 14px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--teal);min-height:44px;gap:6px}
+.setAccess:hover{border-color:currentColor}
+.setAccess svg{width:18px;fill:none;stroke:currentColor;stroke-width:1.6}
+.legacyAccess{color:var(--dim)}
+#accessFile{font-size:26px;margin:18px 0;overflow-wrap:anywhere}
+#accessForm label:not([hidden]){display:block;padding:10px 0;cursor:pointer}
+#accessForm input{accent-color:var(--teal)}
+#accessPass,#accessSave{display:block;width:100%;font:inherit;border-radius:8px;border:1px solid var(--line);padding:12px;margin-top:8px;color:var(--ink);background:var(--bg)}
+#accessSave{background:#066d61;color:white;margin-top:20px}
+#accessHint{font-size:14px;color:var(--dim)}
+#accessError{color:var(--accent)}
+@media(max-width:760px){
+ .managedRow{display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding-bottom:12px}
+ .setAccess,.legacyAccess{justify-self:start;margin-left:44px}
+ #accessBar strong{width:100%}
+}
 body{background:var(--bg)}
 #lang{min-height:42px}
 .pop{border-radius:0 0 14px 14px;max-height:72svh;overflow:auto}

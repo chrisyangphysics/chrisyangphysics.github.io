@@ -16,6 +16,12 @@ function signed(on){
  }
 }
 window.addEventListener('library-expired',()=>{signed(false);msg('会话已过期，请重新登录')});
+if(api.hasSession){
+ login.querySelector('button').disabled=true;
+ api.call('manage').then(data=>{
+  rows=data;render();signed(true);
+ }).catch(err=>msg(err.message)).finally(()=>login.querySelector('button').disabled=false);
+}
 login.onsubmit=async e=>{
  e.preventDefault();msg('正在登录…');
  const btn=login.querySelector('button');btn.disabled=true;
