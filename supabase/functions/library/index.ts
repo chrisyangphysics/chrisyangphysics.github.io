@@ -9,7 +9,10 @@ function env(key:string) {
 const url=env('SUPABASE_URL'),owner=env('LIBRARY_OWNER_ID'),origin=env('LIBRARY_ORIGIN');
 if(new URL(origin).origin!==origin||!origin.startsWith('https://'))throw Error('Require HTTPS site origin');
 const options={auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}};
-const server=createClient(url,env('SUPABASE_SERVICE_ROLE_KEY'),options);
+function projectKey(dict:string,legacy:string):string {
+ return JSON.parse(Deno.env.get(dict)||'{}').default||env(legacy);
+}
+const server=createClient(url,projectKey('SUPABASE_SECRET_KEYS','SUPABASE_SERVICE_ROLE_KEY'),options);
 const objects=server.storage.from('utopia-library');
 const items=()=>server.from('library_items');
 const sessions=()=>server.from('library_sessions');
@@ -24,7 +27,7 @@ function unwrap<T>({data,error}:{data:T,error:unknown}):T{
 const db={
  async login(email:string,password:string){
   // Never sign a user into the privileged server client.
-  const client=createClient(url,env('SUPABASE_ANON_KEY'),options);
+  const client=createClient(url,projectKey('SUPABASE_PUBLISHABLE_KEYS','SUPABASE_ANON_KEY'),options);
   const {data,error}=await client.auth.signInWithPassword({email,password});
   if(error||!data.user)return null;
   await client.auth.signOut({scope:'local'});

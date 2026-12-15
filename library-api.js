@@ -1,7 +1,8 @@
 'use strict';
 window.utopiaLibrary=(()=>{
  const local=location.hostname==='127.0.0.1'&&location.port==='4326';
- const cloud=''; // Set only the deployed public Edge Function URL, never a secret.
+ const cloud=location.origin==='https://chrisyangphysics.github.io'
+  ?'https://ausulotqumyylibqhekb.supabase.co/functions/v1/library':'';
  const endpoint=local?'/api/library':cloud;
  const key='utopia.library.session.'+endpoint;
  let session='',timer;
