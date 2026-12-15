@@ -1,0 +1,7 @@
+.env
+.env.*
+*.sqlite*
+本机管理员.txt
+supabase/.temp/
+supabase/.branches/
+node_modules/

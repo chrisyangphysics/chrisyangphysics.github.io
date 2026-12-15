@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>资料管理 · Chris’s Utopia</title>
+<link rel="stylesheet" href="admin.css">
+<header><div><a class="brand" href="../">Chris’s <em>Utopia</em></a><span id="env"></span><a class="visit" href="../#downloads" target="_blank" rel="noopener">学生视图 ↗</a><button id="exit" hidden>退出</button></div></header>
+<main>
+<section id="sign">
+ <div class="cover">
+ <svg viewBox="0 0 320 260" role="img" aria-label="布偶猫荔枝趴在书堆上">
+ <circle cx="160" cy="130" r="106" fill="#f7d58d"/>
+ <path fill="#fff6de" d="M47 69l4 14 14 4-14 4-4 14-4-14-14-4 14-4zm216 40 4 13 13 4-13 4-4 13-4-13-13-4 13-4zM224 16l3 11 11 3-11 3-3 11-3-11-11-3 11-3z"/>
+ <g stroke="#263e41" stroke-linejoin="round" stroke-width="3">
+ <path fill="#fff9eb" d="M75 135Q60 108 84 49Q90 39 123 73Q161 58 197 73Q232 39 237 50Q260 110 245 135Q228 184 160 181T75 135Z"/>
+ <path fill="#624943" stroke="none" d="M77 113Q74 78 86 49L121 75Q145 78 151 96Q144 133 104 135Q77 128 77 113M243 113Q246 78 235 49L198 75Q175 78 169 96Q176 133 216 135Q243 128 243 113"/>
+ <g fill="#93d3ed"><circle cx="118" cy="109" r="12"/><circle cx="202" cy="109" r="12"/></g>
+ <path d="M118 105v8m84-8v8m-53 16q5 7 11-1 6 8 11 1" stroke-linecap="round" fill="none"/>
+ <path fill="#dc8a79" stroke="none" d="M152 119h16l-8 9Z"/>
+ <rect x="50" y="163" width="211" height="30" rx="8" fill="#da6441"/><rect x="69" y="194" width="212" height="31" rx="8" fill="#11786c"/>
+ <path d="M74 178h166M90 209h139" stroke="#ffecd1" stroke-width="9"/>
+ <path fill="#ffd96f" d="M104 205v33l11-9 11 9v-33z"/>
+ <g fill="#fff9eb"><ellipse cx="99" cy="161" rx="22" ry="17"/><ellipse cx="221" cy="161" rx="22" ry="17"/></g></g></svg>
+ <p>Chris’s Library</p></div>
+ <form id="login"><small>LIBRARY / ADMIN</small><h1>资料管理</h1>
+ <label>管理员邮箱<input name="email" type="email" autocomplete="username" required></label>
+ <label>密码<input name="pass" type="password" autocomplete="current-password" maxlength="128" required></label>
+ <button class="primary">登录管理台 →</button>
+ <p id="hint"></p></form>
+</section>
+<section id="desk" hidden>
+ <small>LIBRARY / COLLECTION</small>
+ <div class="bar"><h1>教学资料</h1><button class="primary" id="newFile">＋ 上传资料</button></div>
+ <p id="stats"></p>
+ <p>此处只管理通过后台上传的资料。原网站的公开文件和整包下载仍按原方式提供。</p>
+ <div class="bar filters"><input type="search" placeholder="搜索资料名称、章节或学科" aria-label="搜索资料" id="filter"><select id="scope" aria-label="筛选资料"><option value="">全部状态</option><option value="open">公开</option><option value="locked">口令下载</option><option value="draft">未发布</option></select><button id="refresh">刷新</button></div>
+ <div id="items"></div>
+</section>
+<p id="message" role="status"></p>
+</main>
+<dialog id="panel">
+<form id="edit">
+ <div class="bar"><h2 id="heading">上传资料</h2><button type="button" id="cancel" aria-label="关闭">✕</button></div>
+ <label id="drop"><strong id="fileLabel">＋ 拖动文件到这里，或点击选择</strong><span>PDF · ZIP · DOCX · PPTX · XLSX　每份最多 10 MB</span><input type="file" id="upload" multiple accept=".pdf,.zip,.docx,.pptx,.xlsx"></label>
+ <label>资料名称<input name="title" maxlength="100" required></label>
+ <div class="grid">
+ <label>学科<select name="subject"></select></label>
+ <label>课程阶段<select name="stage"><optgroup label="A Level"><option value="ig">IG</option><option value="as">AS</option><option value="a2">A2</option></optgroup><optgroup label="IB"><option value="sl">SL</option><option value="hl">HL</option></optgroup></select></label>
+ <label>章节<input name="chapter" placeholder="如 Thermal physics" maxlength="60"></label>
+ <label>资料类型<select name="kind"><option value="Notes">笔记</option><option value="Slides">课件</option><option value="Worksheet">练习</option><option value="Answers">答案</option><option value="Other">其他</option></select></label>
+ </div>
+ <label>下载权限<select name="access"><option value="locked">口令下载</option><option value="open">公开下载</option></select></label>
+ <label id="lock">下载口令<input name="pass" autocomplete="new-password" type="password" maxlength="128" minlength="8" placeholder="至少 8 位，建议使用随机口令"></label>
+ <p role="status" id="progress"></p>
+ <div class="bar actions"><button id="draft" value="false">保存草稿</button><button class="primary" value="true" id="publish">发布资料</button></div>
+</form></dialog>
+<script src="../library-api.js"></script><script src="admin.js"></script>
+</html>

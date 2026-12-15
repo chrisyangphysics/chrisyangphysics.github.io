@@ -123,7 +123,7 @@ function rowItem(r,context=false){
  const tag=r.type==='labs'?'':r.tag;
  const info=context?models[r.i][0]+' · '+en+' '+cn(zh)+(tag?' · '+tag:''):tag;
  const contents='<span class="glyph">'+graphic(d)+'</span><span class="rowname">'+r.en+' '+cn(r.zh)+'</span><small>'+info+'</small>'+arrow;
- return r.path.startsWith('model:')?'<button type="button" class="resource" data-action="'+r.path+'">'+contents+'</button>':'<a class="resource" href="'+r.path+'"'+(!context&&r.type==='files'?' download':'')+'>'+contents+'</a>'
+ return r.path.startsWith('model:')||r.fileId?'<button type="button" class="resource" data-action="'+r.path+'">'+contents+'</button>':'<a class="resource" href="'+r.path+'"'+(!context&&r.type==='files'?' download':'')+'>'+contents+'</a>'
 }
 // All five subjects share this shelf. Switching between downloads and videos
 // preserves both filters. Entering a lab deliberately drops the stage.
@@ -188,7 +188,7 @@ function renderDirectory(i,type,stage){
  $('resources').innerHTML=[...sets.values()].map(items=>{
   const first=items[0],label=subjectLabel(first.i)+' · '+courseNav.stageName(first.i,first.stage);
   const bundle=first.type==='files'&&first.i===1&&first.stage==='ig'?
-   '<div class="file-actions"><a href="downloads.html">Preview '+cn('预览资料')+' ↗</a><a download href="ig-physics.zip">'+graphic(groups.files[2])+' ZIP '+cn('整包下载')+'</a></div>':'';
+   '<div class="file-actions"><a href="downloads.html">Preview 9 PDFs '+cn('预览原有资料')+' ↗</a><a download href="ig-physics.zip">'+graphic(groups.files[2])+' ZIP '+cn('原有 9 份')+'</a></div>':'';
   return '<section class="collection"><div class="row"><h3>'+label+'</h3>'+bundle+'</div>'+
    items.map(r=>rowItem(r)).join('')+'</section>'
  }).join('')||emptyShelf(type)
@@ -313,11 +313,12 @@ for(const d of [finder,$('model'),$('mailbox')]){
 
 // A query is matched only in memory. Never echo it as markup or pass it to analytics.
 const norm=x=>x.normalize('NFKC').toLowerCase().replace(/[^a-z0-9\u3400-\u9fff]+/g,'');
-const indexItems=[...folderLinks,...records,...courseNav.searchItems()].map(r=>{
+function indexResource(r){
  const names=norm(r.en+r.zh),subject=norm(models[r.i][0]+models[r.i][1]);
  const kind=groups[r.type]||['subjects','学科'];
  return {r,names,subject,text:names+subject+norm(kind[0]+kind[1]+(r.type==='labs'?'':r.tag)+r.keywords+(labEntries.includes(r)?' labs 实验室 interactive 可视化':''))}
-});
+}
+const indexItems=[...folderLinks,...records,...courseNav.searchItems()].map(indexResource);
 function find(value){
  const terms=value.normalize('NFKC').toLowerCase().trim()
   .replace(/([a-z0-9])([\u3400-\u9fff])|([\u3400-\u9fff])([a-z0-9])/g,'$1$3 $2$4')

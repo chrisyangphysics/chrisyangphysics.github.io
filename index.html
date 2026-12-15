@@ -219,7 +219,7 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
 }
 
 </style>
-<link rel="stylesheet" href="study-hub.css?v=4">
+<link rel="stylesheet" href="study-hub.css?v=5">
 <link rel="stylesheet" href="postcards.css?v=1">
 <link rel="stylesheet" href="course-nav.css?v=3">
 </head>
@@ -309,6 +309,7 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
    <div id="filters" aria-label="Resource types · 资源类型" role="navigation"></div>
    <div id="stagePicker" role="group" aria-label="Study level · 学习阶段"></div>
    <div id="stageInfo"></div>
+   <div id="libraryStatus" role="status" hidden></div>
    <div id="resources"></div>
    <div class="tail"><a href="#subjects">↑ All subjects <span class="cn">返回学科</span></a><a href="#top">Back to top <span class="cn">回到顶部</span> ↑</a></div>
   </div>
@@ -321,6 +322,16 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
 </dialog>
 </main>
 <footer><div class="wrap row"><span>Chris’s Utopia &nbsp; / &nbsp; Chris Yang</span><a data-path="privacy.html">Privacy <span class="cn">隐私说明</span> ↗</a></div></footer>
+<dialog id="gate" aria-labelledby="gateTitle">
+ <form id="unlock">
+  <div class="row"><h2 id="gateTitle"></h2><button class="icon" type="button" data-dismiss aria-label="Close">×</button></div>
+  <label id="gateCode">Download code <span class="cn">下载口令</span>
+   <input type="password" autocomplete="off" maxlength="128" id="gateInput" required>
+  </label>
+  <p role="status" id="gateMessage"></p>
+  <button id="gateButton">Download <span class="cn">下载资料</span> ↓</button>
+ </form>
+</dialog>
 <dialog id="finder" aria-label="Search">
  <div class="row"><h2>Search <span class="cn">搜索</span></h2><button class="icon" id="close" data-dismiss aria-label="Close search">✕</button></div>
  <input id="query" type="search" aria-label="Search courses and models" placeholder="Topic, syllabus code, resource…" autocomplete="off">
@@ -868,7 +879,9 @@ new ResizeObserver(redraw).observe(art);
 play(run);
 </script>
 <script src="course-nav.js?v=3"></script>
-<script src="study-hub.js?v=4"></script>
+<script src="library-api.js"></script>
+<script src="study-hub.js?v=5"></script>
+<script src="library-student.js"></script>
 <script src="postcards-mathematics.js?v=1"></script>
 <script src="postcards-physics-chemistry.js?v=1"></script>
 <script src="postcards-biology-economics.js?v=1"></script>

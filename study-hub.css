@@ -4,6 +4,12 @@ header{z-index:12;background:var(--paper)}
 :root{--sheet:#fbf8ee;--wash:#f4f5eb;--pill:#e1efe7;--shadow:#17333613}
 :root.dark{--sheet:#0d282b;--wash:#153338;--pill:#244648;--shadow:#06151942}
 html:has(dialog[open]){overflow:hidden}
+#gateTitle,.resource .rowname{overflow-wrap:anywhere;min-width:0}
+#gateCode:not([hidden]){display:block;margin-top:24px}
+#gateInput,#gateButton{display:block;width:100%;border:1px solid var(--line);padding:12px;border-radius:7px;margin-top:10px;background:var(--paper);color:var(--ink);font:inherit}
+#gateButton{background:#066d61;color:white}
+#gateMessage,#libraryStatus{margin-block:12px;color:var(--ink)}
+#gateButton:disabled{opacity:.65}
 body{background:var(--bg)}
 #lang{min-height:42px}
 .pop{border-radius:0 0 14px 14px;max-height:72svh;overflow:auto}

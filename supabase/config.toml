@@ -1,0 +1,4 @@
+project_id = "utopia-library"
+[functions.library]
+# Student endpoints are public. Management uses an opaque session checked by core.mjs.
+verify_jwt = false
