@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>访问与下载统计 · Physics Lab</title>
+<title>数据看板 · Chris’s Utopia</title>
 <script>
 try { document.documentElement.dataset.theme=localStorage.getItem('caie.9702.22.theme')||'light'; } catch {}
 </script>
@@ -73,23 +73,46 @@ footer .note{margin:8px 0}
 #fileStatus{font-weight:600;margin:15px 0;color:var(--mint)}
 #fileTable+.note{margin:14px 0 0}
 @media(max-width:750px){.pickers{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pickers input,select{font-size:16px}#fileTable td,#fileTable th{padding:8px 4px}#fileStatus{font-size:14px}#files small{font-size:11px}}
+#check{padding-top:10vh;max-width:500px;text-align:center}#checkMsg{margin-bottom:24px}
+#subjectBars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:18px 0}
+#subjectBars button{display:grid;gap:5px;text-align:left;padding:10px 12px;font-size:14px}
+#subjectBars b{font-size:20px}#subjectBars i{display:block;height:4px;background:currentColor;border-radius:3px}
+#ranking td:first-child{white-space:normal;overflow-wrap:anywhere;min-width:155px}
+#ranking small{display:block}#ranking td:last-child{font-weight:bold;color:var(--mint)}
+#current .note{margin:14px 0 0}.history{margin:36px 0 16px;font-size:22px}
+@media(max-width:680px){#subjectBars{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="brand" href="./" aria-label="Physics Lab 首页"><svg viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><ellipse cx="21" cy="21" rx="19" ry="7.5"/><ellipse cx="21" cy="21" rx="19" ry="7.5" transform="rotate(60 21 21)"/><ellipse cx="21" cy="21" rx="19" ry="7.5" transform="rotate(120 21 21)"/><circle cx="21" cy="21" r="2.6" fill="currentColor"/></svg>Physics Lab</a><a href="./">返回首页 ↗</a></div></header>
-<main class="wrap">
+<header><div class="wrap"><a class="brand" href="./">Chris’s Utopia</a><div class="actions"><a href="admin/">资料管理</a><a href="./#downloads">下载页</a><button id="signOut" hidden>退出</button></div></div></header>
+<div class="wrap" id="check"><p class="panel" id="checkMsg">正在验证管理员身份…</p><a href="admin/?next=stats" class="button">管理员登录 →</a></div><main class="wrap" hidden id="dashboard">
   <div class="row">
-    <div><div class="eyebrow">网站概览　/　公开统计</div><h1>访问与下载</h1></div>
-    <div class="actions"><button id="export" hidden>导出明细 CSV</button><button id="refresh" class="main-btn">刷新数据</button></div>
+    <div><div class="eyebrow">ADMIN　/　数据看板</div><h1>资料与访问概览</h1></div>
+    <div class="actions"><button id="export" hidden>导出访问记录</button><button id="refresh" class="main-btn">刷新数据</button></div>
   </div>
-  <div class="panel" id="status" role="status">请启用 JavaScript 查看数据。</div>
+  <section id="current">
+ <div class="kpis">
+ <article><h2>已发布资料</h2><strong id="liveCount"></strong><small id="draftCount"></small></article>
+ <article><h2>口令保护</h2><strong id="lockCount"></strong><small id="openCount"></small></article>
+ <article class="downloads"><h2>下载授权次数</h2><strong id="authCount"></strong><small>现有云端资料累计</small></article>
+ <article><h2>今日页面浏览</h2><strong id="viewsNow">—</strong><small>北京时间 · Umami</small></article>
+ </div>
+ <section class="chart"><div class="chart-head"><h2>热门资料</h2><button id="exportCloud">导出资料 CSV</button></div>
+ <div id="subjectBars" aria-label="按学科筛选"></div>
+ <div class="scroll"><table><thead><tr><th>资料名称与章节</th><th>学科 / 阶段</th><th>下载权限</th><th>授权次数 ↓</th></tr></thead><tbody id="ranking"></tbody></table></div>
+ <p id="emptyRank" hidden>该范围暂无资料。</p>
+ <p class="note">每次通过下载验证计一次，含管理员测试及上传校验。无法确认文件是否保存完成。旧站点击单独统计，不计入授权次数。</p>
+ </section>
+ </section>
+ <h2 class="history">访问趋势与旧站记录</h2>
+ <div class="panel" id="status" role="status">请启用 JavaScript 查看数据。</div>
 <section id="report" hidden>
   <div class="status-line"><span id="range"></span><time id="updated"></time></div>
   <div class="kpis">
     <article><h2>总访问量</h2><strong id="allViews"></strong><small>累计页面浏览次数</small></article>
     <article><h2>今日访问量</h2><strong id="todayViews"></strong><small id="changeViews"></small></article>
-    <article class="downloads"><h2>总下载量</h2><strong id="allDownloads"></strong><small id="splits"></small></article>
-    <article class="downloads"><h2>今日下载量</h2><strong id="todayDownloads"></strong><small id="changeDownloads"></small></article>
+    <article class="downloads"><h2>旧站下载点击</h2><strong id="allDownloads"></strong><small id="splits"></small></article>
+    <article class="downloads"><h2>今日旧站点击</h2><strong id="todayDownloads"></strong><small id="changeDownloads"></small></article>
   </div>
   <div class="chart">
     <div class="chart-head"><h2>每日趋势</h2><div id="filters" role="group" aria-label="选择趋势范围"><button data-days="7" aria-pressed="true">近 7 天</button><button data-days="30" aria-pressed="false">近 30 天</button></div></div>
@@ -97,7 +120,7 @@ footer .note{margin:8px 0}
     <div id="plot"></div>
   </div>
   <section class="chart" aria-labelledby="resources">
-    <div class="chart-head"><h2 id="resources">资料访问与下载</h2>
+    <div class="chart-head"><h2 id="resources">旧站资料点击记录</h2>
       <button id="exportFiles" disabled>导出筛选结果</button>
     </div>
     <div class="pickers">
@@ -112,7 +135,7 @@ footer .note{margin:8px 0}
     </div>
     <p class="note">筛选只影响资料明细。预览指在本站点击打开文件，直接访问文件网址无法统计。整包单列，不分摊至各文件。</p>
   </section>
-  <details><summary>每日明细与下载分类</summary><div class="scroll"><table><thead><tr><th>日期</th><th>浏览</th><th>单份 PDF</th><th>整包 ZIP</th><th>下载合计</th></tr></thead><tbody id="daily"></tbody></table></div></details>
+  <details><summary>每日访问与旧站点击</summary><div class="scroll"><table><thead><tr><th>日期</th><th>浏览</th><th>单份 PDF</th><th>整包 ZIP</th><th>下载合计</th></tr></thead><tbody id="daily"></tbody></table></div></details>
   <p class="note">按北京时间零点换日。访问量包括页面浏览和实验切换，同一人多次访问会重复计数。下载量按按钮点击统计，整包计一次，不含预览，无法确认文件是否保存成功。</p>
 </section>
 <footer>
@@ -120,6 +143,7 @@ footer .note{margin:8px 0}
   <p class="note">本站于 2026 年 12 月 13 日开始统计，累计值按上方区间计算。Umami 免费版保留 6 个月数据，建议定期导出明细。页面打开时约每 5 分钟刷新，查看本页不计入访问量。</p>
 </footer>
 </main>
+<script src="library-api.js?v=3"></script>
 <script>
 'use strict';
 const byId = id => document.getElementById(id);
@@ -377,7 +401,7 @@ async function refresh(){
     const load=path=>get('websites/'+share.websiteId+'/'+path+'?'+params,headers);
     const [traffic,events]=await Promise.all([load('pageviews'),load('events/series')]);
     const rows=combine(first,today,traffic.pageviews,events);
-    display(rows,now);
+    display(rows,now);write('viewsNow',byId('todayViews').textContent);
     updated=now;
     const loadData=async begin=>{
       const fileController=new AbortController();
@@ -402,7 +426,7 @@ async function refresh(){
     busy=false;
   }
 }
-byId('refresh').onclick=refresh;
+byId('refresh').onclick=()=>loadDashboard();
 byId('export').onclick=()=>{
   if(!series.length)return;
   const csv=['日期（北京时间）,访问量,单份 PDF 下载,整包 ZIP 下载,下载合计',
@@ -412,17 +436,11 @@ byId('export').onclick=()=>{
 function saveCSV(csv,label){
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
-  a.download='Physics-Lab-'+label+'.csv';
+  a.download='Utopia-'+label+'.csv';
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 };
-function checkTime(){
-  if(!document.hidden&&(!updated||Date.now()-updated>=300000||dateAt(0,updated)!==dateAt()))refresh();
-}
-document.addEventListener('visibilitychange',checkTime);
-window.addEventListener('pageshow',checkTime);
-setInterval(checkTime,30000);
-refresh();
 </script>
+<script src="dashboard.js"></script>
 </body>
 </html>

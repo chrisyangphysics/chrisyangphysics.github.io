@@ -1,6 +1,19 @@
 /* A searchable front page, with a moving paper landscape. */
 header .row{height:70px}
 header{z-index:12;background:var(--paper)}
+#staffDoor{display:flex;align-items:center;justify-content:center;gap:6px;min-width:36px;min-height:40px;color:var(--teal);border-radius:9px;white-space:nowrap;font-weight:600;font-size:14px}
+#staffDoor svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+#staffDoor:hover{background:var(--grid)}
+#staffFooter{color:var(--teal)}
+footer .wrap.row{flex-wrap:wrap;gap:12px}
+@media(min-width:1370px){#staffDoor{border:1px solid var(--line);padding:0 10px;margin-left:6px}}
+@media(max-width:1369px){#staffDoor>span{display:none}}
+@media(min-width:1000px) and (max-width:1130px),(min-width:1210px) and (max-width:1369px),(min-width:500px) and (max-width:720px){
+ #staffDoor>span{display:block;font-size:0}
+ #staffDoor .cn{font-size:13px}
+ html.en #staffDoor>span{font-size:13px}
+}
+@media(max-width:365px){header .wrap .tools .icon,#staffDoor{width:30px;min-width:30px}header .brand{font-size:16px}}
 :root{--sheet:#fbf8ee;--wash:#f4f5eb;--pill:#e1efe7;--shadow:#17333613}
 :root.dark{--sheet:#0d282b;--wash:#153338;--pill:#244648;--shadow:#06151942}
 html:has(dialog[open]){overflow:hidden}

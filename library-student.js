@@ -14,6 +14,13 @@
  }
  function display(items,admin){
   api.manager=admin;
+  const door=$('staffDoor');
+  door.href=admin?'stats.html':'admin/';
+  door.title=admin?'数据看板 · Dashboard':'管理员登录 · Admin login';
+  door.setAttribute('aria-label',door.title);
+  door.querySelector('span').innerHTML=admin?'Dashboard '+cn('数据看板'):'Admin '+cn('管理员登录');
+  door.querySelector('svg').innerHTML=admin?'<path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/>':'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/>';
+  $('staffFooter').innerHTML=admin?'Manage '+cn('资料管理'):'Admin '+cn('管理员登录');
   files.clear();
   for(let i=records.length-1;i>=0;i--)if(records[i].fileId)records.splice(i,1);
   for(let i=indexItems.length-1;i>=0;i--)if(indexItems[i].r.fileId)indexItems.splice(i,1);

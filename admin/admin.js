@@ -29,6 +29,9 @@ login.onsubmit=async e=>{
  const btn=login.querySelector('button');btn.disabled=true;
  try{
   await api.call('login',Object.fromEntries(new FormData(login)));
+  if(new URLSearchParams(location.search).get('next')==='stats'){
+   location.replace('../stats.html');return;
+  }
   signed(true);await refresh();
  }catch(err){msg(err.message)}
  finally{login.elements.pass.value='';btn.disabled=false}
