@@ -59,10 +59,57 @@ test('private library lifecycle in a disposable local database',async t=>{
  await json('save',changed,session);
  assert.equal((await call('download',{id,pass:form.pass})).status,403);
  assert.equal(await (await call('download',{id,pass:changed.pass})).text(),'%PDF-new');
+ const setLimit=async (limit,code='',extra={})=>{
+  const prev=await read();
+  return json('save',{...publish,version:prev.version,pass:code,download_limit:limit,...extra},session);
+ };
+ for(const limit of ['0','-1','1.2','2e1','2147483648','abc']){
+  assert.equal((await call('save',{...publish,version:(await read()).version,download_limit:limit},session)).status,400);
+ }
+ await setLimit('2');
+ assert.equal((await read()).code_used,0);
+ const [student]=await json('list');
+ assert.equal('download_limit' in student||'code_used' in student,false);
+ const attempt=async(code=changed.pass)=>(await call('download',{id,pass:code})).status;
+ assert.equal(await attempt('wrong'),403);
+ assert.equal((await read()).code_used,0);
+ const burst=await Promise.all(Array.from({length:6},()=>attempt()));
+ assert.deepEqual(burst.sort(),[200,200,410,410,410,410]);
+ assert.equal((await read()).count,4);
+ assert.equal((await read()).code_used,2);
+ await setLimit('1',changed.pass);
+ assert.equal(await attempt(),410);
+ await setLimit('3');
+ assert.equal((await read()).code_used,2);
+ assert.equal(await attempt(),200);
+ await json('save',{...publish,version:(await read()).version,title:'Updated'},session);
+ assert.equal(await attempt(),410);
+ const replacement=crypto.randomUUID();
+ await setLimit('1',replacement);
+ assert.equal((await read()).code_used,0);
+ assert.equal(await attempt(),403);
+ assert.equal(await attempt(replacement),200);
+ assert.equal(await attempt(replacement),410);
+ await setLimit('');
+ assert.equal(await attempt(replacement),200);
+ assert.equal((await read()).code_used,0);
+ await setLimit('1');
+ assert.equal(await attempt(replacement),200);
+ assert.equal((await read()).count,8);
  await json('save',{...publish,version:(await read()).version,access:'open'},session);
+ assert.equal((await read()).download_limit,null);
+ assert.equal((await read()).code_used,0);
  assert.equal((await call('download',{id})).status,200);
  await json('delete',{id,version:(await read()).version},session);
  assert.equal((await call('download',{id})).status,404);
+ // A batch can share one code while each resource has its own allowance.
+ const batch={...create,published:true,download_limit:'1'};
+ const one=await json('save',batch,session),two=await json('save',batch,session);
+ for(const item of [one,two]){
+  const args={id:item.id,pass:form.pass};
+  assert.equal((await call('download',args)).status,200);
+  assert.equal((await call('download',args)).status,410);
+ }
  await json('logout',{},session);
  assert.equal((await call('manage',{},session)).status,401);
 });

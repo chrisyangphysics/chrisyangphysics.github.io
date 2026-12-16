@@ -56,8 +56,13 @@
  </div>
  <label>下载权限<select name="access"><option value="blocked">封锁下载（不分发口令）</option><option value="locked">口令下载</option><option value="open">公开下载</option></select></label>
  <label id="lock">下载口令<input name="pass" autocomplete="new-password" type="password" maxlength="128" minlength="8" placeholder="至少 8 位，建议使用随机口令"></label>
+ <div id="quota" hidden>
+  <label>口令下载总次数<input name="download_limit" type="text" inputmode="numeric" pattern="[1-9][0-9]{0,9}" maxlength="10" placeholder="留空不限次，例如填 5" aria-describedby="usage quotaNote"></label>
+  <p id="usage"></p>
+  <p id="quotaNote">每份资料单独计数，所有人共用。服务器发放文件时扣 1 次，输错不扣。改上限保留已用次数，换新口令或取消限次会清零。</p>
+ </div>
  <p role="status" id="progress"></p>
  <div class="bar actions"><button id="draft" value="false">保存草稿</button><button class="primary" value="true" id="publish">发布资料</button></div>
 </form></dialog>
-<script src="../library-api.js?v=3"></script><script src="admin.js?v=5"></script>
+<script src="../library-api.js?v=3"></script><script src="admin.js?v=6"></script>
 </html>

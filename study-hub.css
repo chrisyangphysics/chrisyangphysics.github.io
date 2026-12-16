@@ -37,9 +37,13 @@ html:has(dialog[open]){overflow:hidden}
 #accessFile{font-size:26px;margin:18px 0;overflow-wrap:anywhere}
 #accessForm label:not([hidden]){display:block;padding:10px 0;cursor:pointer}
 #accessForm input{accent-color:var(--teal)}
-#accessPass,#accessSave{display:block;width:100%;font:inherit;border-radius:8px;border:1px solid var(--line);padding:12px;margin-top:8px;color:var(--ink);background:var(--bg)}
+#accessPass,#accessLimit,#accessSave{display:block;width:100%;font:inherit;border-radius:8px;border:1px solid var(--line);padding:12px;margin-top:8px;color:var(--ink);background:var(--bg)}
 #accessSave{background:#066d61;color:white;margin-top:20px}
-#accessHint{font-size:14px;color:var(--dim)}
+#accessHint,#accessNote,#accessUsage{font-size:14px;color:var(--dim);line-height:1.55}
+#accessQuota{margin:12px 0;padding:0 14px 12px;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+#accessUsage{font-weight:600;color:var(--teal);margin:0 0 5px}
+#accessNote{margin:0}
+#accessPanel{max-height:92dvh;overflow:auto}
 #accessError{color:var(--accent)}
 @media(max-width:760px){
  .managedRow{display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding-bottom:12px}

@@ -20,9 +20,11 @@ function str(v,n,optional=false){
  if(typeof v!=='string'||v.trim().length>n||(!optional&&!v.trim())||/[\x00-\x1f]/.test(v))fail(400,'请检查资料名称、章节和分类');
  return v.trim();
 }
+const exhausted=r=>r.access==='locked'&&r.download_limit!=null&&r.code_used>=r.download_limit;
+const noUses=()=>fail(410,'这份资料的口令下载次数已用完，请联系老师。');
 function expose(r,admin){
  const {id,title,subject,stage,chapter,kind,access,size,ext}=r;
- return {id,title,subject,stage,chapter,kind,access,size,ext,...(admin?{published:r.published,count:r.count,version:r.version}:{})};
+ return {id,title,subject,stage,chapter,kind,access,size,ext,...(admin?{published:r.published,count:r.count,version:r.version,download_limit:r.download_limit??null,code_used:r.code_used??0}:{})};
 }
 function validateFile(file){
  const ext=file.name.split('.').pop().toLowerCase();
@@ -38,6 +40,7 @@ export function library(db,origin){
   const code=form.get('pass')||'';
   if(typeof code!=='string'||code.length>128)fail(400,'口令过长');
   const bearer=req.headers.get('authorization')?.replace(/^Bearer /,'');
+  if(action==='capabilities')return Response.json({downloadLimits:true});
   if(action==='list')return Response.json((await db.list(false)).map(r=>expose(r,false)));
   if(action==='login'){
    if(!await db.allow('login',12))fail(429,'登录尝试过多，请稍后再试');
@@ -56,9 +59,15 @@ export function library(db,origin){
    if(old.access==='locked'){
     if(!await db.allow('file-'+id,30))fail(429,'尝试次数过多，请稍后再试');
     if(!await matches(code,old.secret))fail(403,'口令不正确，请重新输入');
+    if(exhausted(old))noUses();
    }
    const data=await db.read(old.object);
-   if(!data||!await db.bump(id,old.version))fail(409,'资料已更新，请刷新后重试');
+   if(!data)fail(503,'暂时无法读取资料，请稍后重试');
+   if(!await db.bump(id,old.version)){
+    const latest=await db.get(id);
+    if(latest?.version===old.version&&exhausted(latest))noUses();
+    fail(409,'资料已更新，请刷新后重试');
+   }
    return new Response(data,{headers:{'Content-Type':'application/octet-stream','Content-Disposition':'attachment; filename="resource.'+old.ext+'"'}});
   }
   if(old&&old.version!==form.get('version'))fail(409,'资料已更新，请刷新后重试');
@@ -83,8 +92,18 @@ export function library(db,origin){
     !['Notes','Slides','Worksheet','Answers','Other'].includes(row.kind)||!['locked','open'].includes(row.access))fail(400,'分类或权限无效');
   if(row.access==='locked'){
    if(code&&code.trim().length<8)fail(400,'口令至少 8 位');
-   row.secret=code?await digest(code):old?.secret;
+   const raw=form.get('download_limit');
+   if(raw!==null&&raw!==''&&(typeof raw!=='string'||!(/^[1-9][0-9]{0,9}$/).test(raw)||Number(raw)>2147483647))
+    fail(400,'下载次数请填正整数，留空表示不限次');
+   row.download_limit=raw===null?(old?.download_limit??null):raw?Number(raw):null;
+   const replace=code&&!await matches(code,old?.secret);
+   row.secret=replace?await digest(code):old?.secret;
    if(!row.secret)fail(400,'请设置下载口令');
+   // Never overwrite a concurrent download with an earlier usage snapshot.
+   if(replace||row.download_limit==null||old?.download_limit==null)row.code_used=0;
+  }else{
+   row.download_limit=null;
+   row.code_used=0;
   }
   if(file){
    const head=Array.from(new Uint8Array(await file.slice(0,5).arrayBuffer()));

@@ -6,6 +6,7 @@
  const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  const tr=(en,zh)=>root.classList.contains('en')?en:zh;
  let selected;
+ const limit=$('accessLimit');
  const panel=$('accessPanel'),settings=$('accessForm'),pass=$('accessPass'),save=$('accessSave');
  let editing=null,revision=0;
  function notice(message=''){
@@ -58,6 +59,11 @@
  function mode(){
   const lock=settings.elements.mode.value==='locked',wasLocked=editing.access==='locked';
   $('accessSecret').hidden=pass.disabled=!lock;
+  $('accessQuota').hidden=limit.disabled=!lock;
+  limit.placeholder=tr('Blank for unlimited, e.g. 5','留空不限次，例如填 5');
+  const cap=editing.download_limit,used=editing.code_used||0;
+  $('accessUsage').textContent=cap?tr('Currently used '+used+' of '+cap+' · '+Math.max(0,cap-used)+' left','当前已用 '+used+' / '+cap+' 次，剩余 '+Math.max(0,cap-used)+' 次。'):tr('Currently unlimited','当前不限次');
+  $('accessNote').textContent=tr('Shared by everyone for this file. Each file issued counts once. Changing the limit keeps usage. A new code or removing the limit resets it.','所有人共用本资料的次数。服务器发放文件时扣 1 次，输错不扣。改上限保留已用次数，换新口令或取消限次会清零。');
   pass.required=lock&&!wasLocked;
   if(!lock)pass.value='';
   $('accessHint').textContent=lock?(wasLocked?
@@ -70,6 +76,7 @@
   const id=e.target.closest('[data-settings]')?.dataset.settings;
   if(!api.manager||!files.has(id))return;
   editing=files.get(id);settings.reset();
+  limit.value=editing.download_limit??'';
   $('accessFile').textContent=editing.title;
   $('accessError').textContent='';
   settings.elements.mode.value=editing.access;mode();panel.showModal();
@@ -84,7 +91,7 @@
   const {id,title,version,subject,stage,chapter,kind}=item;
   save.disabled=true;panel.querySelector('[data-dismiss]').disabled=true;
   try{
-   await api.call('save',{id,title,version,subject,stage,chapter,kind,published:true,access,pass:pass.value});
+   await api.call('save',{id,title,version,subject,stage,chapter,kind,published:true,access,pass:pass.value,download_limit:access==='locked'?limit.value:''});
    panel.close();
    notice(title+tr(' · Download requirements updated',' · 下载要求已更新'));
    await loadFiles();
@@ -118,9 +125,13 @@
    a.download=file.title.replace(/[\\/:*?"<>|\u202a-\u202e]/g,'_')+'.'+file.ext;
    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
    gate.close();
+   if(api.manager)loadFiles();
   }catch(err){
    if(selected===file){
-    if(err.status===403&&input.disabled){
+    if(err.status===410){
+     msg.textContent=tr('This code has reached its download limit. Please contact your teacher.',err.message);
+     if(api.manager)loadFiles();
+    }else if(err.status===403&&input.disabled){
      input.disabled=$('gateCode').hidden=false;
      msg.textContent=tr('A code is now required.','下载要求已更新，请输入口令。');
      input.focus();loadFiles();

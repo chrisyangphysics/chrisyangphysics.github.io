@@ -49,7 +49,7 @@ const db={
  async list(admin:boolean){
   const all=[];
   for(let start=0;;start+=100){
-   const query=items().select('id,title,subject,stage,chapter,kind,access,size,ext,published,count,version')
+   const query=items().select('id,title,subject,stage,chapter,kind,access,size,ext,published,count,version,download_limit,code_used')
      .order('created_at',{ascending:false}).order('id').range(start,start+99);
    const page=unwrap(await (admin?query:query.eq('published',true)))!;
    all.push(...page);
@@ -57,7 +57,7 @@ const db={
   }
  },
  async get(id:string){return unwrap(await items().select().eq('id',id).maybeSingle())},
- async save(row:Record<string,string>,version?:string){
+ async save(row:Record<string,unknown>&{id:string},version?:string){
   const query=version?items().update(row).eq('id',row.id).eq('version',version):items().insert(row);
   return unwrap(await query.select('id').maybeSingle());
  },

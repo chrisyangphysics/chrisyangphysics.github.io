@@ -54,7 +54,7 @@ function render(){
  const list=el('items');list.replaceChildren();
  for(const r of rows){
   const status=r.published?r.access:'draft';
-  const details=[subjects[r.subject],r.stage.toUpperCase(),r.chapter,r.kind,r.ext.toUpperCase(),Math.ceil(r.size/1024)+' KB',r.count+' 次授权'].filter(Boolean).join(' · ');
+  const details=[subjects[r.subject],r.stage.toUpperCase(),r.chapter,r.kind,r.ext.toUpperCase(),Math.ceil(r.size/1024)+' KB',r.count+' 次授权',r.download_limit?'口令已用 '+r.code_used+' / '+r.download_limit+' 次，剩余 '+Math.max(0,r.download_limit-r.code_used)+' 次':''].filter(Boolean).join(' · ');
   if((scope&&status!==scope)||!(r.title+' '+details).toLowerCase().includes(filter))continue;
   const entry=node('article','','entry'),info=node('div','');
   info.append(node('strong',r.title),node('p',details));
@@ -77,6 +77,7 @@ el('newFile').onclick=()=>openForm(null);
 function permission(){
  const locked=fields.access.value==='locked';
  el('lock').hidden=fields.pass.disabled=!locked;
+ el('quota').hidden=fields.download_limit.disabled=!locked;
  const keep=editing?.access==='locked';
  fields.pass.required=locked&&!keep;
  fields.pass.placeholder=keep?'留空沿用原口令，输入新口令即可更换':'至少 8 位，建议使用随机口令';
@@ -90,6 +91,8 @@ function openForm(r){
  el('fileLabel').textContent=r?'当前 '+r.ext.toUpperCase()+' · 选择新文件可替换':'＋ 拖动文件到这里，或点击选择';
  fields.title.disabled=false;fields.subject.value='1';
  if(r)for(const key of ['title','subject','stage','chapter','kind','access'])fields[key].value=r[key];
+ fields.download_limit.value=r?.download_limit??'';
+ el('usage').textContent=r?.download_limit?'当前已用 '+r.code_used+' / '+r.download_limit+' 次，剩余 '+Math.max(0,r.download_limit-r.code_used)+' 次。':'';
  el('publish').textContent=r?.published?'保存更改':'发布资料';
  el('draft').textContent=r?.published?'下架为草稿':'保存草稿';
  permission();panel.showModal();

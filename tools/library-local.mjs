@@ -13,6 +13,8 @@ mkdirSync(dir,{recursive:true,mode:0o700});
 const port=Number(process.env.PORT||4326),host='127.0.0.1:'+port,origin='http://'+host;
 const sql=new DatabaseSync(join(dir,'private.sqlite'));
 sql.exec('CREATE TABLE IF NOT EXISTS files (id TEXT PRIMARY KEY, data BLOB); CREATE TABLE IF NOT EXISTS items (id TEXT PRIMARY KEY, version TEXT, meta TEXT,count INTEGER DEFAULT 0); CREATE TABLE IF NOT EXISTS owner (hash TEXT)');
+if(!sql.prepare('pragma table_info(items)').all().some(col=>col.name==='code_used'))
+ sql.exec('alter table items add column code_used integer not null default 0');
 const owner=sql.prepare('select hash from owner').get();
 if(!owner){
  const pass=token().slice(0,24);
@@ -20,7 +22,7 @@ if(!owner){
  sql.prepare('insert into owner values (?)').run(await digest(pass));
 }
 const hash=sql.prepare('select hash from owner').get().hash;
-const parse=r=>r&&({...JSON.parse(r.meta),count:r.count});
+const parse=r=>r&&({...JSON.parse(r.meta),count:r.count,code_used:r.code_used});
 const limits=new Map(),sessions=new Map();
 const api=library({
  allow(key,n){
@@ -36,9 +38,12 @@ const api=library({
  logout:s=>sessions.delete(s),
  list:admin=>sql.prepare('select * from items order by rowid desc').all().map(parse).filter(r=>admin||r.published),
  get:id=>parse(sql.prepare('select * from items where id=?').get(id)),
- save:(r,v)=>v?sql.prepare('update items set version=?,meta=? where id=? and version=?').run(r.version,JSON.stringify(r),r.id,v).changes:sql.prepare('insert into items(id,version,meta) values(?,?,?)').run(r.id,r.version,JSON.stringify(r)).changes,
+ save:({code_used,...r},v)=>v?sql.prepare('update items set version=?,meta=?,code_used=coalesce(?,code_used) where id=? and version=?').run(r.version,JSON.stringify(r),code_used??null,r.id,v).changes:sql.prepare('insert into items(id,version,meta) values(?,?,?)').run(r.id,r.version,JSON.stringify(r)).changes,
  remove:(id,v)=>sql.prepare('delete from items where id=? and version=?').run(id,v).changes,
- bump:(id,v)=>sql.prepare('update items set count=count+1 where id=? and version=?').run(id,v).changes,
+ bump:(id,v)=>sql.prepare(`update items set count=count+1,
+  code_used=code_used+(json_extract(meta,'$.download_limit') is not null)
+  where id=? and version=? and json_extract(meta,'$.published')
+  and (json_extract(meta,'$.download_limit') is null or code_used<json_extract(meta,'$.download_limit'))`).run(id,v).changes,
  read:key=>sql.prepare('select data from files where id=?').get(key)?.data,
  write:async(key,file)=>sql.prepare('insert into files values (?,?)').run(key,new Uint8Array(await file.arrayBuffer())),
  erase:key=>sql.prepare('delete from files where id=?').run(key)
