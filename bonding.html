@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chemical bonding · Chemistry · Chris’s Utopia</title>
+<meta name="description" content="Explore chemical bonding through electron transfer, conductivity, ion charges, metallic bonding, dot-and-cross diagrams, 3D structures and VSEPR. 化学键互动实验室">
+<script>
+try{const key='caie.9702.22.',root=document.documentElement;
+root.classList.toggle('dark',localStorage.getItem(key+'theme')==='dark');
+root.classList.toggle('en',localStorage.getItem(key+'zh')==='0')}catch{}
+</script>
+<link rel="stylesheet" href="chemistry.css?v=5">
+<link rel="stylesheet" href="motion.css?v=8">
+<link rel="stylesheet" href="bonding.css?v=1">
+<script defer src="site-stats.js?v=2"></script>
+</head>
+<body>
+<a class="skip" href="#lesson">Skip to content</a>
+<header class="course-bar" data-topic="chemistry"></header>
+<main class="wrap" id="lesson" tabindex="-1">
+  <div class="bond-heading">
+    <div class="kicker"><a href="index.html#labs-chemistry">← Chemistry labs <span class="cn">化学实验室</span></a></div>
+    <h1>Chemical bonding <span class="cn">化学键</span></h1>
+  </div>
+  <nav id="bond-index" aria-label="Bonding experiments"></nav>
+  <section class="bond-work" aria-labelledby="experiment">
+    <div class="model-column">
+      <div class="instrument">
+        <div class="bench-bar">
+          <span id="plate"></span>
+          <div><button id="playback" type="button" hidden></button><button id="reset" type="button">↺ Reset <span class="cn">重置</span></button></div>
+        </div>
+        <div id="stage"></div>
+        <div id="caption" class="block"></div>
+      </div>
+      <div class="crosslink" id="related"></div>
+    </div>
+    <aside class="sheet" id="console">
+      <h2 id="experiment"></h2>
+      <div id="controls"></div>
+      <section id="notes" aria-live="polite"></section>
+    </aside>
+  </section>
+  <nav class="pageTurn" aria-label="Browse experiments"><a id="back"></a><span id="progress"></span><a id="next"></a></nav>
+  <details class="sources">
+    <summary>Model notes &amp; sources <span class="cn">模型说明与参考资料</span></summary>
+    <p>Spatial arrangements, particle sizes, paths and timing are schematic. Dot-and-cross diagrams track electron origin. Charges in a formula unit balance, while the solid lattice extends in three dimensions.<span class="cn">空间布局、粒子大小、运动路径与时间均为教学示意。点叉区分电子来源。离子化合物的化学式表示最简离子比，固体晶格向三维空间延伸。</span></p>
+    <a href="https://www.cambridgeinternational.org/Images/664563-2025-2027-syllabus.pdf">Cambridge 9701 · Chemical bonding</a>
+    <a href="https://cccbdb.nist.gov/expgeom2x.asp?casno=7446095">NIST · SO₂ geometry</a>
+    <a href="https://www.chemguide.co.uk/atoms/bonding/dative.html">Chemguide · Coordinate bonding</a>
+  </details>
+  <noscript>Enable JavaScript to view this lab. 请启用 JavaScript 查看实验。</noscript>
+</main>
+<footer><div class="wrap"><span>Chris’s Utopia &nbsp;/&nbsp; Chemistry</span><a href="privacy.html">Privacy <span class="cn">隐私说明</span></a></div></footer>
+<script src="motion.js?v=9"></script>
+<script src="bonding.js?v=1"></script>
+<script src="bond-pairs.js?v=1"></script>
+<script src="bond-networks.js?v=1"></script>
+<script src="bond-shapes.js?v=1"></script>
+<script>Bond.start()</script>
+</body>
+</html>

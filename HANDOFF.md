@@ -105,3 +105,9 @@ python3 -m http.server 8000 --bind 127.0.0.1
 - 从 `daa28a2` 开始，分支 `task/nacl-brittleness`。化学实验室的原模型可从 [NaCl lattice](https://chrisyangphysics.github.io/#labs-chemistry-nacl) 直接打开。`index.html` 负责共用弹窗和播放循环，`study-hub.js` 负责路由和搜索，`nacl.js`、`nacl.css` 只负责晶格演示。
 - 三维晶格标注一颗 Na⁺ 和一颗 Cl⁻。演示转到前层，两半各错开半个格距，再显示同号离子相斥与裂开。球的大小、连线和位移均为教学示意。
 - 本地 Chrome 检查了 24 种视窗、触屏模拟、完整播放和回看、键盘、语言与主题切换、减少动态效果，以及五科模型切换。复测时通过「脆性」搜索或使用直达链接，确认退出回到化学实验室。
+
+## 2026-12-17 · 化学实验室新增成键与结构
+
+- 基于 `main` 的 `7965e71`，在 `task/bonding-lab` 上开发，按负责人要求直接发布到正式站。可查 [发布提交](https://github.com/chrisyangphysics/chrisyangphysics.github.io/commits/main/bonding.html) 与 [化学实验室](https://chrisyangphysics.github.io/#labs-chemistry)。原讲义未上传。
+- `bonding.html` 与 `bonding.css` 共用布局，`bonding.js` 管理七个直达链接、离子键、导电、命名与金属键。其余模块在 `bond-pairs.js`、`bond-networks.js`、`bond-shapes.js`。对应锚点依次为 `#ionic`、`#current`、`#naming`、`#metal`、`#pairs`、`#networks`、`#shapes`。主页 `index.html` 更新 `study-hub.js` 的缓存版本和目录搜索。`site-stats.js` 沿用现有页面访问统计，不记录作答。
+- 本地 Chrome 检查 320、390、768、900、1280 像素宽度下的七个页面、控件、双语、主题、重置及目录链接。建议后续用手机真机复测三维拖动。动画和粒子模型为教学示意，复测时可用 Al₂O₃ 核对电子转移，用 CuO 和 Cu₂O 核对命名。

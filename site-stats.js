@@ -10,6 +10,7 @@
   // Never forward raw URLs, arbitrary fragments, form values, searches or answers.
   const routes = new Map([
     ['/', ['', 'subjects', 'courses', 'physics', 'chemistry', 'resources']],
+    ['/bonding.html', ['ionic', 'current', 'naming', 'metal', 'pairs', 'networks', 'shapes']],
     ['/chemistry.html', ['', 'shape', 'imf', 'trends', 'water', 'summary']],
     ['/nuclear.html', ['nuclear', 'mass', 'curve', 'random', 'half',
       'workbook-19', 'workbook-22', 'workbook-23', 'cards-19', 'cards-22', 'cards-23']],
