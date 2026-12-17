@@ -46,7 +46,8 @@ const topics={
  23:['Nuclear physics','核物理','nuclear.html#nuclear','nucleus 原子核 放射性 衰变'],
  thermal:['Thermal physics','热物理','',''],
  coreBonds:['Bonding lab','成键与结构','','ionic covalent metallic 化学键'],
- bonding:['Chemical bonding','化学键','','IMF 分子 互动 模型']
+ bonding:['Polarity & properties','极性与物性','','IMF 分子 互动 模型'],
+ chemPractice:['Chemistry practice','化学练习','','naming ionic practice 离子 命名 练习']
 };
 for(const [en,zh,url,tags] of Object.values(topics)){
  if(url)register(1)('lessons',en,zh,url,'',tags,true)
@@ -75,7 +76,7 @@ for(const [en,zh,url,alias,n] of physicsLabs){
  register(1)('labs',en,zh,url,n,alias+' '+topic+' '+name+(n===19?' Electricity 电学':''))
 }
 const coreBonds=[
- ['Electron transfer','离子键与电子转移','ionic','ionic dot cross shell charge ions NaCl MgCl2 KCl Al2O3 离子 电荷 点叉图 价电子'],
+ ['Electron transfer','离子键与电子转移','ionic','ionic dot cross shell charge ions NaCl MgCl2 KCl MgO Al2O3 离子 电荷 点叉图 价电子'],
  ['Mobile ions','离子导电','current','lattice molten aqueous conductivity NaCl 熔融 水溶液 导电 晶格 固态'],
  ['Names & formulae','离子命名与配平','naming','naming cation anion charges balancing ammonium copper CuO Cu2O 化学式 阴离子 阳离子 配平 原子团 铵根'],
  ['Metallic bonding','金属键与离域电子','metal','electrons deformation conduction malleable ductile lattice 滑动 延展性 导电 金属晶格'],
@@ -84,6 +85,9 @@ const coreBonds=[
  ['VSEPR in 3D','电子域与分子形状','shapes','lone pair angle shape CH4 H2O NH3 BeCl2 BF3 SO2 CO2 PCl5 CH3 孤对电子 键角 分子构型 空间结构 价层电子对互斥']
 ];
 coreBonds.forEach(([en,zh,id,tags])=>register(2)('labs',en,zh,'bonding.html#'+id,'coreBonds','chemical bonding 化学键 互动 实验 '+tags));
+register(2)('labs','Draw ionic diagrams','离子点叉图练习','bonding.html#ionic-practice','chemPractice','ionic ions shells dot cross electron charge NaCl MgCl2 KCl MgO Al2O3 化学键 价电子 电子层 电荷 方括号 作图 练习');
+register(2)('labs','Naming compounds','化合物命名练习','naming.html','chemPractice','names formulae nomenclature molecule molecular ion ionic C1 化学键 分子化合物 离子化合物 化学式 英文名 无机 命名 练习');
+register(2)('labs','Polarity & forces quiz','极性与分子间作用力自测','chemistry.html#summary','chemPractice','forces IMF polarity review 分子 作用力 极性 考点 练习');
 const chem=[
  ['Molecular shape & polarity','分子形状与极性','shape','dipole electronegativity lone pairs 键角 极性 电负性 偶极 孤对电子 H2O CO2 NH3 VSEPR'],
  ['Intermolecular forces','分子间作用力','imf','IMF London dispersion id-id pd-pd 范德华力 接触点 电子数 hydrogen bonding 氢键'],

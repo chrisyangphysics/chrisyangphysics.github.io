@@ -3,7 +3,7 @@ window.Bond.register('pairs', ({stage,controls,note,caption,bi,choose})=>{
   const cyan='#8cf2ec', gold='#ffd28a', violet='#e2b3ff', white='#f4fbff';
   const polar=(r,a)=>[r*Math.cos(a*Math.PI/180),r*Math.sin(a*Math.PI/180)];
   const radius={H:44,Br:64,P:63};
-  const atom=(s,x,y,kind,lone=[])=>({s,x,y,kind,lone,r:radius[s]||55});
+  const atom=(s,x,y,kind,lone=[],r=radius[s]||55)=>({s,x,y,kind,lone,r});
   // In a donor link the last pair in the bond comes entirely from atom i.
   const link=(i,j,n=1,donor=false)=>({i,j,n,donor});
   const star=(core,s,angles,dist,free=[],outer=[],order=1)=>({
@@ -12,14 +12,14 @@ window.Bond.register('pairs', ({stage,controls,note,caption,bi,choose})=>{
   });
   const samples={
     'HCN':{
-      atoms:[atom('H',-74,0,1),atom('C',0,0,0),atom('N',84,0,1,[0])],
+      atoms:[atom('H',-78,0,1),atom('C',0,0,0,[],63),atom('N',84,0,1,[0],63)],
       bonds:[link(0,1),link(1,2,3)],
       tip:['One pair or three?', '一对还是三对？',
         'Both nuclei attract the shared electrons. H shares one pair with C. C and N share three pairs, leaving one lone pair on N.',
         '共价键源于两个原子核对共用电子的静电吸引。H 与 C 共用一对，C 与 N 共用三对，N 上剩一对孤电子。']
     },
     'C₂H₂':{
-      atoms:[atom('H',-116,0,1),atom('C',-42,0,0),atom('C',42,0,1),atom('H',116,0,0)],
+      atoms:[atom('H',-120,0,1),atom('C',-42,0,0,[],63),atom('C',42,0,1,[],63),atom('H',120,0,0)],
       bonds:[link(0,1),link(1,2,3),link(2,3)],
       tip:['Count the C–C pairs','比较碳碳键',
         'In ethyne, each C shares three pairs with the other C and one with H. For comparable carbon bonds, a triple bond is shorter and stronger than a double or single bond.',
@@ -81,7 +81,7 @@ window.Bond.register('pairs', ({stage,controls,note,caption,bi,choose})=>{
         '气相示意中，每个 Al 最初周围有六个电子。两个 AlCl₃ 各有一个 Cl 向另一侧的 Al 提供孤对电子。两个氯桥让两个铝都达到八隅体。']
     },
     'CO':{
-      atoms:[atom('C',-42,0,0,[180]),atom('O',42,0,1,[0])],
+      atoms:[atom('C',-42,0,0,[180],63),atom('O',42,0,1,[0],63)],
       bonds:[link(1,0,3,true)],
       tip:['Three pairs in CO','一氧化碳的三键',
         'In this model two pairs have one electron from each atom. O supplies both electrons of the third pair. C and O each retain one lone pair.',
@@ -106,13 +106,16 @@ window.Bond.register('pairs', ({stage,controls,note,caption,bi,choose})=>{
     const pairs=n-(donor&&!completed?1:0);
     let body='';
     for(let j=0;j<pairs;j++){
-      const donated=hasDonation&&j===pairs-1,y=16*(j-(pairs-1)/2);
+      const donated=hasDonation&&j===pairs-1,slot=j-(pairs-1)/2;
       if(view==='lines'){
         const end=len-23;
-        body+=`<path d="M23 ${y*.6}H${end}${donated?'m-8 -5l8 5-8 5':''}" fill="none" stroke="${donated?violet:white}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+        body+=`<path d="M23 ${slot*9.6}H${end}${donated?'m-8 -5l8 5-8 5':''}" fill="none" stroke="${donated?violet:white}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`;
       }else{
-        if(donated)body+=`<rect x="${m-14}" y="${y-8}" width="28" height="16" rx="8" fill="#c790ff33" stroke="${violet}" stroke-width="1.5"/>`;
-        body+=electron(m-5.9,y,a.kind,theta)+electron(m+5.9,y,donated?a.kind:b.kind,theta);
+        // The local x axis follows the bond. Stack pairs perpendicular to
+        // that axis, centred in the overlap even for unequal shell sizes.
+        const y=slot*(pairs===3?26:28),dy=pairs===1?7.5:6;
+        if(donated)body+=`<rect x="${m-8}" y="${y-dy-7}" width="16" height="${2*dy+14}" rx="8" fill="#c790ff33" stroke="${violet}" stroke-width="1.5"/>`;
+        body+=electron(m,y-dy,a.kind,theta)+electron(m,y+dy,donated?a.kind:b.kind,theta);
       }
     }
     return `<g transform="translate(${a.x} ${a.y}) rotate(${theta})">${body}</g>`;
@@ -174,7 +177,7 @@ window.Bond.register('pairs', ({stage,controls,note,caption,bi,choose})=>{
     const legend=view==='dots'?key(ethyne?180:220,0)+key(ethyne?466:400,1):txt(320,391,donorText(),22);
     const title=labels[step][0];
     stage.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 424" role="img" aria-label="${formula} · ${title}. ${shared} shared pairs. ${free} lone pairs shown." style="width:100%;height:auto;display:block;font-family:Arial,sans-serif;stroke:none;fill:none">
-      ${txt(78,32,formula,27)}${txt(505,32,(step+1)+' / '+(last()+1)+'   '+title,21,'#d2e1ef')}
+      ${txt(78,32,formula,27)}${txt(485,32,(step+1)+' / '+(last()+1)+'   '+title,22,'#d2e1ef')}
       <g transform="translate(320 206) scale(${zoom}) translate(${-(xMax+xMin)/2} ${-(yMax+yMin)/2})">${rings+symbols+dots}</g>
       ${legend}</svg>`;
     caption(`${valence} valence electrons · ${shared} shared pairs and ${free} lone pairs shown.`,`共 ${valence} 个价电子，图中已画 ${shared} 对成键电子、${free} 对孤电子。平面图不表示键角。`);

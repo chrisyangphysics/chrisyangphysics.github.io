@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C1 · Chemical naming · Chris’s Utopia</title>
+<meta name="description" content="Practise names and formulae of ions, ionic compounds and binary molecules. 双语命名规则、离子表和化学式练习。">
+<script>
+try{const k='caie.9702.22.',root=document.documentElement;
+root.classList.toggle('dark',localStorage.getItem(k+'theme')==='dark');
+root.classList.toggle('en',localStorage.getItem(k+'zh')==='0')}catch{}
+</script>
+<link rel="stylesheet" href="chemistry.css?v=5">
+<link rel="stylesheet" href="motion.css?v=8">
+<link rel="stylesheet" href="bonding.css?v=2">
+<link rel="stylesheet" href="chem-lab-nav.css?v=1">
+<link rel="stylesheet" href="naming.css?v=1">
+<script defer src="site-stats.js?v=3"></script>
+</head>
+<body>
+<a class="skip" href="#lesson">Skip to content</a>
+<header class="course-bar" data-topic="chemistry"></header>
+<main class="wrap" id="lesson" tabindex="-1">
+  <div class="bond-heading">
+    <div>
+      <div class="kicker"><a href="index.html#labs-chemistry">← Chemistry labs <span class="cn">化学实验室</span></a></div>
+      <h1>C1 · Chemical naming <span class="cn">化学命名练习</span></h1>
+    </div>
+    <a id="companion" href="bonding.html#naming">Charge balance <span class="cn">电荷配平实验</span> →</a>
+  </div>
+  <div class="nm-groups" role="group" aria-label="Practice topics" id="nm-topics"></div>
+  <div class="nm-work">
+    <section class="instrument" aria-labelledby="nm-question">
+      <div class="nm-top"><span id="nm-index"></span><span id="nm-score"></span></div>
+      <progress id="nm-progress" max="1" value="0" aria-label="Completed questions"></progress>
+      <div id="nm-prompt">
+        <div id="nm-ask"></div>
+        <h2 id="nm-question" aria-live="polite"></h2>
+      </div>
+      <form id="nm-form" autocomplete="off">
+        <div class="nm-entry">
+          <input type="text" id="nm-answer" maxlength="100" required spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="none" aria-labelledby="nm-ask nm-question" aria-describedby="nm-format">
+          <button type="submit" id="nm-check">Check <span class="cn">判分</span></button>
+        </div>
+        <div id="nm-format" class="block"></div>
+      </form>
+      <div id="nm-feedback" aria-live="polite" class="block"></div>
+      <div id="nm-actions">
+        <button id="nm-hint">Hint <span class="cn">提示</span></button>
+        <button id="nm-show">Solution <span class="cn">解析</span></button>
+        <button id="nm-retry">Retry <span class="cn">重做</span></button>
+        <button id="nm-next"></button>
+      </div>
+    </section>
+    <aside class="sheet">
+      <div id="nm-modes" class="nm-groups" role="group" aria-label="Answer direction">
+        <button data-mode="name" aria-pressed="true">CO₂ → Name <span class="cn">写英文名</span></button>
+        <button data-mode="formula" aria-pressed="false">Name → CO₂ <span class="cn">写化学式</span></button>
+      </div>
+      <label for="nm-rule">Practice set <span class="cn">选择规则</span></label>
+      <select id="nm-rule"></select>
+      <div class="nm-rule block" id="nm-tip"></div>
+      <div class="nm-tools">
+        <button id="nm-review"></button>
+        <button id="nm-reset">Restart <span class="cn">重开本组</span></button>
+      </div>
+      <p class="nm-private">Answers stay in this tab. <span class="cn">答题仅在本页处理，刷新后清空。</span></p>
+    </aside>
+  </div>
+  <section class="nm-reference" aria-label="Study resources">
+    <details class="detail" open><summary>Rules &amp; examples <span class="cn">命名规则与实例</span></summary><div id="nm-rules"></div></details>
+    <details class="detail"><summary>Ion reference <span class="cn">常见离子表</span></summary>
+      <p>★ Cambridge 9701 §2.3 recall list. Select any entry to practise it. <span class="cn">星号标记大纲明确列出的九种离子，点选任意一项可直接练习。</span></p>
+      <div id="nm-ions"></div>
+    </details>
+    <details class="detail"><summary>Number prefixes <span class="cn">数词前缀速查</span></summary>
+      <div id="nm-prefixes"></div>
+      <p>Use the actual atom counts. N₂O₄ is dinitrogen tetroxide, while NO₂ is nitrogen dioxide. <span class="cn">分子式保留实际原子数。四氧化二氮与二氧化氮是两种不同的分子。</span></p>
+    </details>
+    <details class="detail"><summary>Scope &amp; sources <span class="cn">课程范围与参考资料</span></summary>
+      <p>C1 is a lesson label. Foundations draw on Cambridge IGCSE 0620 and AS 9701. Extra examples extend the naming patterns. This is a practice collection for common inorganic species. <span class="cn">C1 为本站课题标签。基础部分参考剑桥 IG 与 AS，拓展部分用于迁移练习。内容聚焦常见无机物，不涵盖有机物及配合物系统命名。</span></p>
+      <p>Cambridge uses sulfur and sulfate. Equivalent traditional spellings are accepted here. <span class="cn">剑桥试卷使用 sulfur、sulfate 等拼法。本站兼收传统拼写。</span></p>
+      <ul>
+        <li><a href="https://www.cambridgeinternational.org/Images/697205-2026-2028-syllabus.pdf#page=15">Cambridge 0620 · 2026–28 · Formulae &amp; oxidation numbers</a></li>
+        <li><a href="https://www.cambridgeinternational.org/Images/664563-2025-2027-syllabus.pdf#page=18">Cambridge 9701 · 2025–27 · §2.3 Formulas</a></li>
+        <li><a href="https://openstax.org/books/chemistry-2e/pages/2-7-chemical-nomenclature">OpenStax Chemistry 2e · §2.7 Chemical Nomenclature</a></li>
+      </ul>
+    </details>
+    <p><a href="bonding.html#naming">Explore charge balance <span class="cn">回到电荷平衡实验</span> ↗</a></p>
+  </section>
+  <noscript>Enable JavaScript to practise. 请启用 JavaScript。</noscript>
+</main>
+<footer><div class="wrap"><span>Chris’s Utopia &nbsp;/&nbsp; Chemistry</span><a href="privacy.html">Privacy <span class="cn">隐私说明</span></a></div></footer>
+<script src="motion.js?v=10"></script>
+<script src="chem-lab-nav.js?v=1"></script>
+<script src="naming.js?v=1"></script>
+</body>
+</html>

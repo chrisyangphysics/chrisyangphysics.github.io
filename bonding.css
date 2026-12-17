@@ -1,15 +1,10 @@
 /* Chemistry's course navigation and colours are shared with chemistry.html. */
-.bond-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:28px 0 22px}
-.bond-heading h1{margin:0;font-size:clamp(32px,3.45vw,47px)}
-.bond-heading .kicker{order:2}.bond-heading .cn{opacity:1}
-#options>div{grid-column:1/-1}
-#bond-index{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:20px}
-#bond-index a{padding:10px 5px;border:1px solid var(--line);border-radius:11px;text-align:center;background:var(--paper);font-size:14px;font-weight:600;display:flex;flex-wrap:wrap;gap:1px 5px;justify-content:center;align-content:center;align-items:baseline}
-#bond-index .cn{width:100%;font-size:13px}
-#bond-index b{font:12px var(--mono);color:var(--teal)}
-#bond-index [aria-current]{background:var(--teal);color:var(--paper);border-color:var(--teal)}
-#bond-index [aria-current] b{color:inherit}
-#bond-index a:hover{border-color:var(--teal)}
+.bond-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:24px 0 20px}
+.bond-heading h1{margin:8px 0 0;font-size:clamp(34px,3.35vw,47px)}
+.bond-heading .cn{opacity:1}
+#companion{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:100px;background:var(--teal);color:var(--paper);font-weight:600;font-size:15px}
+#companion:hover{box-shadow:0 4px 15px #16463926}
+#companion [aria-hidden]{font-size:20px;line-height:1}
 .bond-work{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(352px,1fr);gap:20px;align-items:start}
 .model-column{min-width:0;position:sticky;top:93px}
 .instrument{border-radius:20px;isolation:isolate;overflow:hidden;position:relative;background:radial-gradient(ellipse at 48% 44%,#183b50,#0a2135 65%,#071b2b);color:#f4fbff;box-shadow:0 6px 22px #081b2910;color-scheme:dark}
@@ -27,8 +22,6 @@
 #stage:focus-within{outline:2px solid #a1f5ea;outline-offset:-3px}
 #stage svg :is(path,line,rect,ellipse,circle)[stroke]{stroke-linejoin:round;stroke-linecap:round}
 #console{padding:clamp(17px,1.8vw,26px)}
-#console h2{font-size:clamp(25px,2vw,31px);margin-bottom:20px}
-#console h2 .cn{font-size:16px;margin:5px 0 0;display:block}
 #controls{display:grid;gap:15px;font-size:15px;min-width:0}
 #controls>*{min-width:0}
 #controls .actions,.bond-opts{display:flex;flex-wrap:wrap;gap:6px}
@@ -57,7 +50,7 @@
 .bond-mark{font:500 22px var(--display);color:var(--teal);display:block}
 #legend{font-size:13px;color:var(--dim)}
 @media(max-width:1010px){
- #bond-index a{font-size:13px}#bond-index b{display:none}
+
  .bond-work{gap:12px;grid-template-columns:minmax(0,1.45fr) minmax(316px,1fr)}
  .bench-bar{padding:12px 13px 0}
 }
@@ -65,13 +58,12 @@
 @media(max-width:805px){
  .bond-work{display:flex;flex-direction:column;align-items:stretch}
  .model-column{position:static;display:contents}.instrument{order:0}.crosslink{order:2;padding-top:4px}#console{order:1}
- #bond-index{grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:12px}
- #bond-index a{padding:6px 2px;min-height:41px}#bond-index .cn{font-size:12px}
+ .bond-heading h1 .cn{display:block;margin:5px 0 0;font-size:17px}
+ #companion{padding:9px 14px;font-size:14px}
  .bond-heading{margin:16px 0 12px}.bond-heading .kicker{font-size:11px;letter-spacing:.7px;order:0}
  .bond-heading h1{font-size:31px}
  #caption{font-size:13px;padding:7px 15px 13px}
  #controls button,.instrument button{min-height:40px}
- #console h2{margin-bottom:14px}#console h2 .cn{display:inline-block;margin-left:7px}
  #controls{gap:12px}
 }
 @media(max-width:490px){
@@ -79,10 +71,23 @@
  .instrument button{padding:5px 9px;font-size:12px;min-height:35px}
  .bench-bar{padding:10px 10px 3px}
  .instrument{border-radius:15px}
- #bond-index a{font-size:12px;overflow-wrap:anywhere}
+
  #controls button{font-size:14px;padding:8px}
- #bond-index .cn{font-size:11.5px}
+
  .bond-heading .kicker{width:100%}
 }
-@media(max-width:365px){.bench-bar button .cn{display:none}#bond-index a{font-size:11px}#console{padding:13px}}
-@media(prefers-reduced-motion:reduce){#controls button,#bond-index a{transition:none}}
+@media(max-width:365px){.bench-bar button .cn{display:none}#console{padding:13px}}
+@media(prefers-reduced-motion:reduce){#controls button,#companion{transition:none}}
+@media(min-width:806px) and (max-width:1100px){
+ .bond-heading h1 .cn{display:block;margin:6px 0 0;font-size:19px}
+}
+@media(max-width:490px){
+ .bond-heading{margin-top:14px;gap:10px}
+ .bond-heading h1{font-size:29px}
+ .bond-heading h1 .cn{font-size:15px;white-space:normal}
+ #companion{padding:8px 14px;min-height:40px}
+}
+.flow-indicator{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-weight:600}
+.flow-indicator:before{content:'';display:inline-block;vertical-align:.03em;width:10px;height:10px;border-radius:50%;margin-right:7px;background:var(--sub)}
+.flow-indicator[data-lit=true]:before{background:#ffdf69;box-shadow:0 0 0 1px #ae7522,0 0 8px #ffcd4a}
+@media(min-width:806px){.model-column:has(.ion-tray){position:static}}

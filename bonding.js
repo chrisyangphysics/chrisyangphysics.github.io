@@ -1,13 +1,13 @@
 /* Independent lab views share one navigation, clock and language preference. */
 window.Bond=(()=>{
   'use strict';
-  const chapters=[
+  const experiments=[
     ['ionic','Ions','离子键','Electron transfer','离子键与电子转移','NaCl lattice · Brittle fracture','氯化钠晶格与脆裂','index.html#labs-chemistry-nacl'],
     ['current','Conduction','导电','Mobile ions','离子导电','Water as a solvent','水与溶解性','chemistry.html#water'],
     ['naming','Formulae','化学式','Names & charges','离子命名与电荷平衡','Electron transfer','电子转移','#ionic'],
     ['metal','Metals','金属键','Metallic bonding','金属键与离域电子','Compare ionic conduction','对比离子导电','#current'],
     ['pairs','Sharing','共价键','Shared pairs','共价键与配位键','Bond polarity','键的极性','chemistry.html#shape'],
-    ['networks','Structures','晶体结构','Covalent structures','巨型共价结构与简单分子','Intermolecular forces','分子间作用力','chemistry.html#imf'],
+    ['networks','Structures','共价结构','Covalent structures','巨型共价结构与简单分子','Intermolecular forces','分子间作用力','chemistry.html#imf'],
     ['shapes','VSEPR','分子形状','Molecular shapes','电子域与分子形状','Molecular polarity','分子极性','chemistry.html#shape']
   ];
   const get=id=>document.getElementById(id),root=document.documentElement;
@@ -29,7 +29,7 @@ window.Bond=(()=>{
   const note=(en,zh,a,b)=>get('notes').innerHTML='<strong>'+bi(en,zh)+'</strong><p>'+bi(a,b)+'</p>';
   const caption=(en,zh)=>get('caption').innerHTML=bi(en,zh);
   let frame,dispose,setNav,request=0,then=0,paused=quietMotion.matches;
-  const play=get('playback');
+  const play=get('playback'),scratch={};
   function tick(time){
     request=0;
     if((paused&&stage.dataset.scene!=='ionic')||document.hidden||!frame)return;
@@ -50,33 +50,44 @@ window.Bond=(()=>{
   }
   function setPref(key,val){try{localStorage.setItem('caie.9702.22.'+key,val)}catch{}prefs()}
   function mount(){
-    const idx=Math.max(0,chapters.findIndex(c=>c[0]===location.hash.slice(1)));
-    const [slug,a,b,title,zh,enLink,zhLink,url]=chapters[idx];
+    const practice=location.hash==='#ionic-practice';
+    const idx=practice?0:Math.max(0,experiments.findIndex(c=>c[0]===location.hash.slice(1)));
+    const [slug,a,,title,zh,enLink,zhLink,url]=experiments[idx];
     if(typeof dispose==='function')dispose();
+    if(stage.dataset.scene!==slug)paused=quietMotion.matches;
     frame=null;dispose=null;schedule();
     stage.dataset.scene=slug;stage.replaceChildren();controls.replaceChildren();
     get('notes').replaceChildren();get('caption').replaceChildren();
-    setNav('chemistry',slug);
-    document.title=title+' · Chemistry · Chris’s Utopia';
-    [...get('bond-index').children].forEach((el,i)=>i===idx?el.setAttribute('aria-current','page'):el.removeAttribute('aria-current'));
-    get('plate').textContent='0'+(idx+1)+' / '+a;
-    get('experiment').innerHTML=bi(title,zh);
+    setNav('chemistry',practice?'ionic-practice':slug);
+    const name=practice?'Draw ionic diagrams':title;
+    document.title=name+' · Chemistry · Chris’s Utopia';
+    get('reset').hidden=practice;
+    get('plate').textContent=practice?'Ions / Practice':'Bonding / '+a;
+    get('experiment').innerHTML=bi(name,practice?'离子点叉图练习':zh);
+    const companion=get('companion');
+    companion.hidden=!['ionic','naming'].includes(slug);
+    if(!companion.hidden){
+      companion.href=practice?'#ionic':slug==='ionic'?'#ionic-practice':'naming.html';
+      companion.innerHTML=(practice?bi('Back to demo','返回演示'):slug==='ionic'?bi('Draw your own','绘图练习'):bi('Naming practice','命名练习'))+' <span aria-hidden="true">→</span>';
+    }
     get('related').innerHTML='<span>'+bi('Explore further','相关实验')+'</span><a href="'+url+'">'+bi(enLink,zhLink)+' ↗</a>';
     for(const [id,dir] of [['back',-1],['next',1]]){
-      const row=chapters[idx+dir],link=get(id);
+      const row=experiments[idx+dir],link=get(id);
       link.href=row?'#'+row[0]:'index.html#labs-chemistry';
       link.innerHTML=(dir<0?'← ':'')+(row?bi(row[1],row[2]):bi('Labs','实验室'))+(dir>0?' →':'');
     }
-    get('progress').textContent=(idx+1)+' / '+chapters.length;
-    dispose=scenes.get(slug)({stage,controls,note,caption,bi,choose,onFrame:fn=>{frame=fn;schedule()}});
+    get('progress').textContent=practice?'':(idx+1)+' / '+experiments.length;
+    dispose=scenes.get(slug)({stage,controls,scratch,note,caption,bi,choose,onFrame:fn=>{frame=fn;schedule()}});
   }
   function start(){
-    const links=chapters.map(([id,en,zh],i)=>'<a href="#'+id+'"><b>0'+(i+1)+'</b>'+bi(en,zh)+'</a>').join('');
-    setNav=mountCourseNav('chemistry','<div>'+links+'<a href="chemistry.html#shape">'+bi('Polarity & intermolecular forces','极性与分子间作用力')+' ↗</a></div>');
-    get('bond-index').innerHTML=links;
+    setNav=mountChemLabs('bonding.html');
+    document.querySelector('.skip').onclick=e=>{e.preventDefault();get('lesson').focus()};
     get('lang').onclick=()=>setPref('zh',root.classList.toggle('en')?'0':'1');
     get('theme').onclick=()=>setPref('theme',root.classList.toggle('dark')?'dark':'light');
-    get('reset').onclick=mount;
+    get('reset').onclick=()=>{
+      if(stage.dataset.scene==='ionic')scratch.formula=0;
+      mount();
+    };
     play.onclick=()=>{paused=!paused;schedule()};
     quietMotion.addEventListener('change',()=>{paused=quietMotion.matches;schedule()});
     document.addEventListener('visibilitychange',schedule);
@@ -90,11 +101,8 @@ window.Bond=(()=>{
   'use strict';
   const coral='#ffc285',aqua='#76efdd',ice='#aadeff',white='#f5fbff';
   const text=(x,y,s,size=22,c=white,wt=500)=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="middle" fill="'+c+'" font-weight="'+wt+'">'+s+'</text>';
-  const circle=(x,y,r,fill,stroke='none',w=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"/>';
   const path=(d,c,w=2)=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="none"/>';
-  const cross=(x,y,r=5.5)=>path('M'+(x-r)+' '+(y-r)+'l'+2*r+' '+2*r+'m0 -'+2*r+'l-'+2*r+' '+2*r,coral,3.5);
   const svg=(s,label,height=402)=>'<svg viewBox="0 0 640 '+height+'" role="img" aria-label="'+label+'" xmlns="http://www.w3.org/2000/svg">'+s+'</svg>';
-  const clamp=v=>Math.max(0,Math.min(1,v));
   const q=n=>n===0?'':(['','','²','³'][Math.abs(n)]+(n>0?'⁺':'⁻'));
   const sub=n=>n>1?'₀₁₂₃₄₅₆₇₈₉'[n]:'';
   const add=(p,css,s='')=>{const box=document.createElement('div');box.className=css;box.innerHTML=s;p.append(box);return box};
@@ -102,179 +110,177 @@ window.Bond=(()=>{
     const el=add(parent,'','<label><span class="readline"><span>'+bi(en,zh)+'</span><output></output></span><input type="range" min="0" max="'+max+'" value="'+value+'"></label>');
     return [el.querySelector('input'),el.querySelector('output')];
   };
-  Bond.register('ionic',({stage,controls,note,bi,choose,caption,onFrame})=>{
-    // A separate transfer button starts or stops the finite electron-transfer sequence.
-    const salts={
-      NaCl:['Na',1,'Cl',1,'2,8,1','2,8,7'],
-      'MgCl₂':['Mg',2,'Cl',1,'2,8,2','2,8,7'],
-      KCl:['K',1,'Cl',1,'2,8,8,1','2,8,7'],
-      'Al₂O₃':['Al',3,'O',2,'2,8,3','2,6']
-    };
-    let formula='NaCl',progress=1,running=false;
-    choose(controls,'Formula unit','化学式',Object.keys(salts).map(key=>[key,key,'']),formula,v=>{formula=v;running=false;progress=1;draw()});
-    const [slider,summary]=range(controls,bi,'Electron transfer','电子转移',600,600);
-    const btn=add(controls,'actions','<button>'+bi('Atoms','原子')+'</button><button class="action">'+bi('Transfer','转移电子')+'</button><button>'+bi('Ions','离子')+'</button>');
-    const meter=add(controls,'meter block');
-    const [before,move,after]=btn.children;
-    function jump(v){running=false;progress=v;draw()}
-    before.onclick=()=>jump(0);after.onclick=()=>jump(1);
-    slider.oninput=()=>jump(+slider.value/600);
-    move.onclick=()=>{
-      if(running){running=false;draw();return}
-      if(progress>=1)progress=0;
-      running=true;
-      onFrame(advance);
-      draw();
-    };
-    function draw(){
-      const [metal,z,nonmetal,n,a,b]=salts[formula],count=z*n;
-      const p=progress*count,landed=Math.floor(p+1e-8),left=Math.ceil(p-1e-8);
-      const radius=count===6?41:count===2?61:87;
-      const centre=(j,amount)=>[0,1].includes(amount)?204:amount===2?124+160*j:100+j*111;
-      const spot=(x,y,i)=>[x+radius*Math.cos(Math.PI*(i*.25+.125)),y+radius*Math.sin(Math.PI*(i*.25+.125))];
-      let s=text(158,33,metal+'   '+a,22,coral,600)+text(481,33,nonmetal+'   '+b,22,aqua,600);
-      function ion(x,y,name,charge,isMetal){
-        const color=isMetal?coral:aqua,r=radius,weight=r>50?32:26;
-        s+=circle(x,y,r,isMetal?'#f6a54d12':'#38b5bc16',isMetal?'#cc9058':'#4ab6b7',1.6);
-        s+=text(x,y+weight*.33,name,weight,white,600);
-        if(charge){
-          const h=r+12;
-          for(const sign of [-1,1])s+=path('M'+(x+sign*(r+10))+' '+(y-h)+'h'+(sign*9)+'v'+(2*h)+'h'+(-sign*9),white);
-          s+=text(x+r+33,y-h+15,q(charge),32,color,600);
-        }
-      }
-      const from=[],to=[];
-      for(let j=0;j<n;j++){
-        const x=158,y=centre(j,n),lost=Math.max(0,Math.min(z,left-j*z));
-        ion(x,y,metal,lost,true);
-        for(let k=0;k<z;k++)from.push(spot(x,y,[-1,0,1][k]));
-        if(lost===z)for(let k=0;k<8;k++)s+=cross(...spot(x,y,k),radius<50?4.2:5);
-      }
-      for(let j=0;j<z;j++){
-        const x=481,y=centre(j,z),got=Math.max(0,Math.min(n,landed-j*n));
-        ion(x,y,nonmetal,-got,false);
-        for(let k=0;k<n;k++)to.push(spot(x,y,3+k));
-        for(let k=0;k<8;k++)if(k<3||k>=3+n)s+=circle(...spot(x,y,k),radius<50?5.5:7,aqua);
-      }
-      from.forEach(([x,y],i)=>{
-        const [X,Y]=to[i],t=clamp(p-i),v=t*t*(3-2*t);
-        const tx=x+(X-x)*v,ty=y+(Y-y)*v-38*Math.sin(Math.PI*v);
-        if(t>0&&t<1)s+=circle(tx,ty,16,'#ffcf7133',coral,1);
-        s+=cross(tx,ty,radius<50?4.5:6.4);
-      });
-      if(count===1)s+=text(320,213,progress===1?'⋯':progress===0?'→':'',32,'#9cbacd');
-      s+=text(320,399,formula+'    ·    '+count+' e⁻',24,white,600);
-      stage.innerHTML=svg(s,formula+' · '+landed+' of '+count+' electrons transferred',418);
-      summary.textContent=landed+' / '+count+' e⁻';
-      slider.value=Math.round(progress*600);
-      move.innerHTML=running?bi('Stop','停止'):bi('Transfer','转移电子');
-      meter.innerHTML='<span class="bond-mark">'+n+' '+metal+q(z)+'　+　'+z+' '+nonmetal+q(-n)+'</span>'+bi('Final charge','最终总电荷')+'　+'+count+' − '+count+' = 0';
-      caption('× Metal electrons　• Non-metal electrons. Outermost occupied shell shown.','叉表示金属的电子，点表示非金属的电子。只画最外层，顶部数字为原子排布。');
-      if(meter.dataset.id!==formula){
-        meter.dataset.id=formula;
-        note('Opposite charges attract','异号离子相吸','An ionic bond is the electrostatic attraction between oppositely charged ions. Greater charge and shorter separation strengthen a pair’s attraction. Compare Mg²⁺ with Na⁺, or Na⁺ with larger K⁺, beside Cl⁻.','离子键是阴阳离子间的静电吸引。电荷量越大、间距越小，吸引越强。与 Cl⁻ 配对时，Mg²⁺ 比 Na⁺ 吸引更强，Na⁺ 又强于半径更大的 K⁺。');
-      }
-    }
-    draw();
-    function advance(dt){
-      if(!running){onFrame(null);return}
-      progress=Math.min(1,progress+dt/(1.1+.85*salts[formula][1]*salts[formula][3]));
-      if(progress===1)running=false;
-      draw();
-    }
-  });
-  // Both views use the same field direction so the carrier comparison is immediate.
+  // Positions are a projection through a small periodic sample of bulk material.
+  // Mean thermal velocity is removed before adding drift. Speeds are illustrative.
   function particles(metal,{stage,controls,note,bi,choose,caption,onFrame}){
     const canvas=document.createElement('canvas');
     stage.append(canvas);
-    canvas.width=1280;canvas.height=840;
-    canvas.style.width='100%';canvas.style.height='auto';
+    canvas.width=1280;canvas.height=860;canvas.style.width='100%';canvas.style.height='auto';
     canvas.setAttribute('role','img');
     const c=canvas.getContext('2d');c.scale(2,2);
-    let material='Na',phase='solid',field=true,slip=0,t=0,offset=0;
-    const data={K:[1,28],Na:[1,26],Mg:[2,23],Al:[3,21]};
-
-    if(metal)choose(controls,'Metal','金属',Object.keys(data).map(m=>[m,m,'']),material,m=>{material=m;refresh()});
+    let material='Na',phase='solid',field=1,slip=0,t=0;
+    const data={K:[1,26],Na:[1,24],Mg:[2,22],Al:[3,21]};
+    const L=58,W=524,Y=87,H=262;
+    const wrap=x=>L+((x-L)%W+W)%W;
+    if(metal)choose(controls,'Metal','金属',Object.keys(data).map(m=>[m,m,'']),material,m=>{material=m;seed();refresh()});
     const phases=[['solid','Solid','固态'],['melt','Molten','熔融']];
     if(!metal)phases.push(['aq','Aqueous','水溶液']);
-    choose(controls,'State','物态',phases,phase,v=>{phase=v;offset=0;refresh()});
-    choose(controls,'Electric field','电场',[[true,'On','通电'],[false,'Off','断电']],field,v=>{field=v;refresh()});
+    choose(controls,'State','物态',phases,phase,v=>{phase=v;seed();refresh()});
+    choose(controls,'Electric field','电场',[[0,'Off','断电'],[1,'On','通电'],[-1,'Reverse','反接']],field,v=>{
+      field=v;
+      for(const e of electrons)e.trail=[];
+      refresh();
+    });
     let slider,output;
     if(metal){
       [slider,output]=range(controls,bi,'Slide the upper layers','推动上层金属离子',100,0);
       slider.oninput=()=>{slip=+slider.value/100;output.textContent=slider.value+'%';draw()};
     }
     const meter=add(controls,'meter block');
-    const wrap=(x,len)=>((x%len)+len)%len;
-    const label=(s,x,y,size,color=white,weight=600)=>{
-      c.fillStyle=color;c.font=weight+' '+size+'px Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(s,x,y)
-    };
-    function disc(x,y,r,warm,s){
-      const g=c.createRadialGradient(x-r*.34,y-r*.42,r*.08,x,y,r);
-      [warm?'#ffe3ab':'#b3fff5',warm?'#ffa867':'#55cdbc',warm?'#bc533e':'#148b96'].forEach((v,i)=>g.addColorStop(i*.5,v));
-      c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();
-      label(s,x,y+1,Math.min(r*.98,22),'#071b2b',700);
+    meter.setAttribute('aria-live','polite');
+    const ions=[],electrons=[];
+    function particle(x,y){
+      const a=Math.random()*Math.PI*2;
+      return {x,y,a,turn:Math.random()*.3,speed:.75+Math.random()*.5,trail:[]};
     }
-    function flow(x,y,dx,col){
-      c.beginPath();c.moveTo(x,y);c.lineTo(x+dx,y);
-      c.lineTo(x+dx-Math.sign(dx)*9,y-6);c.moveTo(x+dx,y);c.lineTo(x+dx-Math.sign(dx)*9,y+6);
-      c.strokeStyle=col;c.lineWidth=2.6;c.stroke();
-    }
-    function draw(){
-      const solid=phase==='solid',mobile=metal||!solid;
-      const [z,r]=data[material];
-      c.clearRect(0,0,640,420);c.lineCap='round';
-      label(metal?material:phase==='aq'?'NaCl (aq)':solid?'NaCl (s)':'NaCl (l)',104,37,23);
-      label(!field?'Field off':mobile?'Conducts':'No ion drift',516,37,21,field&&mobile?aqua:white);
-      if(field)flow(262,37,116,'#b3c7e4');
-      for(const sign of [-1,1]){
-        const x=320+sign*279;
-        c.fillStyle=field?(sign<0?'#ffa27e':'#77cbff'):'#7191a2';
-        c.beginPath();c.roundRect(x-8,105,16,223,7);c.fill();
-        label(field?(sign<0?'+':'−'):'○',x,81,27);
+    function seed(){
+      ions.length=0;electrons.length=0;
+      const solid=phase==='solid',cols=solid?8:6,rows=solid?4:phase==='aq'?3:4;
+      for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+        const jitter=()=>solid?0:(Math.random()-.5)*20;
+        const x=L+(i+.5)*W/cols+jitter(),y=Y+(j+.5)*H/rows+jitter();
+        ions.push({...particle(x,y),x0:x,y0:y,row:j,pos:metal||(i+j)%2===0});
       }
-      c.save();c.beginPath();c.rect(58,61,524,298);c.clip();
-      if(phase==='aq'){
-        c.fillStyle='#4086be2a';c.fillRect(58,78,524,270);
-        for(let i=0;i<47;i++){
-          const x=71+wrap(i*147+Math.sin(t+i)*9,500),y=96+wrap(i*37+Math.sin(t+i*24)*7,236);
-          c.fillStyle='#8dbce565';
-          for(const [dx,dy,size] of [[0,0,6],[-6,-5,3],[6,-5,3]]){
-            c.beginPath();c.arc(x+dx,y+dy,size,0,7);c.fill();
+      if(metal)for(let i=0;i<ions.length*data[material][0];i++){
+        electrons.push(particle(L+Math.random()*W,Y+Math.random()*H));
+      }
+    }
+    function move(group,dt,speed,drift,free){
+      let ux=0,uy=0;
+      for(const p of group){
+        p.turn-=dt;
+        if(p.turn<=0){p.a=Math.random()*Math.PI*2;p.turn=.10+Math.random()*(free ? .28 : .8)}
+        p.vx=Math.cos(p.a)*speed*p.speed;
+        p.vy=Math.sin(p.a)*speed*p.speed;
+        ux+=p.vx;uy+=p.vy;
+      }
+      ux/=group.length;uy/=group.length;
+      for(const p of group){
+        const sign=free||!p.pos?-1:1;
+        const x=p.x+(p.vx-ux+sign*drift*field)*dt;
+        const margin=free?7:24;
+        const y=p.y+(p.vy-uy)*dt,lo=Y+margin,hi=Y+H-margin;
+        if(y>hi||y<lo)p.a=-p.a;
+        if(free){
+          if(x<L||x>L+W)p.trail=[];
+          else{
+            p.trail.push([p.x,p.y,t]);
+            while(p.trail.length&&t-p.trail[0][2]>.24)p.trail.shift();
           }
         }
+        p.x=wrap(x);p.y=Math.min(hi,Math.max(lo,y));
       }
-      // Fixed sites vibrate locally. Oppositely charged mobile ions drift in opposite directions.
-      for(let j=0;j<4;j++){
-        const y0=109+j*68;
-        for(let i=0;i<(solid?8:6);i++){
-          const pos=metal||(solid?(j+i)%2===0:j%2===0),k=j*29+i;
-          const x0=solid?91+i*65+(metal&&j<2?slip*65:0):94+i*87+((j*19)%56)+(metal?0:(pos?1:-1)*offset);
-          const x=58+wrap(x0-58,solid?520:522)+(solid?1.3:10)*Math.sin(t*2.4+k*7);
-          const y=y0+(solid?1.3:11)*Math.sin(t*2+k*1.7);
-          const radius=metal?r:pos?21:25;
-          const symbol=metal?material+q(z):pos?'Na⁺':'Cl⁻';
-          for(const shift of [-522,0,522])if(x+shift+radius>58&&x+shift-radius<582)disc(x+shift,y,radius,pos,symbol);
+    }
+    // Keep neighbouring ion labels legible as mobile ions pass one another.
+    function separate(){
+      for(let pass=0;pass<3;pass++)for(let i=1;i<ions.length;i++)for(let k=0;k<i;k++){
+        const a=ions[i],b=ions[k];
+        let dx=a.x-b.x;dx-=Math.round(dx/W)*W;
+        const dy=a.y-b.y,len=Math.hypot(dx,dy)||.001;
+        if(len>49)continue;
+        const f=(49-len)/len*.5;
+        a.x=wrap(a.x+dx*f);b.x=wrap(b.x-dx*f);
+        a.y=Math.max(Y+24,Math.min(Y+H-24,a.y+dy*f));
+        b.y=Math.max(Y+24,Math.min(Y+H-24,b.y-dy*f));
+      }
+    }
+    function advance(dt){
+      t+=dt;
+      if(phase!=='solid'){
+        move(ions,dt,metal?30:35,metal?0:56,false);
+        separate();
+      }
+      if(metal)move(electrons,dt,103,79,true);
+      draw();
+    }
+    function label(s,x,y,size,color=white,weight=600){
+      c.fillStyle=color;c.font=weight+' '+size+'px Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(s,x,y)
+    }
+    function ball(x,y,r,fill){
+      c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=fill;c.fill();
+    }
+    function disc(x,y,r,warm,s){
+      const g=c.createRadialGradient(x-r*.34,y-r*.42,r*.08,x,y,r);
+      (warm?['#ffe3ab','#ffa867','#bc533e']:['#b3fff5','#55cdbc','#148b96']).forEach((v,i)=>g.addColorStop(i*.5,v));
+      ball(x,y,r,g);
+      label(s,x,y+1,Math.min(r*.98,22),'#071b2b',700);
+    }
+    function arrow(x,y,dx,col){
+      const a=x-dx/2,b=x+dx/2;
+      c.beginPath();c.moveTo(a,y);c.lineTo(b,y);
+      c.lineTo(b-Math.sign(dx)*10,y-7);c.moveTo(b,y);c.lineTo(b-Math.sign(dx)*10,y+7);
+      c.strokeStyle=col;c.lineWidth=3;c.stroke();
+    }
+    function draw(){
+      const solid=phase==='solid',mobile=metal||!solid,lit=field!==0&&mobile;
+      const [z,r]=data[material];
+      c.clearRect(0,0,640,430);c.lineCap='round';
+      label((metal?material:'NaCl')+(phase==='aq'?' (aq)':solid?' (s)':' (l)'),115,40,25);
+      c.save();
+      if(lit){c.shadowBlur=25;c.shadowColor='#ffe363'}
+      ball(432,39,15,lit?'#ffe68a':'#364b5b');
+      c.restore();
+      c.strokeStyle=lit?'#fff7ca':'#b0c1d1';c.lineWidth=2;
+      c.beginPath();c.arc(432,39,15,0,Math.PI*2);c.stroke();
+      c.beginPath();c.moveTo(425,32);c.lineTo(439,46);c.moveTo(439,32);c.lineTo(425,46);
+      c.strokeStyle=lit?'#915410':'#b0c1d1';c.stroke();
+      label(!field?'Field off':lit?'Conducts':'Insulator',522,40,22,lit?'#fff1ac':white);
+      if(field){label('E',252,40,21,ice);arrow(319,39,field*89,ice)}
+      for(const side of [-1,1]){
+        const x=320+side*279,positive=side*field<0;
+        c.fillStyle=field?(positive?'#ffaf87':'#83cdff'):'#7191a2';
+        c.beginPath();c.roundRect(x-8,Y,16,H,8);c.fill();
+        label(field?(positive?'+':'−'):'○',x,65,27);
+      }
+      c.save();c.beginPath();c.rect(L,Y,W,H);c.clip();
+      if(phase==='aq'){
+        c.fillStyle='#4086be26';c.fillRect(L,Y,W,H);
+        for(let i=0;i<58;i++){
+          const x=wrap(i*143+Math.sin(t+i)*10),y=100+(i*37%232)+Math.sin(t+i*29)*9;
+          for(const [dx,dy,size] of [[0,0,6],[-6,-5,3],[6,-5,3]])ball(x+dx,y+dy,size,'#8dbce56b');
         }
       }
       if(metal){
-        // Model free carriers between the ion rows, with random motion even in zero field.
-        const count=(solid?32:24)*z;
-        for(let i=0;i<count;i++){
-          const j=i%5,x=65+wrap(i*109.13+14*Math.sin(3*t+25*i)-offset*2.2,508),y=75+j*68+Math.sin(i*19+3.6*t)*5;
-          c.fillStyle='#90edff';c.shadowBlur=10;c.shadowColor='#83e6ff';
-          c.beginPath();c.arc(x,y,5.7,0,7);c.fill();c.shadowBlur=0;
-          c.fillStyle='#0e3a5b';c.fillRect(x-3,y-1,6,2);
+        for(const e of electrons){
+          if(!e.trail.length)continue;
+          c.strokeStyle='#88eaff79';c.lineWidth=2.2;c.beginPath();
+          for(const [x,y] of e.trail)c.lineTo(x,y);
+          c.lineTo(e.x,e.y);c.stroke();
         }
+      }
+      for(let i=0;i<ions.length;i++){
+        const a=ions[i];
+        if(solid){
+          a.x=wrap(a.x0+(metal&&a.row<2?slip*W/8:0)+Math.sin(t*5+i*7)*1.5);
+          a.y=a.y0+Math.sin(t*4+i*2.7)*1.5;
+        }
+        const radius=metal?r:a.pos?21:24;
+        const symbol=metal?material+q(z):a.pos?'Na⁺':'Cl⁻';
+        for(const shift of [-W,0,W])if(a.x+shift+radius>L&&a.x+shift-radius<L+W)disc(a.x+shift,a.y,radius,a.pos,symbol);
+      }
+      // A passing electron can be behind a label in this projection.
+      for(const e of electrons){
+        if(ions.some(a=>Math.abs(a.x-e.x)<18&&Math.abs(a.y-e.y)<13))continue;
+        ball(e.x,e.y,10,'#83eaff33');ball(e.x,e.y,7.3,'#063e57');
+        ball(e.x,e.y,6.2,'#95f0ff');c.fillStyle='#0e3a5b';c.fillRect(e.x-3.6,e.y-1.2,7.2,2.4);
       }
       c.restore();
-      if(metal){
-        label('e⁻',199,383,26,ice);
-        if(field)flow(447,383,-179,ice);else label('Random motion',361,383,22);
-      }else if(!solid&&field){
-        label('Na⁺',133,383,23,coral);flow(176,383,96,coral);
-        label('Cl⁻',507,383,23,aqua);flow(465,383,-96,aqua);
-      }else label(solid?'Fixed sites':'Random motion',320,383,21);
+      if(lit){
+        label(metal?'e⁻':'Na⁺',116,389,27,metal?ice:coral);
+        arrow(222,389,(metal?-1:1)*field*133,metal?ice:coral);
+        label(metal?'I':'Cl⁻',381,389,26,metal?'#fff1ac':aqua);
+        arrow(490,389,(metal?1:-1)*field*133,metal?'#fff1ac':aqua);
+      }else label(!mobile?'Fixed sites    ·    I = 0':'Random motion    ·    I = 0',320,389,23);
     }
     function refresh(){
       const solid=phase==='solid',cond=metal||!solid;
@@ -287,8 +293,9 @@ window.Bond=(()=>{
         note('A lattice held by electrons','金属键与延展性',
           'Positive metal ions attract delocalised electrons. In a solid, layers can slide while this attraction remains. Smaller ions and more delocalised electrons generally strengthen bonding and often raise melting points. Compare Na and K.',
           '金属正离子与离域电子之间存在静电吸引。离子层错动后仍受吸引，金属因而有延展性。相似结构中，离子越小、离域电子越多，金属键通常越强。Na⁺ 比 K⁺ 小，钠的金属键较强。');
-        caption(solid?'Gold ions vibrate in layers. Blue electrons can carry charge.':'In the liquid, delocalised electrons still carry charge.',
-          solid?'橙色金属离子在格点附近振动，蓝色离域电子可在晶格中移动。':'熔融金属中离域电子仍能导电，规则离子层消失。');
+        const way=field>0?'left':'right',direction=field>0?'左':'右';
+        caption(field?'Electrons drift '+way+' towards +. Conventional current I points the other way.':'Electrons move freely in all directions, with no net drift.',
+          field?'蓝色电子在无规则运动中整体向'+direction+'侧正极漂移。电流 I 与电子漂移方向相反。':'蓝色离域电子在金属中无规则运动，整体没有定向漂移。');
       }else{
         const notes={
           solid:['A giant ionic lattice','巨型离子晶格','Strong attractions between oppositely charged ions require considerable energy to overcome. NaCl has a high melting point. Its ions vibrate around fixed positions.','晶格中阴阳离子交替排列。克服强烈的静电吸引需要大量能量，所以 NaCl 熔点高。固态时，离子在固定位置附近振动。'],
@@ -296,13 +303,18 @@ window.Bond=(()=>{
           aq:['Dissolving NaCl','氯化钠溶于水','Water molecules surround the separated ions. Both ions can now move. Solubility varies between salts. Sparingly soluble salts supply far fewer ions.','水分子包围分离的离子，阴阳离子都能自由移动。各种盐的溶解度不同，难溶盐提供的离子较少。']
         };
         note(...notes[phase]);
-        caption('Orange Na⁺ · Teal Cl⁻ · Motion in the bulk only.','橙色 Na⁺，青色 Cl⁻。只展示材料内部的运动，未模拟电极反应。');
+        caption(solid?'Ions vibrate around fixed sites. No current flows.':!field?'Mobile ions move randomly. There is no net current.':'Na⁺ drifts towards − and Cl⁻ towards +. Both contribute to the current.',
+          solid?'即使通电，固态 NaCl 中的离子也只在格点附近振动。':!field?'离子可以自由移动。断电时无规则运动，净电流为零。':'Na⁺ 向负极、Cl⁻ 向正极漂移，两种离子都能传导电流。');
       }
-      canvas.setAttribute('aria-label',(metal?material:'NaCl')+' · '+phase+' · '+(cond?'conducts':'insulates')+' · field '+(field?'on':'off'));
+      meter.innerHTML+='<div class="flow-indicator" data-lit="'+(cond&&field!==0)+'">'+
+        (cond&&field?bi('Lamp on · Current '+(field>0?'→':'←'),'灯亮，电流向'+(field>0?'右':'左')):
+          field?bi('Lamp off · No mobile ions','灯灭，没有可移动的离子'):bi('Lamp off · No applied field','灯灭，未加电场'))+'</div>';
+      canvas.setAttribute('aria-label',(metal?material:'NaCl')+' · '+phase+' · '+(cond?'conducts':'insulates')+' · field '+(field===1?'on':field?'reversed':'off')+
+        (cond&&field?' · current '+(field===1?'right':'left')+' · '+(metal?'electrons':'chloride')+' drift '+(field===1?'left':'right'):' · zero current'));
       draw();
     }
-    refresh();
-    onFrame(dt=>{t+=dt;if(field)offset+=dt*42;draw()});
+    seed();refresh();
+    onFrame(advance);
   }
   Bond.register('current',api=>particles(false,api));
   Bond.register('metal',api=>particles(true,api));

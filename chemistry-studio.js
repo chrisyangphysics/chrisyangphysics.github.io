@@ -18,8 +18,7 @@ const chapters=[
  ['water','Water','Hydrogen bonding','氢键与物性'],
  ['summary','Review','Think like a chemist','考点与自测']
 ];
-const setChapter=mountCourseNav('chemistry',`<div id="nav">${chapters.map(([id,n,title,zh],i)=>
- '<a href="#'+id+'"><b>0'+(i+1)+'</b> '+title+' <span class="zh" lang="zh">'+zh+'</span></a>').join('')}</div>`);
+const setLab=mountChemLabs('chemistry.html');
 let motion=!reduce.matches;
 function updateControls(){
  $('lang').setAttribute('aria-checked',!root.classList.contains('en'));
@@ -46,7 +45,7 @@ function openLesson(){
  const index=max(0,chapters.findIndex(c=>c[0]===location.hash.slice(1)));
  const [id,,title,zh]=chapters[index];
  chapters.forEach((c,i)=>$(c[0]).hidden=i!==index);
- setChapter('chemistry',id);
+ setLab('chemistry',id);
  put('title',label(title,zh));document.title=title+' · Chemistry · Chris’s Utopia';
  $('back').href=index?'#'+chapters[index-1][0]:'index.html#labs-chemistry';
  put('back','← '+(index?chapters[index-1][1]:label('Labs','实验室')));

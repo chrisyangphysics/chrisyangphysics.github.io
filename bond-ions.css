@@ -1,0 +1,39 @@
+/* Dot-and-cross workbench, scoped to the ionic bonding view. */
+#stage .ion-toolbar,#stage .ion-tray,#stage .ion-brushes,#stage .ion-title{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;padding:4px 10px}
+#stage .ion-title{font-size:14px;color:#c6dfef;justify-content:space-between;padding:7px 18px}
+#stage .ion-title b{font-size:19px;color:#fff}
+#stage .ion-toolbar button,#stage .ion-brushes button{min-height:38px;padding:6px 11px;border-radius:10px}
+#stage .ion-toolbar button:disabled{opacity:.4;cursor:default}
+#stage .ion-toolbar button[aria-pressed=true],#stage .ion-brushes button[aria-pressed=true],#stage .ion-tray button[aria-pressed=true]{background:#154e53;border-color:#7cead5;color:#eefffa}
+#stage .ion-tray{gap:5px;flex-wrap:nowrap}
+#stage .ion-tray button{gap:0;display:flex;flex-direction:column;min-width:0;flex:0 1 105px;border-radius:10px;padding:3px 0;font:600 14px/1.3 system-ui,sans-serif}
+#stage .ion-tray svg{max-width:68px;pointer-events:none}
+#stage .ion-board{width:min(100%,350px);position:relative;aspect-ratio:1;margin-inline:auto;isolation:isolate}
+#stage .ion-board svg{pointer-events:none}
+#stage button.ion-slot{display:block;position:absolute;transform:translate(-50%,-50%);border:0;background:none;min-height:0;padding:0;width:9%;aspect-ratio:1;border-radius:50%}
+#stage button.ion-slot:hover,#stage button.ion-slot:focus-visible{background:#ffffff24;outline:2px solid #fff}
+#stage .ion-first-tip{position:absolute;top:9%;width:100%;padding:0 8px;text-align:center;color:#dcf4ff;font-size:14px}
+#stage .ion-board .ion-start{position:absolute;bottom:17%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#154e53;border-color:#7cead5}
+#stage .ion-toolbar select{font:600 15px system-ui,sans-serif;color:#fff;background:#132c3d;padding:6px;border-radius:9px;border:1px solid #ffffff55}
+#stage .ion-toolbar label{display:inline-flex;align-items:center;gap:4px;font-size:13px}
+#stage .ion-brushes i{font:700 21px/1 system-ui,sans-serif}
+#stage .ion-formula{max-width:630px;margin:auto}
+#controls .ion-progress{display:flex;align-items:center;gap:7px;justify-content:space-between;flex-wrap:wrap}
+#controls .ion-progress strong{font-size:18px}
+#controls .ion-assess{display:grid;gap:8px}
+#controls .ion-assess .ion-result{border-block-start:1px solid var(--line);padding-top:8px;display:grid;gap:5px}
+#controls .ion-result small{font-size:14px;line-height:1.45}
+#controls .ion-result button{justify-content:space-between}
+#controls .ion-result button[data-pass=yes]{color:var(--teal)}
+#controls .ion-result button[data-pass=no]{color:var(--accent)}
+#controls .ion-cross{font-size:16px;font-weight:700;color:var(--accent)}
+#controls .ion-dot{font-size:16px;font-weight:700;color:var(--teal)}
+#controls .ion-legend{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;font-size:14px}
+#controls .ion-demo-input{display:block;width:100%;margin:5px 0 0}
+#controls .ion-demo-input input{width:100%;margin:9px 0 0}
+@media(max-width:460px){
+ #stage .ion-toolbar,#stage .ion-brushes{padding:4px 6px;gap:4px}
+ #stage .ion-toolbar button,#stage .ion-brushes button{padding:6px 8px;gap:4px;font-size:13px}
+ #stage .ion-toolbar select{padding:6px 4px}
+ #stage .ion-tray button{font-size:12px}
+}

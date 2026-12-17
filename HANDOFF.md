@@ -111,3 +111,11 @@ python3 -m http.server 8000 --bind 127.0.0.1
 - 基于 `main` 的 `7965e71`，在 `task/bonding-lab` 上开发，按负责人要求直接发布到正式站。可查 [发布提交](https://github.com/chrisyangphysics/chrisyangphysics.github.io/commits/main/bonding.html) 与 [化学实验室](https://chrisyangphysics.github.io/#labs-chemistry)。原讲义未上传。
 - `bonding.html` 与 `bonding.css` 共用布局，`bonding.js` 管理七个直达链接、离子键、导电、命名与金属键。其余模块在 `bond-pairs.js`、`bond-networks.js`、`bond-shapes.js`。对应锚点依次为 `#ionic`、`#current`、`#naming`、`#metal`、`#pairs`、`#networks`、`#shapes`。主页 `index.html` 更新 `study-hub.js` 的缓存版本和目录搜索。`site-stats.js` 沿用现有页面访问统计，不记录作答。
 - 本地 Chrome 检查 320、390、768、900、1280 像素宽度下的七个页面、控件、双语、主题、重置及目录链接。建议后续用手机真机复测三维拖动。动画和粒子模型为教学示意，复测时可用 Al₂O₃ 核对电子转移，用 CuO 和 Cu₂O 核对命名。
+
+## 2026-12-17 · 化学教师反馈与实验切换
+
+- 从正式版 `c28a2a5` 开始，分支 `task/chemistry-teacher-review`，目标为 `main`。核对 [正式站](https://chrisyangphysics.github.io/#labs-chemistry) 与 [发布记录](https://github.com/chrisyangphysics/chrisyangphysics.github.io/commits/main/chem-lab-nav.js)。
+- `chem-lab-nav.js` 和同名样式为化学页提供「切换实验」面板，`motion.js` 在无章节目录时跳过原菜单。物理章节不变。修改实验入口时同步维护 `study-hub.js`、`chem-lab-nav.js` 和受限的统计路由。
+- `bonding.html#ionic` 的五例可切换最外层与全层。进入 `#ionic-practice` 按离子绘制、逐项批改，演示与练习之间切换保留当前作图。导电、金属键支持正接、反接和断电，速度及边界为示意。共享电子对垂直于键轴。共价结构分为巨型共价晶格和简单分子，石墨可切换电压。
+- `naming.html` 用 C1 作为课题标签，参考 Cambridge 9701 和 0620，涵盖 50 个离子、48 个离子化合物和 31 个分子。练习数据只在页面内存中，刷新后清空。无学生答案、分数或截图上传。
+- 本地 Chrome 验收宽度为 320、390、768、900 和 1280 像素，覆盖新旧化学实验导航、主题与语言、画图正误判分、命名双向输入与错题复习、电场切换、分子与晶格显示。后续可用手机真机复测触控。

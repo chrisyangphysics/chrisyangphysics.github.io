@@ -40,6 +40,7 @@
 | 明信片册与插画 | `postcards.js`、`postcards.css`、`postcard-print.js`、`postcards-mathematics.js`、`postcards-physics-chemistry.js`、`postcards-biology-economics.js` |
 | 化学 | `chemistry.html`、`chemistry.js`、`chemistry-more.js`、`chemistry-studio.js`、`chemistry.css` |
 | [化学实验室](https://chrisyangphysics.github.io/#labs-chemistry) · 成键与结构 | `bonding.html`、`bonding.css`、`bonding.js`、`bond-pairs.js`、`bond-networks.js`、`bond-shapes.js`，在 `study-hub.js` 登记七个入口 |
+| 化学实验切换与练习 | `chem-lab-nav.js`、`chem-lab-nav.css`，[离子绘图](https://chrisyangphysics.github.io/bonding.html#ionic-practice) 由 `bond-ions.js` 和 `bond-ions.css` 实现，[化学命名](https://chrisyangphysics.github.io/naming.html) 使用 `naming.html`、`naming.js`、`naming.css` |
 | 物理、化学与下载页导航及公共样式 | `motion.js`、`motion.css`、`lab.css` |
 | 核物理与学习工具 | `nuclear.html`、`lab.js`、`nucleus.js`、`reaction.js`、`study.js` |
 | 量子物理 | `quantum.html`、`quantum-theme.css` |

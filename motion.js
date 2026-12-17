@@ -56,6 +56,13 @@ function mountCourseNav(subject,contents){
  </div>
  <div class="course-tools"><button id="lang" role="switch" aria-label="中文辅助">中文 <i></i></button>
  <button id="theme" aria-label="Switch theme">${themeIcon()}</button></div></div>`;
+ // A lab with its own experiment switcher has no course chapter menu.
+ if(contents===null){
+   bar.querySelector('.picker').remove();
+   id('labHub').classList.add('active');
+   id('labHub').setAttribute('aria-current','location');
+   return;
+ }
  function menu(open){
    id('options').hidden=!open;
    id('chapters').setAttribute('aria-expanded',open);
