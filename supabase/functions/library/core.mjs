@@ -40,7 +40,7 @@ export function library(db,origin){
   const code=form.get('pass')||'';
   if(typeof code!=='string'||code.length>128)fail(400,'口令过长');
   const bearer=req.headers.get('authorization')?.replace(/^Bearer /,'');
-  if(action==='capabilities')return Response.json({downloadLimits:true});
+  if(action==='capabilities')return Response.json({downloadLimits:true,pdfPreview:true});
   if(action==='list')return Response.json((await db.list(false)).map(r=>expose(r,false)));
   if(action==='login'){
    if(!await db.allow('login',12))fail(429,'登录尝试过多，请稍后再试');
@@ -48,12 +48,23 @@ export function library(db,origin){
    if(!session)fail(401,'管理员账号或密码错误');
    return Response.json({session});
   }
-  if(action!=='download'&&(!bearer||!await db.authorized(bearer)))fail(401,'请重新登录管理员账号');
+  if(action!=='download'&&action!=='preview'&&(!bearer||!await db.authorized(bearer)))fail(401,'请重新登录管理员账号');
   if(action==='logout'){await db.logout(bearer);return Response.json({ok:true})}
   if(action==='manage')return Response.json((await db.list(true)).map(r=>expose(r,true)));
   if(id&&!uuid.test(id))fail(400,'资料编号无效');
   const old=id?await db.get(id):null;
   if(id&&!old)fail(404,'资料不存在或已下架');
+  if(action==='preview'){
+   // Anonymous preview is limited to already-public, published PDFs.
+   if(!old||old.ext!=='pdf')fail(404,'无法预览该资料');
+   const admin=!!bearer&&await db.authorized(bearer);
+   if(bearer&&!admin)fail(401,'请重新登录管理员账号');
+   if(!admin&&(!old.published||old.access!=='open'))fail(403,'仅支持预览公开 PDF');
+   const data=await db.read(old.object);
+   if(!data)fail(503,'文件暂时无法读取');
+   if((await db.get(id))?.version!==old.version)fail(409,'资料已更新，请刷新后重试');
+   return new Response(data,{headers:{'Content-Type':'application/pdf','Content-Disposition':'inline; filename="preview.pdf"'}});
+  }
   if(action==='download'){
    if(!old?.published)fail(404,'资料不存在或已下架');
    if(old.access==='locked'){

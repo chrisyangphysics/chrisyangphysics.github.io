@@ -45,6 +45,8 @@ test('private library lifecycle in a disposable local database',async t=>{
  const {id}=await json('save',create,session);
  const read=async()=> (await json('manage',{},session))[0];
  const draft=await read();
+ assert.equal((await call('preview',{id})).status,403);
+ assert.equal((await call('preview',{id},session)).status,200);
  assert.deepEqual(await json('list'),[]);
  assert.equal((await call('download',{id,pass:form.pass})).status,404);
  const publish={...form,id,pass:'',version:draft.version,published:true};
@@ -77,6 +79,10 @@ test('private library lifecycle in a disposable local database',async t=>{
  assert.deepEqual(burst.sort(),[200,200,410,410,410,410]);
  assert.equal((await read()).count,4);
  assert.equal((await read()).code_used,2);
+ assert.equal((await call('preview',{id,pass:changed.pass})).status,403);
+ assert.equal(await (await call('preview',{id},session)).text(),'%PDF-new');
+ assert.equal((await read()).count,4);
+ assert.equal((await read()).code_used,2);
  await setLimit('1',changed.pass);
  assert.equal(await attempt(),410);
  await setLimit('3');
@@ -99,6 +105,10 @@ test('private library lifecycle in a disposable local database',async t=>{
  await json('save',{...publish,version:(await read()).version,access:'open'},session);
  assert.equal((await read()).download_limit,null);
  assert.equal((await read()).code_used,0);
+ const publicPreview=await call('preview',{id});
+ assert.equal(publicPreview.status,200);
+ assert.equal(publicPreview.headers.get('content-type'),'application/pdf');
+ assert.equal((await read()).count,8);
  assert.equal((await call('download',{id})).status,200);
  await json('delete',{id,version:(await read()).version},session);
  assert.equal((await call('download',{id})).status,404);

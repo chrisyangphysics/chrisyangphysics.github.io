@@ -38,7 +38,7 @@ window.utopiaLibrary=(()=>{
    error.status=res.status;
    throw error;
   }
-  if(action==='download')return res.blob();
+  if(action==='download'||action==='preview')return res.blob();
   const data=await res.json();
   if(action==='login')remember(data.session,Date.now()+3600000);
   return data;

@@ -29,7 +29,7 @@
    if(admin&&!item.published)continue;
    const {id,subject,stage,title,chapter,kind,ext,access}=item;
    if(!/^[a-f0-9-]{36}$/.test(id)||!courseNav.hasStage(stage)||!/^[0-4]$/.test(subject))continue;
-   const r={i:+subject,type:'files',stage,en:escape(title),zh:escape(chapter),path:'file:'+id,fileId:id,
+   const r={i:+subject,type:'files',stage,en:escape(title),zh:escape(chapter),path:'file:'+id,fileId:id,previewable:ext==='pdf'&&access==='open',
     tag:escape(ext.toUpperCase())+(access==='locked'?' · Code '+cn('口令'):admin?' · Public '+cn('公开'):''),keywords:kind+' '+stage+' '+title+' '+chapter};
    files.set(id,item);records.push(r);indexItems.push(indexResource(r));
   }
@@ -46,7 +46,12 @@
    if(seq===revision)notice(tr('Additional resources unavailable. Reload to retry.','新增资料暂时无法加载，请刷新重试。'));
   }
  }
+ document.addEventListener('click',e=>{
+  const id=e.target.closest('[data-pdf-view]')?.dataset.pdfView;
+  if(id&&files.has(id))window.utopiaPreview.open(files.get(id),api.manager);
+ });
  function leave(){
+  window.utopiaPreview.close();
   api.clear();panel.close();display([],false);loadFiles();
  }
  window.addEventListener('library-expired',()=>{

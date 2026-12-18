@@ -5,6 +5,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="pdf-viewer.css?v=1">
 <title>数据看板 · Chris’s Utopia</title>
 <script>
 try { document.documentElement.dataset.theme=localStorage.getItem('caie.9702.22.theme')||'light'; } catch {}
@@ -78,9 +79,39 @@ footer .note{margin:8px 0}
 #subjectBars button{display:grid;gap:5px;text-align:left;padding:10px 12px;font-size:14px}
 #subjectBars b{font-size:20px}#subjectBars i{display:block;height:4px;background:currentColor;border-radius:3px}
 #ranking td:first-child{white-space:normal;overflow-wrap:anywhere;min-width:155px}
-#ranking small{display:block}#ranking td:last-child{font-weight:bold;color:var(--mint)}
+#ranking small{display:block}#ranking button{font-size:13px;color:var(--mint);padding:4px 10px;margin:3px 0 3px 9px}
+@media(max-width:700px){
+ #ranking button{margin:6px 0 0;display:block;padding:8px 14px}
+ #current table thead{display:none}#current table,#ranking{display:block}
+ #ranking tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-bottom:1px solid var(--edge);padding:10px 0;gap:3px 6px}
+ #ranking td{border:0;padding:0;font-size:13px}
+ #ranking td:first-child{grid-row:1/5;min-width:0;font-size:15px}
+ #ranking td:nth-child(4):before{content:"授权　"}#ranking td:last-child:before{content:"预览　"}
+}#ranking td:last-child{font-weight:bold;color:var(--mint)}
 #current .note{margin:14px 0 0}.history{margin:36px 0 16px;font-size:22px}
 @media(max-width:680px){#subjectBars{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#hourChart{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:clamp(1px,.48vw,7px);margin:12px 0 10px}
+#hourChart button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:156px;padding:21px 0 0;border:0;border-radius:4px;position:relative;background:linear-gradient(transparent calc(100% - 1px),var(--edge) 1px) left 0 bottom 24px/100% 34px repeat-y;cursor:pointer}
+#hourChart i{display:block;background:var(--mint);width:74%;max-width:32px;border-radius:5px 5px 0 0;min-height:2px;position:relative}
+#hourChart b{font:600 12px/1.2 system-ui;position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%)}
+#hourChart span{width:100%;background:var(--paper);font:12px/24px monospace;color:var(--muted)}
+#hourChart .now i{background:var(--orange)}
+#hourChart .now span{color:var(--orange);font-weight:bold}
+#hourChart button.picked{box-shadow:inset 0 0 0 1px var(--mint)}
+#hourChart button:disabled{opacity:.5;cursor:default}
+#hourChart button:disabled i{background:transparent}
+#hourTime{display:block;margin-top:3px}
+#hourStatus{margin-top:16px;color:var(--muted)}
+#exportHours{font-size:14px;padding:7px 12px}
+.hourDetail{display:flex;gap:8px 24px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-top:16px;font-size:14px}
+#hourValue{font-weight:600;color:var(--mint)}
+#hourPeak{font-weight:600}
+@media(max-width:730px){
+ #hourChart{grid-template-columns:repeat(12,minmax(0,1fr));gap:10px 3px}
+ #hourChart button{height:114px}
+ #hourChart b{font-size:10px}
+}
+@media(max-width:420px){#hourChart b{display:none}#hourChart .picked b{display:block;font-size:11px}}
 </style>
 </head>
 <body>
@@ -92,16 +123,26 @@ footer .note{margin:8px 0}
   </div>
   <section id="current">
  <div class="kpis">
- <article><h2>已发布资料</h2><strong id="liveCount"></strong><small id="draftCount"></small></article>
- <article><h2>口令保护</h2><strong id="lockCount"></strong><small id="openCount"></small></article>
+ <article><h2>已发布资料</h2><strong id="liveCount"></strong><small><span id="openCount"></span> · 口令 <span id="lockCount"></span> · <span id="draftCount"></span></small></article>
+ <article><h2>今日资料预览</h2><strong id="todayPreviews">—</strong><small id="allPreviews">学生端 · 公开 PDF</small></article>
  <article class="downloads"><h2>下载授权次数</h2><strong id="authCount"></strong><small>现有云端资料累计</small></article>
  <article><h2>今日页面浏览</h2><strong id="viewsNow">—</strong><small>北京时间 · Umami</small></article>
  </div>
+ <section class="chart" aria-labelledby="hourHeading">
+  <div class="chart-head"><div><h2 id="hourHeading">今日每小时访问量</h2><small id="hourTime">北京时间 · 00:00 至 24:00</small></div><button id="exportHours" disabled>导出分时 CSV</button></div>
+  <p id="hourStatus" role="status">正在读取分时数据…</p>
+  <div id="hourResult" hidden>
+   <div class="hourDetail"><span id="hourValue" aria-live="polite"></span><span>访问高峰　<span id="hourPeak"></span></span></div>
+   <div id="hourChart" role="group" aria-label="点击或聚焦任一小时查看访问量"></div>
+   <small>每次页面浏览或已接入的实验切换计一次。橙色为当前小时，浅色时段尚未到达。点选柱形查看详情。</small>
+  </div>
+ </section>
  <section class="chart"><div class="chart-head"><h2>热门资料</h2><button id="exportCloud">导出资料 CSV</button></div>
  <div id="subjectBars" aria-label="按学科筛选"></div>
- <div class="scroll"><table><thead><tr><th>资料名称与章节</th><th>学科 / 阶段</th><th>下载权限</th><th>授权次数 ↓</th></tr></thead><tbody id="ranking"></tbody></table></div>
+ <div class="scroll"><table><thead><tr><th>资料名称与章节</th><th>学科 / 阶段</th><th>下载权限</th><th>授权次数 ↓</th><th>学生预览</th></tr></thead><tbody id="ranking"></tbody></table></div>
  <p id="emptyRank" hidden>该范围暂无资料。</p>
- <p class="note">每次通过下载验证计一次，含管理员测试及上传校验。无法确认文件是否保存完成。旧站点击单独统计，不计入授权次数。</p>
+ <p class="note" id="previewStatus">正在读取学生预览次数…</p>
+ <p class="note">管理员可预览所有 PDF，预览不计入下载授权，也不消耗口令次数。每次通过下载验证计一次，含管理员测试及上传校验。无法确认文件是否保存完成。旧站点击单独统计，不计入授权次数。</p>
  </section>
  </section>
  <h2 class="history">访问趋势与旧站记录</h2>
@@ -135,7 +176,7 @@ footer .note{margin:8px 0}
     </div>
     <p class="note">筛选只影响资料明细。预览指在本站点击打开文件，直接访问文件网址无法统计。整包单列，不分摊至各文件。</p>
   </section>
-  <details><summary>每日访问与旧站点击</summary><div class="scroll"><table><thead><tr><th>日期</th><th>浏览</th><th>单份 PDF</th><th>整包 ZIP</th><th>下载合计</th></tr></thead><tbody id="daily"></tbody></table></div></details>
+  <details><summary>每日访问与旧站点击</summary><div class="scroll"><table><thead><tr><th>日期</th><th>浏览</th><th>新站预览</th><th>单份 PDF</th><th>整包 ZIP</th><th>下载合计</th></tr></thead><tbody id="daily"></tbody></table></div></details>
   <p class="note">按北京时间零点换日。访问量包括页面浏览和实验切换，同一人多次访问会重复计数。下载量按按钮点击统计，整包计一次，不含预览，无法确认文件是否保存成功。</p>
 </section>
 <footer>
@@ -143,7 +184,7 @@ footer .note{margin:8px 0}
   <p class="note">本站于 2026 年 12 月 13 日开始统计，累计值按上方区间计算。Umami 免费版保留 6 个月数据，建议定期导出明细。页面打开时约每 5 分钟刷新，查看本页不计入访问量。</p>
 </footer>
 </main>
-<script src="library-api.js?v=3"></script>
+<script src="library-api.js?v=4"></script>
 <script>
 'use strict';
 const byId = id => document.getElementById(id);
@@ -161,7 +202,7 @@ function renderDaily(rows){
   body.replaceChildren();
   for(const r of [...series].reverse()){
     const row=body.insertRow();
-    [r.day,fmt(r.views),fmt(r.pdf),fmt(r.zip),fmt(totalD(r))].forEach(n=>{row.insertCell().textContent=n});
+    [r.day,fmt(r.views),fmt(r.preview),fmt(r.pdf),fmt(r.zip),fmt(totalD(r))].forEach(n=>{row.insertCell().textContent=n});
   }
   byId('report').hidden=false;
   paintPlot();
@@ -339,7 +380,7 @@ function combine(first,today,views,events){
   const map=new Map();
   for(let t=ms(first);t<=ms(today);t+=86400000){
     const day=dateAt(0,t);
-    map.set(day,{day,views:0,pdf:0,zip:0});
+    map.set(day,{day,views:0,preview:0,pdf:0,zip:0});
   }
   function add(t,k,n){
     if(typeof t!=='string'||!Number.isSafeInteger(n)||n<0)throw Error('point');
@@ -350,6 +391,7 @@ function combine(first,today,views,events){
   }
   for(const p of views)add(p.x,'views',p.y);
   for(const p of events){
+    if(p.x==='resource_preview')add(p.t,'preview',p.y);
     if(p.x==='download_pdf')add(p.t,'pdf',p.y);
     if(p.x==='download_zip')add(p.t,'zip',p.y);
   }
@@ -360,6 +402,8 @@ function display(rows,now){
   const sum=k=>rows.reduce((n,r)=>n+r[k],0);
   write('allViews',fmt(sum('views')));
   write('todayViews',fmt(last.views));
+  write('todayPreviews',fmt(last.preview));
+  write('allPreviews','统计期内 '+fmt(sum('preview'))+' 次 · 学生端');
   write('allDownloads',fmt(sum('pdf')+sum('zip')));
   write('todayDownloads',fmt(totalD(last)));
   write('splits','单份 '+fmt(sum('pdf'))+' · 整包 '+fmt(sum('zip')));
@@ -377,6 +421,7 @@ async function refresh(){
   busy=true;
   const now=Date.now(),today=dateAt(0,now),first=startDay(today);
   const changed=updated&&dateAt(0,updated)!==today;
+  if(changed||!updated){clearHours('正在读取分时数据…');write('viewsNow','—');write('todayPreviews','—');write('allPreviews','学生端 · 公开 PDF')}
   if(changed){
     byId('report').hidden=byId('export').hidden=true;
     updated=0;
@@ -387,6 +432,7 @@ async function refresh(){
   write('refresh','刷新中…');
   status.hidden=!!updated;
   write('status','正在读取公开统计数据…');
+  let hours,previews;
   async function get(path,headers={},signal=controller.signal){
     const r=await fetch(api+path,{signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',headers});
     if(!r.ok)throw Error('report');
@@ -397,10 +443,16 @@ async function refresh(){
     const share=await get('share/jHmcgM4YObFTiNvP');
     if(!share.token||share.websiteId!=='8e21cea4-2a38-4bbc-bd8c-6b223cfb5fd3')throw Error('share');
     const headers={'x-umami-share-context':'1','x-umami-share-token':share.token};
-    const params=new URLSearchParams({startAt:ms(first),endAt:now,unit:'day',timezone:'Asia/Shanghai'});
-    const load=path=>get('websites/'+share.websiteId+'/'+path+'?'+params,headers);
+    const load=(path,startAt=ms(first),unit='day')=>{
+      const params=new URLSearchParams({startAt,endAt:now,unit,timezone:'Asia/Shanghai'});
+      return get('websites/'+share.websiteId+'/'+path+'?'+params,headers);
+    };
+    hours=loadHours(load,today,now);
+    const query=new URLSearchParams({startAt:ms(first),endAt:now,timezone:'Asia/Shanghai',propertyName:'file',eventName:'resource_preview'});
+    previews=loadPreviews(get('websites/'+share.websiteId+'/event-data/values?'+query,headers),first,today);
     const [traffic,events]=await Promise.all([load('pageviews'),load('events/series')]);
     const rows=combine(first,today,traffic.pageviews,events);
+    if(!client.hasSession||dateAt()!==today)return;
     display(rows,now);write('viewsNow',byId('todayViews').textContent);
     updated=now;
     const loadData=async begin=>{
@@ -417,9 +469,12 @@ async function refresh(){
     loadFiles();
     status.hidden=true;
   }catch{
+    if(!hours)clearHours('暂时无法获取分时访问量，请刷新重试。');
     write('status',updated?'本次刷新失败，仍显示上次更新的数据。':'暂时无法读取统计。请检查网络或内容拦截设置后重试，也可打开下方的共享报表。');
     status.hidden=false;
   }finally{
+    if(!previews&&client.hasSession)previewUnavailable();
+    await Promise.all([hours,previews]);
     clearTimeout(timer);
     byId('refresh').disabled=false;
     write('refresh','刷新数据');
@@ -429,8 +484,8 @@ async function refresh(){
 byId('refresh').onclick=()=>loadDashboard();
 byId('export').onclick=()=>{
   if(!series.length)return;
-  const csv=['日期（北京时间）,访问量,单份 PDF 下载,整包 ZIP 下载,下载合计',
-    ...series.map(r=>[r.day,r.views,r.pdf,r.zip,totalD(r)].join(','))].join('\r\n');
+  const csv=['日期（北京时间）,访问量,新站学生预览,单份 PDF 下载,整包 ZIP 下载,下载合计',
+    ...series.map(r=>[r.day,r.views,r.preview,r.pdf,r.zip,totalD(r)].join(','))].join('\r\n');
   saveCSV(csv,'每日统计-'+series[series.length-1].day);
 };
 function saveCSV(csv,label){
@@ -441,6 +496,8 @@ function saveCSV(csv,label){
   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 };
 </script>
-<script src="dashboard.js"></script>
+<script src="hourly.js?v=1"></script>
+<script src="pdf-viewer.js?v=1"></script>
+<script src="dashboard.js?v=3"></script>
 </body>
 </html>

@@ -8,8 +8,16 @@
       !website || typeof fetch !== 'function') return;
 
   // Never forward raw URLs, arbitrary fragments, form values, searches or answers.
+  const subjects=['mathematics','physics','chemistry','biology','economics'];
+  const stages=['','-ig','-as','-a2','-sl','-hl'];
+  const directory=['','subjects','courses','resources','labs','labs-chemistry-nacl',
+    ...subjects.map(s=>'labs-'+s),
+    ...stages.flatMap(stage=>['downloads'+stage,'videos'+stage,
+      ...subjects.flatMap(s=>['','-files','-videos'].map(type=>s+stage+type))])];
   const routes = new Map([
-    ['/', ['', 'subjects', 'courses', 'physics', 'chemistry', 'resources']],
+    ['/', directory],
+    ['/phase.html', ['']],
+    ['/lychee.html', ['']],
     ['/naming.html', ['']],
     ['/bonding.html', ['ionic', 'ionic-practice', 'current', 'naming', 'metal', 'pairs', 'networks', 'shapes']],
     ['/chemistry.html', ['', 'shape', 'imf', 'trends', 'water', 'summary']],
@@ -78,6 +86,9 @@
   });
   view();
 
+  if (path === '/') window.trackPublicPreview = file => {
+    if (/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(file)) send('/#downloads','resource_preview',file);
+  };
   if (path !== '/downloads.html') return;
   document.addEventListener('click', event => {
     if (!event.isTrusted || event.defaultPrevented || event.button !== 0) return;

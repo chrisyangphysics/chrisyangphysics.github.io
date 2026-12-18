@@ -191,7 +191,11 @@ function renderDirectory(i,type,stage){
   return '<section class="collection"><div class="row"><h3>'+label+'</h3></div>'+
    items.map(r=>{
     const link=rowItem(r);
-    if(type!=='files'||!window.utopiaLibrary?.manager)return link;
+    if(type!=='files')return link;
+    if(!window.utopiaLibrary?.manager){
+     if(!r.previewable)return link;
+     return '<div class="managedRow">'+link+'<button class="setAccess" type="button" data-pdf-view="'+r.fileId+'">Preview '+cn('预览')+'</button></div>';
+    }
     const action=r.fileId?'<button class="setAccess" data-settings="'+r.fileId+'">'+graphic('M12 5v14M4 8h5m6 0h5M4 16h10m4 0h2M9 6v4h6V6zM14 14v4h4v-4z')+' Settings '+cn('下载要求设置')+'</button>':
      '<span class="legacyAccess">Public PDF '+cn('原站公开文件')+'</span>';
     return '<div class="managedRow">'+link+action+'</div>'
