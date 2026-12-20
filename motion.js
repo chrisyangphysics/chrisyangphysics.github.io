@@ -46,7 +46,7 @@ function mountCourseNav(subject,contents){
  const zh=s=>'<span class="zh" lang="zh">'+s+'</span>';
  const files=bar.dataset.topic==='downloads';
  bar.innerHTML=`<div class="course-width course-top">
- <a class="course-brand" href="index.html" aria-label="Chris’s Utopia · Home"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7Q12 4 20 13Q28 4 37 7V32Q27 29 20 36Q13 29 3 32Z M20 13V36 M7 12Q14 12 20 20Q26 12 33 12 M7 18Q14 18 20 26Q26 18 33 18 M7 24Q14 24 20 32Q26 24 33 24"/><circle cx="20" cy="4" r="3" fill="currentColor" stroke="none"/></svg>Chris’s Utopia</a>
+ <a class="course-brand utopia-home" href="index.html" aria-label="Chris’s Utopia · Home"><img src="utopia.svg?v=1" width="222" height="32" alt="Chris’s Utopia"></a>
  <div role="navigation" aria-label="Course" class="course-nav">
  <div class="picker"><button id="chapters" aria-expanded="false" aria-controls="options">${files?'Contents '+zh('目录'):'Chapters '+zh('章节')}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></button>
  <div id="options" hidden>${contents}</div></div>

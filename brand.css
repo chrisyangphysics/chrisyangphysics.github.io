@@ -1,0 +1,23 @@
+/* The horizontal signature is outlined so its spacing does not depend on local fonts. */
+a.utopia-home {
+  display:inline-flex;
+  align-items:center;
+  width:clamp(180px,21vw,240px);
+  min-width:0;
+  min-height:44px;
+}
+.utopia-home img {display:block;width:100%;height:auto}
+:root:is(.dark,.night,[data-theme="dark"]) .utopia-home img {filter:brightness(0) invert(1)}
+
+/* Reserve space for the language and theme controls on narrow course pages. */
+@media (max-width:720px) {
+  a.utopia-home {width:clamp(146px,47vw,205px)}
+  .course-top a.utopia-home {width:min(205px,calc(100% - 136px))}
+}
+@media (min-width:721px) and (max-width:880px) {
+  .row a.utopia-home {width:clamp(156px,22vw,188px)}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .utopia-home img {transition:opacity .2s ease}
+  .utopia-home:hover img {opacity:.76}
+}

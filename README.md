@@ -35,6 +35,7 @@
 
 | 范围 | 主要文件 |
 | --- | --- |
+| 网站标志 | `utopia.svg` 为横排字标，`brand.css` 控制尺寸和深色模式，`favicon.svg` 为小尺寸专用图标。新增页头时沿用 `index.html` 或 `motion.js` 的 `utopia-home` 链接。 |
 | 多学科首页、目录、插画和旧入口 | `index.html`、`course-nav.js`、`course-nav.css`、`study-hub.js`、`study-hub.css`、`subject-art.js`、`home.html` |
 | [认识荔枝](https://chrisyangphysics.github.io/lychee.html) | `lychee.html`、`lychee-art.js`、`lychee.js`、`lychee-storybook.png` |
 | 明信片册与插画 | `postcards.js`、`postcards.css`、`postcard-print.js`、`postcards-mathematics.js`、`postcards-physics-chemistry.js`、`postcards-biology-economics.js` |
