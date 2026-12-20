@@ -16,6 +16,7 @@
       ...subjects.flatMap(s=>['','-files','-videos'].map(type=>s+stage+type))])];
   const routes = new Map([
     ['/', directory],
+    ['/waves.html', ['intensity', 'polarisation']],
     ['/phase.html', ['']],
     ['/lychee.html', ['']],
     ['/naming.html', ['']],

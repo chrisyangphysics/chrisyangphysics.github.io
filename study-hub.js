@@ -44,6 +44,7 @@ const topics={
  19:['Capacitance','电容','capacitance.html#capacitance','Electricity 电学 capacitor 电容器 电路 电子 电流'],
  22:['Quantum physics','量子物理','quantum.html#home','photon 光子 频率'],
  23:['Nuclear physics','核物理','nuclear.html#nuclear','nucleus 原子核 放射性 衰变'],
+ waves:['Waves','波动','',''],
  thermal:['Thermal physics','热物理','',''],
  coreBonds:['Bonding lab','成键与结构','','ionic covalent metallic 化学键'],
  bonding:['Polarity & properties','极性与物性','','IMF 分子 互动 模型'],
@@ -54,6 +55,8 @@ for(const [en,zh,url,tags] of Object.values(topics)){
 }
 register(1)('lessons','Photon energy & momentum','光子能量与动量','quantum.html#photon','','photon planck 普朗克',true);
 const physicsLabs=[
+ ['Wave intensity','波的强度与光强','waves.html#intensity','AS 9702 7.1 progressive wave beam power area amplitude inverse square law 波强 振幅 功率 面积 平方反比 光束 点光源','waves'],
+ ['Polarisation','偏振','waves.html#polarisation','AS 9702 7.5 polarization Malus polariser polarizer analyser transmission transverse light filters 偏振光 偏振片 光强 马吕斯定律 马吕斯定理 横波 透射','waves'],
  ['Charge flow','电荷流动','labs.html#flow','3D current electrons 电流 电子 电路',19],
  ['Capacitor plates','电荷分离与平行板','capacitance.html#plates','charge separation capacitor farad 电容 电压 电场 孤立球 法拉',19],
  ['Capacitor networks','电容器串并联','capacitance.html#networks','series parallel',19],

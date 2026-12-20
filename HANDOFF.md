@@ -125,3 +125,10 @@ python3 -m http.server 8000 --bind 127.0.0.1
 - 负责人已确认上线。基于正式分支 `076fd94` 整合本地设计 `3b6dba7`，保留最新 PDF 预览与统计。此次已包含标志，无需再次合入旧分支。查看[发布记录](https://github.com/chrisyangphysics/chrisyangphysics.github.io/commits/main/utopia.svg)。
 - 四个独立页头和八个课程、实验入口共用 `utopia.svg` 与 `brand.css`，十三个非跳转页使用 `favicon.svg`。手机首页将品牌与工具区分列。
 - 校验了导航模板、资源引用、页面链接、图标尺寸和手机宽度计算。后续可在手机上复查主题切换与点击返回。
+
+## 2026-12-20 · AS 物理波动光学实验
+
+- 从 `main` 的 `1561608` 开始，工作分支为 `task/waves-optics`，发布目标为 `main`。可在[发布记录](https://github.com/chrisyangphysics/chrisyangphysics.github.io/commits/main/waves.html)核对版本，再打开[光强](https://chrisyangphysics.github.io/waves.html#intensity)和[偏振](https://chrisyangphysics.github.io/waves.html#polarisation)。
+- `waves.html`、`waves.css` 与 `waves.js` 提供实验切换、读数与记录本。`waves-model.js` 计算强度，`waves-beam.js`、`waves-polar.js` 绘制装置，`waves-plot.js` 绘制实时曲线。物理实验目录与搜索由 `index.html` 和 `study-hub.js` 提供，`motion.js` 沿用无章节的实验页头。`site-stats.js` 仅沿用现有页面统计。实验记录保存在当前页面，可导出 CSV，刷新即清空。
+- 对照 [Cambridge 9702 第 7.1、7.5 节](https://www.cambridgeinternational.org/Images/664565-2025-2027-syllabus.pdf#page=20)。点光源距离效应为拓展。偏振使用已知偏振方向的入射光与理想偏振片。竖直入射 100 W m⁻² 通过 0°、90° 两片后为零，在中间插入 45° 后应为 25 W m⁻²。
+- 8 组模型测试通过。本地 Chrome 检查了 320、390、768、900、1024、1280 像素宽度下的排版、实验切换、读数、复位、主题与语言、投影方向、完全消光、记录与撤销、CSV 内容和目录链接。可在手机真机继续复测触摸拖动及保存文件。

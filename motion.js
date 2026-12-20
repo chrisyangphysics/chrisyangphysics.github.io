@@ -81,7 +81,9 @@ function mountCourseNav(subject,contents){
 }
 // Shared lesson structure for the original physics chapters.
 const courseUI=(()=>{
- if(document.querySelector('header').dataset.topic==='chemistry')return;
+ const topic=document.querySelector('header').dataset.topic;
+ if(topic==='chemistry')return;
+ if(topic==='waves'){mountCourseNav('physics',null);return}
  const zh=s=>'<span class="zh" lang="zh">'+s+'</span>';
  const pair=(a,b)=>a+' '+zh(b);
  const quantum=[
