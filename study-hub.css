@@ -470,6 +470,48 @@ svg.campus{width:100%;height:100%;display:block;stroke:none;stroke-width:1;fill:
  .specimen-copy{padding:10px}
 }
 
+/* Physics keeps stage and topic controls together, above the experiment list. */
+#physicsFilters{display:flex;align-items:center;justify-content:space-between;gap:10px 20px;margin-bottom:24px}
+#physicsStages{display:flex;gap:clamp(14px,2vw,30px);align-items:center}
+#physicsStages a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;position:relative;font-weight:600;padding:0 4px;color:var(--dim)}
+#physicsStages .cn{font-size:14px;font-weight:400}
+#physicsStages b{font:13px var(--mono);background:var(--grid);border-radius:6px;min-width:21px;text-align:center;padding:3px 5px}
+#physicsStages a[aria-current] b{background:var(--pill)}
+#physicsStages a[aria-current],#physicsStages a:hover{color:var(--teal)}
+#physicsStages a[aria-current]::after{content:"";position:absolute;inset:auto 0 0;background:currentColor;height:3px;border-radius:2px}
+.physics-topics{display:flex;align-items:center;position:relative;color:var(--teal)}
+.physics-topics select{appearance:none;cursor:pointer;font:inherit;font-size:15px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;min-height:44px;width:100%;padding:6px 36px 6px 42px}
+.physics-topics select:hover{border-color:var(--teal)}
+.physics-topics svg{position:absolute;width:18px;pointer-events:none}
+.physics-topics svg:first-child{left:14px}
+.physics-topics svg:last-child{right:12px}
+.physics-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:28px clamp(20px,2.4vw,36px)}
+.physics-section{min-width:0}
+.physics-section h2{display:flex;align-items:center;gap:12px;min-height:62px;padding:6px 0 10px;border-top:2px solid var(--teal);font:400 clamp(23px,2vw,27px)/1.3 var(--serif);letter-spacing:-.035em}
+.physics-section h2 a{display:flex;align-items:center;gap:6px;min-height:44px}
+.physics-section h2 .cn{display:inline-block;letter-spacing:0;font:400 15px 'Microsoft YaHei',sans-serif;color:var(--dim);margin-left:3px}
+.physics-section h2 span[aria-hidden]{color:var(--teal);font:16px sans-serif}
+.physics-section h2 svg{background:var(--pill);color:var(--teal);width:36px;height:36px;padding:7px;border-radius:10px;flex:none}
+.physics-section .experiment{width:100%;text-align:left;gap:9px;min-height:60px;padding:10px 2px}
+.physics-section .experiment>span{flex:1;overflow-wrap:anywhere}
+.physics-section .experiment .cn{display:block}
+.physics-section .experiment small{font:600 12px var(--mono);white-space:nowrap;color:var(--teal);background:var(--pill);border-radius:6px;padding:4px 7px}
+.physics-section .experiment canvas{width:44px;height:44px;background:var(--pill);border-radius:9px}
+.physics-section:only-child{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}
+.physics-section:only-child h2,.physics-section:only-child .experiment:only-of-type{grid-column:1/-1}
+@media(max-width:760px){
+ #physicsFilters{display:grid;grid-template-columns:minmax(0,1fr);margin-bottom:18px}
+ #physicsStages{justify-content:space-between;gap:4px}
+ #physicsStages a{font-size:15px;gap:4px;padding:0 2px}
+ #physicsStages .cn,#physicsStages b{font-size:12px}
+ .physics-topics select{font-size:16px}
+}
+@media(max-width:680px){
+ .physics-groups,.physics-section:only-child{grid-template-columns:1fr;row-gap:0}
+ .physics-section+.physics-section{margin-top:22px}
+ .physics-section h2{gap:9px;min-height:58px;padding-bottom:6px;font-size:clamp(20px,6.2vw,23px)}
+}
+
 .subject-sections{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:30px}
 .subject-sections>a{border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .subject-sections>a:hover{border-color:var(--teal);background:var(--wash)}

@@ -36,6 +36,8 @@
 
   function currentPage() {
     const key = location.hash.slice(1);
+    // Stage and topic changes belong to the same directory view.
+    if (path === '/' && key.startsWith('labs-physics-')) return '/#labs-physics';
     if (path === '/' && !keys.includes(key) && key !== 'top') return null; // legacy redirects
     const section = keys.includes(key) ? key : keys[0];
     return section === keys[0] ? path : path + '#' + section;

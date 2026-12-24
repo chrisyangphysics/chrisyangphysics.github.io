@@ -8,10 +8,10 @@
 
 - 首页五张插画进入对应学科的概览。数学、物理、化学、生物、经济学共用三个入口。顶部的 A Level 和 IB 菜单提供按阶段查找的快捷方式。
 - 资料下载 `#downloads` 和视频 `#videos` 共用学科和阶段筛选。A Level 下有 IG、AS、A2，IB 下有 SL、HL。按学科进入时可用 `#physics-ig-files`、`#physics-ig-videos` 这样的链接。视频尚未发布。资料页保留原有 9 份 IG 物理 PDF、预览和 ZIP。
-- 实验室 `#labs` 按学科分区，入口如 `#labs-physics`、`#labs-chemistry`，无课程体系或阶段参数。模型与专题演示共用搜索。旧的 `labs.html#all` 转到总览，`labs.html#flow` 等具体实验仍在原地址。
+- 实验室 `#labs` 按学科分区，模型与专题演示共用搜索。[物理实验室](https://chrisyangphysics.github.io/#labs-physics)支持按 [IG](https://chrisyangphysics.github.io/#labs-physics-ig)、[AS](https://chrisyangphysics.github.io/#labs-physics-as)、[A2](https://chrisyangphysics.github.io/#labs-physics-a2) 及主题组合筛选，例如 `#labs-physics-as-optics`。其他学科沿用 `#labs-chemistry` 等学科入口。旧的 `labs.html#all` 转到总览，`labs.html#flow` 等具体实验仍在原地址。
 - 内容只收录负责人提供或明确指定的项目。无内容的栏目显示未发布状态。不要自行生成题目、练习册、视频示例或追加实验。课程内原有练习、复习及旧链接保留。
 - 首页和各学科目录可以直接打开明信片册。每科四款，每天每科一次，独立等概率抽取，允许重复。学习进度和星星数量不影响领取。星星册中的全站纪念卡另计。
-- 维护目录时在 `study-hub.js` 的 `records` 中登记资料或视频，用 `register` 指定学科、阶段和类型 `files` 或 `videos`。实验用学科和专题归类，不标阶段。课程页的三个主入口由 `motion.js` 中的 `mountCourseNav` 统一提供。
+- 维护目录时在 `study-hub.js` 的 `records` 中登记资料或视频，用 `register` 指定学科、阶段和类型 `files` 或 `videos`。在 `physicsLabs` 中登记物理实验，每项只写一次，最后两项为 `physicsTopics` 中的主题键和适用阶段数组（如 `['ig','as']`）。课程页的三个主入口由 `motion.js` 中的 `mountCourseNav` 统一提供。
 - 物理与化学的双语和主题沿用同一组偏好。不要把搜索词或答题内容加入统计。根路径下的历史物理锚点必须继续可用。
 
 ## 默认修改与发布规则

@@ -19,7 +19,7 @@ legacyLesson();
 addEventListener('hashchange',legacyLesson);
 </script>
 <link rel="stylesheet" href="pdf-viewer.css?v=1">
-<script defer src="site-stats.js?v=4"></script>
+<script defer src="site-stats.js?v=8"></script>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#f9f7ef;--paper:#fffef9;--ink:#122f32;--dim:#486362;--line:#cdd2c6;--teal:#006963;--accent:#bd4622;--grid:#28595913;--serif:Georgia,'Times New Roman',SimSun,serif;--mono:Consolas,monospace;color-scheme:light}
@@ -221,7 +221,7 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
 }
 
 </style>
-<link rel="stylesheet" href="study-hub.css?v=9">
+<link rel="stylesheet" href="study-hub.css?v=10">
 <link rel="stylesheet" href="nacl.css?v=1">
 <link rel="stylesheet" href="postcards.css?v=1">
 <link rel="stylesheet" href="course-nav.css?v=4">
@@ -297,6 +297,14 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
   </label>
  </div>
  <div id="labSubjects" role="navigation" aria-label="Labs by subject · 按学科浏览实验室"></div>
+ <div id="physicsFilters" hidden>
+  <div id="physicsStages" role="navigation" aria-label="Physics by stage · 按阶段浏览物理实验"></div>
+  <label class="physics-topics">
+   <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18M6 12h12m-9 7h6"/></svg>
+   <select id="physicsTopic" aria-label="Physics topic · 物理主题"></select>
+   <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+  </label>
+ </div>
  <div id="labCount" role="status"></div>
  <div id="labResults"></div>
  <div class="tail"><a href="#subjects">← Subjects <span class="cn">返回学科</span></a><a href="#labs">All labs <span class="cn">全部实验室</span> ↑</a></div>
@@ -944,7 +952,7 @@ play(run);
 <script src="nacl.js?v=1"></script>
 <script src="library-api.js?v=4"></script>
 <script src="pdf-viewer.js?v=1"></script>
-<script src="study-hub.js?v=14"></script>
+<script src="study-hub.js?v=15"></script>
 <script src="library-student.js?v=6"></script>
 <script src="postcards-mathematics.js?v=1"></script>
 <script src="postcards-physics-chemistry.js?v=1"></script>

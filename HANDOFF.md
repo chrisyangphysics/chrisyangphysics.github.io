@@ -146,3 +146,10 @@ python3 -m http.server 8000 --bind 127.0.0.1
 - Wave Studio 新增第七组实验。`studio-critical.js` 绘制光路和量角器，`studio-model.js` 按两侧折射率计算折射、临界状态及全反射。`studio.html`、`studio.js`、`studio.css` 负责预设、交换、精确对准临界角、图表、挑战、记录、CSV 和七组实验的按钮对比度。`study-hub.js` 和 `index.html` 增加目录及搜索入口，`site-stats.js` 仅登记固定路由。
 - 玻璃到空气采用 1.50 和 1.00。入射角设为 41.8° 时还未达到临界角，点击“对准临界角”让折射角恰好为 90°，调至 41.9° 后发生全反射。反向入射时临界角显示为空。光束亮度仅作示意。
 - 13 组模型测试和 992 项 Chrome 检查通过。包括 11,325 组由高到低的折射率组合、六档屏幕宽度、临界点两侧、反向、等折射率、深浅主题、记录与 CSV。另在 Chrome 桌面演示模式下实测拖动激光器。窄屏通过浏览器模拟。
+
+## 2026-12-24 · 物理实验按阶段和主题筛选
+
+- 分支 `task/physics-lab-filters`，从 `main` 的 `c5383b8` 开始。核对[物理实验室](https://chrisyangphysics.github.io/#labs-physics)和[更新记录](https://github.com/chrisyangphysics/chrisyangphysics.github.io/commits/main/study-hub.js)。沿用首页的实验室区域和原实验链接。
+- `study-hub.js`、`study-hub.css`、`index.html` 为物理增加 IG、AS、A2 筛选和六个主题，阶段页、资料和视频入口带入物理阶段。原子模型列入核物理。点击筛选会更新地址，例如 `#labs-physics-ig` 和 `#labs-physics-as-optics`。`site-stats.js` 将这些筛选地址合并到原物理实验室路径，不上传搜索内容。
+- 按实验适用范围对照 [IGCSE Physics 0625](https://www.cambridgeinternational.org/Images/697209-2026-2028-syllabus.pdf) 和 [AS & A Level Physics 9702](https://www.cambridgeinternational.org/Images/664565-2025-2027-syllabus.pdf)。行波、单缝衍射和原子模型可用于 IG 与 AS。物态变化、随机衰变与半衰期可用于 IG 与 A2。电荷流动使用 RC 充放电模型，归入 A2。23 个实验及 1 个模型去重后共 24 项。
+- 本地 Chrome 模拟 320 至 1440 像素的 11 种宽度，检查四个阶段选项、双语、明暗模式、筛选组合、搜索、刷新、回退、模型弹窗、23 个实验和 3 个专题入口。手机尚未真机测试。

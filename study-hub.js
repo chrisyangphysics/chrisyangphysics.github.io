@@ -36,54 +36,61 @@ const groups={
 };
 const graphic=d=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
 const records=[];
-const register=(i,stage='',meta='')=>(type,en,zh,path,tag='',keywords='',hidden=false)=>{
- records.push({i,stage,type,en,zh,path,tag,hidden,keywords:keywords+' '+meta})
+const register=(i,stage='',levels=[])=>(type,en,zh,path,tag='',keywords='',hidden=false)=>{
+ records.push({i,stage,levels,type,en,zh,path,tag,hidden,keywords})
 };
-// Only approved files and videos get a programme stage. Lab links are subject-wide.
+// A lab can support several levels. Files and videos still belong to a single stage.
+const physicsLevels=['ig','as','a2'];
+const physicsTopics={
+ waves:['Waves','波动','','wave sound 声学 机械波','M2 12Q5 0 9 12T16 12T23 12M3 21h17l-3-3'],
+ optics:['Optics','光学','','waves 波动 光 波动光学','M2 19 12 3l10 16ZM2 9l8 3 12-1M10 12l12 4M10 12l12-7'],
+ electricity:['Electricity','电学','capacitance.html#capacitance','electricity 电磁学 capacitance capacitor 电容器 电路 电子 电流','M2 12h7M9 4v16m6-16v16m0-8h7'],
+ nuclear:['Nuclear physics','核物理','nuclear.html#nuclear','nucleus 原子核 放射性 衰变','M12 12h.01M20.5 3.5c-4-4-21 13-17 17s21-13 17-17ZM3.5 3.5c4-4 21 13 17 17s-21-13-17-17Z'],
+ quantum:['Quantum physics','量子物理','quantum.html#home','photon 光子 频率','M3 3h18M3 8h18M3 21h18M12 5v13m-4-4 4 4 4-4'],
+ thermal:['Thermal physics','热学','','heat 热物理','M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0M12 10v8m6-13h3m-3 4h2']
+};
 const topics={
- 19:['Capacitance','电容','capacitance.html#capacitance','Electricity 电学 capacitor 电容器 电路 电子 电流'],
- 22:['Quantum physics','量子物理','quantum.html#home','photon 光子 频率'],
- 23:['Nuclear physics','核物理','nuclear.html#nuclear','nucleus 原子核 放射性 衰变'],
- waves:['Waves','波动','',''],
- thermal:['Thermal physics','热物理','',''],
+ ...physicsTopics,
  coreBonds:['Bonding lab','成键与结构','','ionic covalent metallic 化学键'],
  bonding:['Polarity & properties','极性与物性','','IMF 分子 互动 模型'],
  chemPractice:['Chemistry practice','化学练习','','naming ionic practice 离子 命名 练习']
 };
-for(const [en,zh,url,tags] of Object.values(topics)){
- if(url)register(1)('lessons',en,zh,url,'',tags,true)
+for(const [key,[en,zh,url,tags]] of Object.entries(physicsTopics)){
+ if(!url)continue;
+ const [title,name]=key==='electricity'?['Capacitance','电容']:[en,zh];
+ register(1)('lessons',title,name,url,'',tags,true)
 }
 register(1)('lessons','Photon energy & momentum','光子能量与动量','quantum.html#photon','','photon planck 普朗克',true);
 const physicsLabs=[
- ['Progressive waves','行波与质点振动','studio.html#progressive','Wave Studio 波动实验室 travelling wave transverse longitudinal displacement wavelength frequency period IG AS 9702 7.1 7.2 横波 纵波 位移 频率 周期 波长 波速','waves'],
- ['Stationary waves','驻波与弦振动','studio.html#standing','Wave Studio 波动实验室 standing waves node antinode harmonic superposition AS 9702 8.1 叠加 波节 波腹 谐波 弦','waves'],
- ['Ripple tank','水波槽与折射','studio.html#ripple','Wave Studio 波动实验室 water refraction wavefront boundary ripple tank IG 0625 3.1 水波 波前 波速 深水 浅水 入射角 折射角','waves'],
- ['Critical angle & total internal reflection','临界角与全反射','studio.html#critical','Wave Studio 波动实验室 refraction optics refractive index Snell law TIR critical angle total internal reflection IG 0625 3.2.2 玻璃 空气 钻石 光学 折射率 光的折射 折射定律 斯涅尔定律 全内反射 光纤','waves'],
- ['Single-slit diffraction','单缝衍射','studio.html#diffraction','Wave Studio 波动实验室 gap width wavelength Huygens water waves IG AS 9702 8.2 缝宽 波长 惠更斯 水波','waves'],
- ['Young’s double slit','杨氏双缝干涉','studio.html#interference','Wave Studio 波动实验室 young double slit interference fringe spacing coherent phase difference AS 9702 8.3 叠加 明纹 暗纹 条纹间距 光程差 相位差 相干','waves'],
- ['Doppler effect','多普勒效应','studio.html#doppler','Wave Studio 波动实验室 moving sound source frequency pitch AS 9702 7.3 移动声源 救护车 声波 声压 频率 音调','waves'],
- ['Wave intensity','波的强度与光强','waves.html#intensity','AS 9702 7.1 progressive wave beam power area amplitude inverse square law 波强 振幅 功率 面积 平方反比 光束 点光源','waves'],
- ['Polarisation','偏振','waves.html#polarisation','AS 9702 7.5 polarization Malus polariser polarizer analyser transmission transverse light filters 偏振光 偏振片 光强 马吕斯定律 马吕斯定理 横波 透射','waves'],
- ['Charge flow','电荷流动','labs.html#flow','3D current electrons 电流 电子 电路',19],
- ['Capacitor plates','电荷分离与平行板','capacitance.html#plates','charge separation capacitor farad 电容 电压 电场 孤立球 法拉',19],
- ['Capacitor networks','电容器串并联','capacitance.html#networks','series parallel',19],
- ['Energy stored','电容器储能','capacitance.html#storage','V Q graph energy',19],
- ['RC circuits','充电与放电','capacitance.html#rc','charging discharge time constant 时间常数 充放电',19],
- ['Photoelectric effect','光电效应','quantum.html#intro','work function threshold photon 光子 频率 逸出功 阈频',22],
- ['Photoelectric lab','光电实验','quantum.html#lab','光电效应实验 stopping potential photocurrent 遏止电压 光电流',22],
- ['Electron diffraction','电子衍射','quantum.html#diffraction','de Broglie 德布罗意',22],
- ['Line spectra','线状光谱','quantum.html#spectra','hydrogen emission absorption energy levels 氢 发射 吸收 能级',22],
- ['Mass defect','质量亏损与结合能','nuclear.html#mass','binding energy',23],
- ['Binding energy curve','平均结合能曲线','nuclear.html#curve','fusion fission nuclear reactions Fe 铁 聚变 裂变 核反应',23],
- ['Random decay','随机衰变','nuclear.html#random','activity radioactivity 活度 放射性',23],
- ['Half-life','半衰期','nuclear.html#half','exponential decay 指数衰减',23],
+ ['Progressive waves','行波与质点振动','studio.html#progressive','Wave Studio 波动实验室 travelling wave transverse longitudinal displacement wavelength frequency period IG AS 9702 7.1 7.2 横波 纵波 位移 频率 周期 波长 波速','waves',['ig','as']],
+ ['Ripple tank','水波槽与折射','studio.html#ripple','Wave Studio 波动实验室 water refraction wavefront boundary ripple tank IG 0625 3.1 水波 波前 波速 深水 浅水 入射角 折射角','waves',['ig']],
+ ['Single-slit diffraction','单缝衍射','studio.html#diffraction','Wave Studio 波动实验室 gap width wavelength Huygens water waves IG AS 9702 8.2 缝宽 波长 惠更斯 水波','waves',['ig','as']],
+ ['Stationary waves','驻波与弦振动','studio.html#standing','Wave Studio 波动实验室 standing waves node antinode harmonic superposition AS 9702 8.1 叠加 波节 波腹 谐波 弦','waves',['as']],
+ ['Doppler effect','多普勒效应','studio.html#doppler','Wave Studio 波动实验室 moving sound source frequency pitch AS 9702 7.3 移动声源 救护车 声波 声压 频率 音调','waves',['as']],
+ ['Critical angle & total internal reflection','临界角与全反射','studio.html#critical','Wave Studio 波动实验室 refraction optics refractive index Snell law TIR critical angle total internal reflection IG 0625 3.2.2 玻璃 空气 钻石 光学 折射率 光的折射 折射定律 斯涅尔定律 全内反射 光纤','optics',['ig']],
+ ['Wave intensity','波的强度与光强','waves.html#intensity','AS 9702 7.1 progressive wave beam power area amplitude inverse square law 波强 振幅 功率 面积 平方反比 光束 点光源','optics',['as']],
+ ['Polarisation','偏振','waves.html#polarisation','AS 9702 7.5 polarization Malus polariser polarizer analyser transmission transverse light filters 偏振光 偏振片 光强 马吕斯定律 马吕斯定理 横波 透射','optics',['as']],
+ ['Young’s double slit','杨氏双缝干涉','studio.html#interference','Wave Studio 波动实验室 young double slit interference fringe spacing coherent phase difference AS 9702 8.3 叠加 明纹 暗纹 条纹间距 光程差 相位差 相干','optics',['as']],
+ ['Charge flow in RC circuits','RC 电路中的电荷流动','labs.html#flow','3D charge flow current electrons 电流 电子 电路','electricity',['a2']],
+ ['Capacitor plates','电荷分离与平行板','capacitance.html#plates','charge separation capacitor farad 电容 电压 电场 孤立球 法拉','electricity',['a2']],
+ ['Capacitor networks','电容器串并联','capacitance.html#networks','series parallel','electricity',['a2']],
+ ['Energy stored','电容器储能','capacitance.html#storage','V Q graph energy','electricity',['a2']],
+ ['RC circuits','充电与放电','capacitance.html#rc','charging discharge time constant 时间常数 充放电','electricity',['a2']],
+ ['Random decay','随机衰变','nuclear.html#random','activity radioactivity 活度 放射性','nuclear',['ig','a2']],
+ ['Half-life','半衰期','nuclear.html#half','exponential decay 指数衰减','nuclear',['ig','a2']],
+ ['Mass defect','质量亏损与结合能','nuclear.html#mass','binding energy','nuclear',['a2']],
+ ['Binding energy curve','平均结合能曲线','nuclear.html#curve','fusion fission nuclear reactions Fe 铁 聚变 裂变 核反应','nuclear',['a2']],
+ ['Photoelectric effect','光电效应','quantum.html#intro','work function threshold photon 光子 频率 逸出功 阈频','quantum',['a2']],
+ ['Photoelectric lab','光电实验','quantum.html#lab','光电效应实验 stopping potential photocurrent 遏止电压 光电流','quantum',['a2']],
+ ['Electron diffraction','电子衍射','quantum.html#diffraction','de Broglie 德布罗意','quantum',['a2']],
+ ['Line spectra','线状光谱','quantum.html#spectra','hydrogen emission absorption energy levels 氢 发射 吸收 能级','quantum',['a2']],
  ['Phase changes','物态变化','phase.html',
   'phase state change changes of state states of matter solid liquid gas ice water steam heating cooling curve temperature melting freezing boiling vaporisation vaporization condensation fusion specific heat capacity specific latent heat kinetic theory particles kinetic energy potential energy internal energy hydrogen bonds thermodynamics '+
-  '相变 状态变化 热学 热力学 固液气 固态 液态 气态 冰水 水的三态 水蒸气 加热曲线 冷却曲线 温度 热量 熔化 融化 凝固 沸腾 汽化 液化 比热容 比潜热 粒子 分子动理论 动能 势能 内能 氢键','thermal']
+  '相变 状态变化 热学 热力学 固液气 固态 液态 气态 冰水 水的三态 水蒸气 加热曲线 冷却曲线 温度 热量 熔化 融化 凝固 沸腾 汽化 液化 比热容 比潜热 粒子 分子动理论 动能 势能 内能 氢键','thermal',['ig','a2']]
 ];
-for(const [en,zh,url,alias,n] of physicsLabs){
- const [topic,name]=topics[n];
- register(1)('labs',en,zh,url,n,alias+' '+topic+' '+name+(n===19?' Electricity 电学':''))
+for(const [en,zh,url,alias,key,levels] of physicsLabs){
+ const [topic,name,,tags]=physicsTopics[key];
+ register(1,'',levels)('labs',en,zh,url,key,[alias,topic,name,tags].join(' '))
 }
 const coreBonds=[
  ['Electron transfer','离子键与电子转移','ionic','ionic dot cross shell charge ions NaCl MgCl2 KCl MgO Al2O3 离子 电荷 点叉图 价电子'],
@@ -106,22 +113,28 @@ const chem=[
 ];
 chem.forEach(([en,zh,id,tags])=>register(2)('labs',en,zh,'chemistry.html#'+id,'bonding','chemical bonding 化学键 分子 互动 模型 interactive '+tags));
 models.forEach(([, ,en,zh],i)=>{
- register(i)('models',en,zh,'model:'+i,'3D','rotate interactive 三维模型 旋转'+
+ register(i,'',i===1?['ig','as']:[])('models',en,zh,'model:'+i,'3D','rotate interactive 三维模型 旋转'+
+   (i===1?' atom nucleus nuclear physics 原子结构 原子核 核物理':'')+
    (i===2?' sodium chloride ionic bonding brittle brittleness repulsion 晶体 离子键 钠离子 氯离子 脆性 易碎 脆裂 相斥':''));
 });
 const library=$('courses'), finder=$('finder'), quick=$('quick'), query=$('query');
 const areas=['files','videos','labs'];
 const subjectList=[-1,...models.map((_,i)=>i)];
 const subjectName=i=>models[i]||['All subjects','全部学科'];
-const labPath=i=>i<0?'#labs':'#labs-'+keys[i];
+const physicsLevel=s=>physicsLevels.includes(s)?s:'';
+const labPath=(i,stage='',topic='')=>i<0?'#labs':
+ ['#labs',keys[i],i===1&&physicsLevel(stage),i===1&&topic].filter(Boolean).join('-');
 const subjectLabel=i=>subjectName(i)[0]+' '+cn(subjectName(i)[1]);
 const folderLinks=models.map(([en,zh],i)=>({i,en,zh,path:'#'+keys[i],type:'subjects',tag:'',keywords:i===1?'9702':i===2?'9701':''}));
 let current=-1,currentType='files',currentStage='';
 const courseNav=createCourseNav();
 const labEntries=records.filter(r=>r.type==='labs'||r.type==='models');
+const supportsLevel=(r,s)=>!s||r.levels.includes(s);
+const physicsEntries=labEntries.filter(r=>r.i===1);
+const physicsKey=r=>r.type==='models'?'nuclear':r.tag;
 function areaLinks(i,stage,active){
  return areas.map(type=>{
-  const [en,zh,icon]=groups[type],href=type==='labs'?labPath(i):courseNav.path(i,stage,type);
+  const [en,zh,icon]=groups[type],href=type==='labs'?labPath(i,stage):courseNav.path(i,stage,type);
   return '<a href="'+href+'"'+(type===active?' aria-current="page"':'')+'>'+graphic(icon)+en+' '+cn(zh)+(active&&type==='labs'?arrow:'')+'</a>'
  }).join('')
 }
@@ -130,13 +143,13 @@ $('labMenu').innerHTML=subjectList.map(i=>'<a href="'+labPath(i)+'">'+
  graphic(i<0?groups.labs[2]:courseNav.symbols[i])+(i<0?'All labs '+cn('全部实验室'):subjectLabel(i))+'</a>').join('');
 function rowItem(r,context=false){
  const [en,zh,d]=groups[r.type]||['Subject','学科','M3 6h7l2 2h9v12H3z'];
- const tag=r.type==='labs'?'':r.tag;
+ const tag=r.levels?.length?r.levels.join(' / ').toUpperCase():r.type==='labs'?'':r.tag;
  const info=context?models[r.i][0]+' · '+en+' '+cn(zh)+(tag?' · '+tag:''):tag;
  const contents='<span class="glyph">'+graphic(d)+'</span><span class="rowname">'+r.en+' '+cn(r.zh)+'</span><small>'+info+'</small>'+arrow;
  return r.path.startsWith('model:')||r.fileId?'<button type="button" class="resource" data-action="'+r.path+'">'+contents+'</button>':'<a class="resource" href="'+r.path+'"'+(!context&&r.type==='files'?' download':'')+'>'+contents+'</a>'
 }
 // All five subjects share this shelf. Switching between downloads and videos
-// preserves both filters. Entering a lab deliberately drops the stage.
+// preserves both filters. Physics also carries its Cambridge stage into labs.
 function options(){
  $('pick').innerHTML=subjectList.map(i=>{
   const [en,zh]=subjectName(i);
@@ -147,6 +160,7 @@ function options(){
 $('pick').onchange=()=>{location.hash=courseNav.path(+$('pick').value,currentStage,currentType)};
 $('lang').addEventListener('click',()=>{
  options();
+ if(!labBox.hidden&&current===1)physicsOptions();
  $('labQuery').placeholder=root.classList.contains('en')?'Search labs':'Search labs · 搜索实验和模型'
 });
 if(root.classList.contains('en'))$('labQuery').placeholder='Search labs';
@@ -154,7 +168,7 @@ const resourcesFor=(i,type,stage)=>records.filter(r=>
  !r.hidden&&r.type===type&&(i<0||r.i===i)&&(!stage||r.stage===stage)
 );
 function subjectOverview(i,stage){
- const count=labEntries.filter(r=>r.i===i).length;
+ const count=labEntries.filter(r=>r.i===i&&(i!==1||supportsLevel(r,physicsLevel(stage)))).length;
  const links=['files','videos'].map(kind=>{
   const [en,zh,icon]=groups[kind],n=resourcesFor(i,kind,stage).length;
   const status=n?n+' '+(kind==='files'?'files '+cn('· '+n+' 份资料'):'videos '+cn('· '+n+' 个视频')):'Not published yet '+cn('暂未发布');
@@ -162,7 +176,7 @@ function subjectOverview(i,stage){
     '<span><strong>'+en+' '+cn(zh)+'</strong><small>'+status+'</small></span>'+arrow+'</a>'
  }).join('');
  const [,,en,zh,tint]=models[i];
- return '<div class="subject-sections">'+links+'<a class="subject-lab" href="'+labPath(i)+'">'+
+ return '<div class="subject-sections">'+links+'<a class="subject-lab" href="'+labPath(i,stage)+'">'+
   '<span class="specimen-art" style="--tint:'+tint+';--tone:'+models[i][5]+'"><canvas data-preview="'+i+'" aria-hidden="true"></canvas></span>'+
   '<span class="subject-section"><span><strong>Labs '+cn('实验室')+'</strong><small>'+
   (count===1?en+' '+cn(zh):count+' activities '+cn('· '+count+' 个互动项目'))+'</small></span>'+arrow+'</span></a></div>'
@@ -232,6 +246,47 @@ function labFilters(i){
    '<span>'+label+'</span><b>'+count+'</b></a>'
  }).join('')
 }
+const topicSelect=$('physicsTopic');
+let activeTopic='';
+function physicsOptions(){
+ const english=root.classList.contains('en');
+ const all=english?'All topics':'All topics · 全部主题';
+ topicSelect.replaceChildren(new Option(all,''));
+ for(const [key,[en,zh]] of Object.entries(physicsTopics)){
+  const count=physicsEntries.filter(r=>physicsKey(r)===key&&supportsLevel(r,currentStage)).length;
+  if(count)topicSelect.add(new Option((english?en:en+' · '+zh)+'  ('+count+')',key))
+ }
+ topicSelect.value=activeTopic
+}
+function physicsFilters(topic){
+ activeTopic=Object.hasOwn(physicsTopics,topic)&&physicsEntries.some(r=>
+  physicsKey(r)===topic&&supportsLevel(r,currentStage))?topic:'';
+ const focused=document.activeElement.closest('#physicsStages a');
+ $('physicsStages').innerHTML=['',...physicsLevels].map(s=>{
+  const rows=physicsEntries.filter(r=>supportsLevel(r,s));
+  const keep=rows.some(r=>physicsKey(r)===activeTopic)?activeTopic:'';
+  return '<a href="'+labPath(1,s,keep)+'"'+(s===currentStage?' aria-current="page"':'')+'>'+
+   (s?s.toUpperCase():'All '+cn('全部阶段'))+'<b>'+rows.length+'</b></a>'
+ }).join('');
+ if(focused)$('physicsStages').querySelector('[aria-current]').focus({preventScroll:true});
+ physicsOptions()
+}
+topicSelect.onchange=()=>{location.hash=labPath(1,currentStage,topicSelect.value)};
+function physicsSection(rows){
+ const key=physicsKey(rows[0]),[en,zh,url,,icon]=physicsTopics[key];
+ const title=en+' '+cn(zh);
+ const heading=url&&(!currentStage||currentStage==='a2')?
+  '<a href="'+url+'">'+title+' <span aria-hidden="true">↗</span></a>':title;
+ return '<section class="physics-section"><h2>'+graphic(icon)+'<span>'+heading+'</span></h2>'+
+  rows.map(r=>{
+   const model=r.type==='models';
+   const link=model?'<button type="button" data-action="'+r.path+'" aria-haspopup="dialog"':'<a href="'+r.path+'"';
+   return link+' class="experiment">'+(model?'<canvas data-preview="1" aria-hidden="true"></canvas>':'')+
+    '<span>'+r.en+(model?' · 3D':'')+' '+cn(r.zh)+'</span>'+
+    (!currentStage?'<small>'+r.levels.join(' / ').toUpperCase()+'</small>':'')+
+    arrow+(model?'</button>':'</a>')
+  }).join('')+'</section>'
+}
 function labModel(r){
  const i=r.i,[,,en,zh,tint,ink,desc,local]=models[i];
  return '<button class="specimen" data-action="'+r.path+'" style="--tint:'+tint+';--tone:'+ink+'">'+
@@ -254,13 +309,20 @@ function renderLabs(){
  labObserver.disconnect();
  const term=labQuery.value.trim();
  const matches=term?new Set(find(term)):null;
- const entries=labEntries.filter(r=>(current<0||r.i===current)&&(!matches||matches.has(r)));
- const modelsHere=entries.filter(r=>r.type==='models');
- const topicsHere=Object.keys(topics).map(tag=>entries.filter(r=>r.type==='labs'&&String(r.tag)===tag)).filter(rows=>rows.length);
+ const physics=current===1;
+ const entries=labEntries.filter(r=>(current<0||r.i===current)&&(!matches||matches.has(r))&&
+  (!physics||(supportsLevel(r,currentStage)&&(!activeTopic||physicsKey(r)===activeTopic))));
  $('labCount').innerHTML=term?entries.length+' '+(entries.length===1?'result':'results')+' '+cn('条结果'):'';
  labResults.classList.toggle('single-subject',current>=0);
- labResults.innerHTML=(modelsHere.length?'<div class="specimens">'+modelsHere.map(labModel).join('')+'</div>':'')+
-  (topicsHere.length?'<div class="lab-topics">'+topicsHere.map(labTopic).join('')+'</div>':'');
+ if(physics){
+  const sections=Object.keys(physicsTopics).map(key=>entries.filter(r=>physicsKey(r)===key)).filter(rows=>rows.length);
+  labResults.innerHTML='<div class="physics-groups">'+sections.map(physicsSection).join('')+'</div>'
+ }else{
+  const modelsHere=entries.filter(r=>r.type==='models');
+  const topicsHere=Object.keys(topics).map(tag=>entries.filter(r=>r.type==='labs'&&r.tag===tag)).filter(rows=>rows.length);
+  labResults.innerHTML=(modelsHere.length?'<div class="specimens">'+modelsHere.map(labModel).join('')+'</div>':'')+
+   (topicsHere.length?'<div class="lab-topics">'+topicsHere.map(labTopic).join('')+'</div>':'')
+ }
  if(!entries.length)labResults.innerHTML='<div class="lab-empty">No matching labs. '+cn('没有找到匹配的实验。')+
   '<button id="clearLab">Clear search '+cn('清空搜索')+'</button></div>';
  for(const canvas of labResults.querySelectorAll('canvas'))labObserver.observe(canvas)
@@ -274,14 +336,16 @@ const homeTitle=document.title;
 const saltLink='#labs-chemistry-nacl';
 function route(scroll=true){
  if($('model').open&&location.hash!==saltLink)$('model').close();
- const hash=location.hash.slice(1),[part,second,third]=hash.split('-');
+ const hash=location.hash.slice(1),[part,second,third,fourth]=hash.split('-');
  let i=keys.indexOf(part),stage=courseNav.hasStage(second)?second:'';
  const filter=stage?third:second;
  const inLab=part==='labs'||part==='models'||(i>=0&&['labs','models','lessons'].includes(filter));
  if(part==='labs')i=keys.indexOf(second);
  const isShelf=!inLab&&(i>=0||['downloads','videos','resources','courses','files','practice','revision'].includes(part));
+ const physics=inLab&&i===1;
+ const refining=physics&&!labBox.hidden&&current===1;
  current=inLab||isShelf?i:-1;
- currentStage=isShelf?stage:'';
+ currentStage=physics?physicsLevel(part==='labs'?third:stage):isShelf?stage:'';
  if(inLab)currentType='labs';
  else if(part==='videos'||filter==='videos')currentType='videos';
  else if(i>=0&&filter!=='files')currentType='';
@@ -299,10 +363,15 @@ function route(scroll=true){
  skip.innerHTML=inLab?'Skip to labs '+cn('进入实验室'):'Skip to subjects '+cn('进入学科目录');
  document.title=inLab||isShelf?((current<0?'':models[current][0]+' · ')+(currentType?groups[currentType][0]+' · ':'')+'Chris’s Utopia'):homeTitle;
  if(inLab){
-  courseNav.overview(current,'');
-  labQuery.value='';
-  labFilters(current);renderLabs();
-  if(scroll){$('labHeading').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'})}
+  courseNav.overview(current,currentStage);
+  $('physicsFilters').hidden=!physics;
+  if(physics)physicsFilters(part==='labs'&&!currentStage?third:fourth);
+  if(!refining){
+   labQuery.value='';
+   labFilters(current)
+  }
+  renderLabs();
+  if(scroll&&!refining){$('labHeading').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'})}
   if(location.hash===saltLink)openModel(2);
   return
  }
@@ -341,7 +410,8 @@ const norm=x=>x.normalize('NFKC').toLowerCase().replace(/[^a-z0-9\u3400-\u9fff]+
 function indexResource(r){
  const names=norm(r.en+r.zh),subject=norm(models[r.i][0]+models[r.i][1]);
  const kind=groups[r.type]||['subjects','学科'];
- return {r,names,subject,text:names+subject+norm(kind[0]+kind[1]+(r.type==='labs'?'':r.tag)+r.keywords+(labEntries.includes(r)?' labs 实验室 interactive 可视化':''))}
+ const codes=r.levels?.map(s=>s==='ig'?'IGCSE 0625':'A Level 9702').join(' ')||'';
+ return {r,names,subject,text:names+subject+norm(kind[0]+kind[1]+(r.type==='labs'?'':r.tag)+r.keywords+codes+(labEntries.includes(r)?' labs 实验室 interactive 可视化':''))}
 }
 const indexItems=[...folderLinks,...records,...courseNav.searchItems()].map(indexResource);
 function find(value){
@@ -353,7 +423,7 @@ function find(value){
  const stageTerms=terms.filter(w=>courseNav.hasStage(w)||w==='ib');
  return indexItems.filter(x=>terms.every(w=>{
    if(w==='ib')return ['sl','hl'].includes(x.r.stage);
-   if(courseNav.hasStage(w))return x.r.stage===w;
+   if(courseNav.hasStage(w))return x.r.stage===w||x.r.levels?.includes(w);
    return x.text.includes(w)
  })).map(x=>({
    data:x.r,score:(stageTerms.length&&x.r.type==='subjects'?12:0)+(x.names.includes(norm(value))?15:norm(x.r.keywords).includes(norm(value))?4:0)+terms.reduce((n,w)=>n+(norm(x.r.en)===w||norm(x.r.zh)===w?20:x.names.includes(w)?8:x.subject.includes(w)?2:1),x.r.hidden?-1:0)
