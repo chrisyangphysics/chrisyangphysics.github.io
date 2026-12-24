@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wave Studio · 波动实验室 · Chris’s Utopia</title>
-<meta name="description" content="Explore travelling and stationary waves, a ripple tank, diffraction, Young’s double slit and the Doppler effect. 双语波动实验、数据记录和挑战。">
+<meta name="description" content="Explore travelling and stationary waves, a ripple tank, critical angle and total internal reflection, diffraction, Young’s double slit and the Doppler effect. 双语波动实验、临界角与全反射、数据记录和挑战。">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
 <script>
 try{
@@ -16,8 +16,8 @@ try{
 <link rel="stylesheet" href="brand.css?v=1">
 <link rel="stylesheet" href="motion.css?v=9">
 <link rel="stylesheet" href="waves.css?v=1">
-<link rel="stylesheet" href="studio.css?v=1">
-<script defer src="site-stats.js?v=6"></script>
+<link rel="stylesheet" href="studio.css?v=2">
+<script defer src="site-stats.js?v=7"></script>
 </head>
 <body>
 <a href="#bench" class="skip-link">Skip to experiment <span class="zh">进入实验</span></a>
@@ -55,7 +55,16 @@ try{
   <section class="panel card" aria-labelledby="adjust">
    <div class="inline"><h2 id="adjust">Controls <span class="zh">实验参数</span></h2><span id="unit" class="number"></span></div>
    <div id="optionsBar" class="seg"></div>
+   <div id="mediaBar" class="seg" role="group" aria-label="Material presets · 介质预设" hidden>
+    <button data-index="1.5">Glass → Air <span class="zh">玻璃 → 空气</span></button>
+    <button data-index="1.33">Water → Air <span class="zh">水 → 空气</span></button>
+    <button data-index="2.42">Diamond → Air <span class="zh">钻石 → 空气</span></button>
+   </div>
    <div id="controls"></div>
+   <div id="criticalTools" hidden>
+    <button id="swapMedia">⇅ Swap <span class="zh">交换介质</span></button>
+    <button id="snapCritical">Set i = c <span class="zh">对准临界角</span></button>
+   </div>
    <div id="sound" hidden>
     <div class="inline"><strong>Pressure traces <span class="zh">声压波形</span></strong><span>10 ms</span></div>
     <canvas id="traces" role="img" aria-label="Pressure at the rear, source and front over 10 ms · 后方、声源与前方的声压波形"></canvas>
@@ -101,15 +110,17 @@ try{
  </section>
  <footer><a href="index.html#labs-physics">← Physics labs <span class="zh">物理实验室</span></a>
  <a href="https://www.cambridgeinternational.org/Images/697209-2026-2028-syllabus.pdf#page=22" target="_blank" rel="noopener">IGCSE 0625 · 3.1 ↗</a>
+ <a href="https://www.cambridgeinternational.org/Images/697209-2026-2028-syllabus.pdf#page=24" target="_blank" rel="noopener">IGCSE 0625 · 3.2.2 ↗</a>
  <a href="https://www.cambridgeinternational.org/Images/664565-2025-2027-syllabus.pdf#page=20" target="_blank" rel="noopener">AS Physics 9702 · 7 &amp; 8 ↗</a>
  <a href="privacy.html">Privacy <span class="zh">隐私说明</span></a></footer>
 </main>
 <script src="motion.js?v=12"></script>
-<script src="studio-model.js?v=1"></script>
+<script src="studio-model.js?v=2"></script>
 <script src="studio-string.js?v=1"></script>
 <script src="studio-water.js?v=1"></script>
+<script src="studio-critical.js?v=1"></script>
 <script src="studio-young.js?v=1"></script>
 <script src="studio-doppler.js?v=1"></script>
-<script src="studio.js?v=1"></script>
+<script src="studio.js?v=2"></script>
 </body>
 </html>

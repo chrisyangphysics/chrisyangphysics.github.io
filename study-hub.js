@@ -58,6 +58,7 @@ const physicsLabs=[
  ['Progressive waves','行波与质点振动','studio.html#progressive','Wave Studio 波动实验室 travelling wave transverse longitudinal displacement wavelength frequency period IG AS 9702 7.1 7.2 横波 纵波 位移 频率 周期 波长 波速','waves'],
  ['Stationary waves','驻波与弦振动','studio.html#standing','Wave Studio 波动实验室 standing waves node antinode harmonic superposition AS 9702 8.1 叠加 波节 波腹 谐波 弦','waves'],
  ['Ripple tank','水波槽与折射','studio.html#ripple','Wave Studio 波动实验室 water refraction wavefront boundary ripple tank IG 0625 3.1 水波 波前 波速 深水 浅水 入射角 折射角','waves'],
+ ['Critical angle & total internal reflection','临界角与全反射','studio.html#critical','Wave Studio 波动实验室 refraction optics refractive index Snell law TIR critical angle total internal reflection IG 0625 3.2.2 玻璃 空气 钻石 光学 折射率 光的折射 折射定律 斯涅尔定律 全内反射 光纤','waves'],
  ['Single-slit diffraction','单缝衍射','studio.html#diffraction','Wave Studio 波动实验室 gap width wavelength Huygens water waves IG AS 9702 8.2 缝宽 波长 惠更斯 水波','waves'],
  ['Young’s double slit','杨氏双缝干涉','studio.html#interference','Wave Studio 波动实验室 young double slit interference fringe spacing coherent phase difference AS 9702 8.3 叠加 明纹 暗纹 条纹间距 光程差 相位差 相干','waves'],
  ['Doppler effect','多普勒效应','studio.html#doppler','Wave Studio 波动实验室 moving sound source frequency pitch AS 9702 7.3 移动声源 救护车 声波 声压 频率 音调','waves'],

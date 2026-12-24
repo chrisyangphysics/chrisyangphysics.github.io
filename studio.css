@@ -4,7 +4,7 @@
 h1{font-size:clamp(34px,3.5vw,48px)}
 .mast .links{display:flex;gap:20px;font-size:15px;color:var(--accent);font-weight:600}
 .links a:hover,.capture a:hover{text-decoration:underline;text-underline-offset:4px}
-#stations{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:16px}
+#stations{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:16px}
 #stations a{background:var(--surface);border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;gap:10px;height:65px;font-size:15px;font-weight:600;line-height:1.4}
 #stations a .zh{display:block;color:var(--muted);font-size:12px}
 #stations svg{width:27px;color:var(--accent);stroke-width:1.45}
@@ -17,6 +17,8 @@ h1{font-size:clamp(34px,3.5vw,48px)}
 #sceneDesc{font-size:13px;padding:5px 12px 9px}
 #scene.interactive{touch-action:pan-y;cursor:crosshair}
 #scene.screen{touch-action:pan-x}
+#scene.ray{touch-action:none;cursor:grab}
+#scene.ray:active{cursor:grabbing}
 .playbar{display:flex;gap:8px;align-items:center;border-top:1px solid #badcdd22;padding:10px 20px;font-size:13px;color:#d3edee;flex-wrap:wrap}
 .playbar :is(button,select){border:1px solid #89cfd64f;border-radius:9px;font-size:13px;min-height:36px;padding:0 10px;color:inherit;background:#0b2233}
 .playbar button:hover{background:#214253}
@@ -34,6 +36,17 @@ h1{font-size:clamp(34px,3.5vw,48px)}
 .panel.card{gap:13px}
 .panel h2{font-size:25px}
 .seg button{min-width:0}
+#mediaBar button{font-size:clamp(11px,1.05vw,13px)}
+#mediaBar button:last-child{flex:1.24}
+#criticalTools{display:grid;grid-template-columns:1fr 1.15fr;gap:8px}
+#criticalTools button{border:1px solid var(--line);color:var(--accent);min-height:43px;gap:5px}
+#criticalTools button:enabled:hover{background:var(--layer)}
+#criticalTools #snapCritical{background:var(--accent);color:var(--surface)}
+#snapCritical:enabled:hover{filter:brightness(1.12)}
+#criticalState{display:block;color:var(--ink);font-size:14px;margin-top:5px}
+#law:has(#criticalState) p{margin-top:2px}
+#law:has(#criticalState) .zh{margin-top:0}
+.panel:has(#criticalTools:not([hidden])){gap:10px}
 #controls{gap:7px}
 .field output{font-size:15px}
 #law{line-height:1.45;padding:12px 15px}
@@ -57,7 +70,7 @@ h1{font-size:clamp(34px,3.5vw,48px)}
 #check label{display:flex;align-items:center;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:0 10px;min-width:0;flex:1}
 #check input{width:100%;min-width:0;background:none;border:none;color:var(--ink);font-size:17px;cursor:text}
 #answerUnit{font-size:14px;white-space:nowrap}
-#check button{padding:0 14px;flex:0 0 auto}
+#check button{padding:0 14px;flex:0 0 auto;background:var(--accent);color:var(--surface);border:0}
 #hint,#feedback{font-size:14px}
 #hint summary{color:var(--accent);font-weight:600;cursor:pointer}
 #hint p{margin-top:5px}
@@ -81,7 +94,7 @@ h1{font-size:clamp(34px,3.5vw,48px)}
 #bench.present #controls{flex:0 1 auto}
 body:has(.present){overflow:hidden}
 @media(max-width:1100px){
- #stations a{font-size:14px;gap:6px}
+ #stations a{font-size:14px;gap:5px}
  #stations svg{width:21px}
  #scene{aspect-ratio:1.62}
  .playbar{padding:10px 13px;gap:6px}
@@ -90,14 +103,22 @@ body:has(.present){overflow:hidden}
  .meters .zh{display:block;margin:0}
  .panel.card{gap:10px}
  .field label{font-size:14px}
+ #mediaBar button{font-size:12px}
+ #criticalTools button{flex-direction:column;gap:0;min-height:48px;font-size:13px}
+}
+@media(max-width:970px){
+ #stations svg{display:none}
+ #stations a{font-size:13px}
 }
 @media(max-width:850px){
  #bench.present,.bench{grid-template-columns:minmax(0,1fr)}
  #bench.present{display:block}
  #bench.present #scene{max-width:100%}
  #bench.present .panel{margin-top:10px}
- #stations{grid-template-columns:repeat(3,1fr);gap:6px}
- #stations a{height:53px}
+ #stations{grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
+ #stations a{height:53px;grid-column:span 3;text-align:center}
+ #stations a:nth-child(n+5){grid-column:span 4}
+ #stations svg{display:block}
  #scene{aspect-ratio:1.85}
  .meters>div{padding:0 4vw}
  .meters .zh{display:inline}
@@ -124,9 +145,11 @@ body:has(.present){overflow:hidden}
  .capture a{padding:0 9px}
  #graph{height:185px}
 }
-@media(max-width:495px){
+@media(max-width:540px){
  #stations a{font-size:12px;line-height:1.3}
  #stations svg{display:none}
+}
+@media(max-width:495px){
  #scene{aspect-ratio:1.12}
  .meters>div>div{display:flex}
  .meters small{display:inline}
@@ -136,6 +159,7 @@ body:has(.present){overflow:hidden}
 }
 @media(max-width:365px){
  #stations a{font-size:11px}
+ #mediaBar button{font-size:11px}
  #clock{font-size:11px}
  .sceneHead h2{font-size:12px}
  .meters>div>div{font-size:17px}

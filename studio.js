@@ -12,6 +12,7 @@ const range={
  f:['Frequency','频率',.5,2,.05,'Hz'],v:['Wave speed','波速',2,12,.5,'m/s'],
  A:['Amplitude','振幅',.5,3,.1,'cm'],x:['Probe position','探针位置',0,8,.01,'m'],
  n:['Harmonic','谐波次数',1,6,1,''],angle:['Incidence','入射角',0,60,1,'°'],
+ n1:['n₁ · Incident side','入射侧折射率',1,2.5,.01,''],n2:['n₂ · Far side','另一侧折射率',1,2.5,.01,''],
  slow:['Speed ratio','波速比 v₂/v₁',.4,1,.05,''],gap:['Gap width','缝宽',2,28,.5,'cm'],
  nm:['Wavelength','波长',400,700,5,'nm'],a:['Slit spacing','缝间距',.2,.8,.05,'mm'],
  D:['Screen distance','屏距',1,2.5,.1,'m'],y:['Screen probe','探针位置',-6,6,.01,'mm'],
@@ -56,6 +57,19 @@ const configs={
   graph:['Refraction angle','折射角'],foot:['Refracted angle r against incidence i for the selected speed ratio.','在当前波速比下，观察折射角随入射角的变化。'],
   task:['Set i to 30°, the speed ratio to 0.5 and f to 2 Hz. Find the shallow-water wave speed.','设置入射角 30°、波速比 0.5、频率 2 Hz。浅水区波速是多少？','cm/s',6,
    s=>s.angle===30&&s.slow===.5&&s.f===2,'Multiply 12 cm/s by the speed ratio.','将深水区波速乘以波速比。']
+ },
+ critical:{
+  name:['Critical angle','临界角'],title:['Critical angle','临界角与全反射'],tag:'IG 3.2.2',draw:drawCritical,
+  icon:'M2 10h20M12 2v4m0 8v7M4 20l8-10 8 10M5 14l3 1-1 3M16 7l4 3-4 3',
+  inputs:['angle','n1','n2'],angle:['Incidence i','入射角',0,89.9,.1,'°'],
+  meters:s=>[['Incidence i','入射角',s.angle,'°'],['Critical c','临界角',s.critical,'°'],['Refraction r','折射角',s.r,'°']],
+  desc:['Drag the laser. Measure angles from the normal.','拖动光源。角度均从法线量起。'],
+  law:'sin c = n₂ / n₁',note:['Set i = c, then increase i slightly.','对准临界角后，稍微增大入射角。'],
+  concept:['Where does the ray go?','折射光去了哪里？','Snell’s law gives n₁ sin i = n₂ sin r. When n₁ > n₂, the refracted ray reaches 90° at i = c and runs along the boundary. Only for i > c is there total internal reflection. The angle of reflection still equals i.','由折射定律 n₁ sin i = n₂ sin r，当 n₁ > n₂ 且 i = c 时，折射角为 90°，折射光沿界面传播。只有 i > c 时才发生全反射，反射角仍等于入射角。'],
+  try:['Reverse the path','交换介质试一试','Compare glass, water and diamond with air. For air we use n₂ = 1, so n₁ = 1 / sin c. Swap the media and try to recover total internal reflection. The moving marks show direction only. Beam brightness is illustrative.','比较玻璃、水和钻石射向空气时的临界角。取空气折射率 n₂ = 1，得到 n₁ = 1 / sin c。交换两侧介质，再试试能否发生全反射。动标只表示传播方向，亮度为示意。'],
+  graph:['Refraction vs incidence','折射角与入射角'],foot:['The curve ends at 90° when a critical angle exists. The shaded region indicates total internal reflection.','存在临界角时，曲线在折射角 90° 处终止。阴影区表示全反射。'],
+  task:['For glass (1.50) to air (1.00), set i = c. What is c to one decimal place?','从玻璃（1.50）射向空气（1.00），将入射角调至临界角。临界角是多少？保留一位小数。','°',41.8,
+   s=>s.n1===1.5&&s.n2===1&&s.atCritical,'Use c = sin⁻¹(1 / 1.50) in degree mode.','用角度制计算 c = sin⁻¹(1 / 1.50)。']
  },
  diffraction:{
   name:['Diffraction','衍射'],title:['Single gap','单缝衍射'],tag:'8.2',draw:drawWater,
@@ -127,7 +141,7 @@ function paint(){
  if(!ready)return;
  const {c,w,h}=ready;
  c.save();hit=cfg.draw(c,w,h,s,t,showZh());c.restore();
- $('clock').textContent=mode==='doppler'?(t*1000).toFixed(2)+' ms':
+ $('clock').textContent=mode==='critical'?'i = '+fmt(s.angle)+'°':mode==='doppler'?(t*1000).toFixed(2)+' ms':
   mode==='interference'?Math.floor(t*.85*360%360)+'°':t.toFixed(3)+' s';
 }
 // All traces use the same 10 ms window, independent of the slowed-down scene.
@@ -159,6 +173,10 @@ function plot(){
   point='x = '+fmt(s.x)+' m';
  }else if(mode==='ripple'){
   hi=60;max=60;value=s.angle;fn=i=>refraction(i,s.slow);xLabel='i / °';yLabel='r / °';point='i = '+s.angle+'°';
+ }else if(mode==='critical'){
+  hi=90;max=90;value=s.angle;xTicks=3;
+  fn=i=>s.critical!==null&&i>=s.critical?90:refraction(i,s.n1/s.n2);
+  xLabel='i / °';yLabel='r / °';point=s.tir?'i = '+fmt(s.angle)+'° · TIR':'i = '+fmt(s.angle)+'°';
  }else if(mode==='diffraction'){
   lo=1;hi=3;max=Math.max(2,Math.ceil(s.gap*hi/s.v));value=s.f;fn=f=>s.gap*f/s.v;ref=1;
   xLabel='f / Hz';yLabel='b / λ';point='b = '+fmt(s.gap)+' cm';
@@ -178,8 +196,16 @@ function plot(){
  }
  c.save();c.font='12px Arial,sans-serif';c.textBaseline='middle';c.lineJoin='round';
  label(yLabel,box.x-1,8,'left');label(xLabel,(box.x+box.end)/2,h-7);
- for(let i=0;i<=4;i++){
-  const tick=min+i*(max-min)/4;
+ const limit=mode==='critical'?s.critical:null;
+ if(limit!==null){
+  c.fillStyle=rust;c.globalAlpha=.12;c.fillRect(x(limit),box.y,box.end-x(limit),box.base-box.y);c.globalAlpha=1;
+  rule(x(limit),box.y,x(limit),box.base,accent,[3,3]);
+  label('c = '+fmt(limit)+'°',Math.min(x(limit),box.end-34),8);
+  if(box.end-x(limit)>35)label('TIR',(x(limit)+box.end)/2,box.y+19);
+ }
+ const yTicks=mode==='critical'?3:4;
+ for(let i=0;i<=yTicks;i++){
+  const tick=min+i*(max-min)/yTicks;
   rule(box.x,y(tick),box.end,y(tick),i===2&&min<0?muted:line);
   label(fmt(tick,4),box.x-6,y(tick),'right');
  }
@@ -194,10 +220,15 @@ function plot(){
  function series(curve,color){
   const n=mode==='interference'?700:260;
   c.beginPath();
+  const end=limit??hi;
   for(let j=0;j<=n;j++){
-   const u=lo+(hi-lo)*j/n;c.lineTo(x(u),y(curve(u)));
+   const u=j===n?end:lo+(end-lo)*j/n;c.lineTo(x(u),y(curve(u)));
   }
   c.strokeStyle=color;c.lineWidth=2.35;c.stroke();
+  if(limit!==null){
+   c.beginPath();c.arc(x(limit),y(90),3.5,0,2*Math.PI);c.fillStyle=color;c.fill();
+   if(s.tir)return;
+  }
   c.beginPath();c.arc(cursor,y(curve(value)),5,0,2*Math.PI);
   c.fillStyle=second?color:rust;c.fill();c.strokeStyle=surface;c.lineWidth=1.5;c.stroke();
  }
@@ -227,7 +258,7 @@ function playback(){
 }
 $('play').onclick=()=>{playing=!playing;playback()};
 $('step').onclick=()=>{
- playing=false;playback();t+=1/(32*(mode==='interference'?.85:s.f));refresh();
+ playing=false;playback();t+=1/(32*(mode==='interference'?.85:mode==='critical'?1:s.f));refresh();
 };
 $('guides').onchange=()=>{s.guides=$('guides').checked;paint()};
 document.addEventListener('visibilitychange',playback);
@@ -262,7 +293,41 @@ function present(active){
 }
 $('focus').onclick=()=>present(!$('bench').classList.contains('present'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('bench').classList.contains('present'))present(false)});
-function meta(key){return key==='f'&&cfg.freq?cfg.freq:range[key]}
+function meta(key,entry=cfg){
+ if(key==='angle'&&entry.angle)return entry.angle;
+ return key==='f'&&entry.freq?entry.freq:range[key];
+}
+function rayState(p){
+ if(p.tir)return ['Total internal reflection','全反射'];
+ if(p.atCritical)return ['At the critical angle','恰好达到临界角'];
+ if(p.n1===p.n2)return ['Equal indices','两侧折射率相同'];
+ if(p.critical===null)return ['No critical angle','没有临界角'];
+ return ['Below the critical angle','小于临界角'];
+}
+function criticalPanel(){
+ for(const b of $('mediaBar').children){
+  b.setAttribute('aria-pressed',String(s.n1===Number(b.dataset.index)&&s.n2===1));
+ }
+ $('snapCritical').disabled=s.critical===null;
+ const law=s.critical===null?'n₁ sin i = n₂ sin r':s.atCritical?'i = c  ·  r = 90°':s.tir?'i > c  ·  TIR':cfg.law;
+ const note=s.n1===s.n2?['Light passes straight through.','光直线传播，折射角等于入射角。']:
+  s.critical===null?['n₁ < n₂. Swap the media to find a critical angle.','n₁ < n₂。交换介质后再找临界角。']:
+  s.tir?['All light reflects back into medium 1.','光全部反射回介质 1，没有折射光线。']:
+  s.atCritical?['The ray grazes the surface. Increase i slightly.','折射光沿界面传播。再稍微增大入射角。']:cfg.note;
+ $('law').querySelector('b').textContent=law;
+ $('criticalState').innerHTML=pair(...rayState(s));
+ $('law').querySelector('p').innerHTML=pair(...note);
+}
+function setOptics(values){
+ Object.assign(states.critical,values);
+ $('feedback').textContent='';update();
+}
+$('mediaBar').onclick=e=>{
+ const b=e.target.closest('button');
+ if(b)setOptics({n1:Number(b.dataset.index),n2:1});
+};
+$('swapMedia').onclick=()=>setOptics({n1:s.n2,n2:s.n1});
+$('snapCritical').onclick=()=>{if(s.critical!==null)setOptics({angle:s.critical})};
 function field(key){
  const [en,cn,min,max,step]=meta(key);
  return '<div class="field"><div class="inline"><label for="'+key+'">'+pair(en,cn)+'</label><output id="'+key+'Val" for="'+key+'"></output></div>'+
@@ -285,7 +350,7 @@ function update(){
  for(const key of cfg.inputs){
   const [,,min,max,,unit]=meta(key),v=s[key],el=$(key);
   el.value=v;el.style.setProperty('--fill',100*(v-min)/(max-min)+'%');
-  const txt=fmt(v)+(unit==='°'?'':' ')+unit;
+  const txt=(key==='n1'||key==='n2')?v.toFixed(2):fmt(v)+(unit==='°'?'':' ')+unit;
   $(key+'Val').textContent=txt;el.setAttribute('aria-valuetext',txt);
  }
  if(cfg.options){
@@ -295,12 +360,16 @@ function update(){
  $('meters').innerHTML=readings.map(([en,cn,v,u])=>'<div><span>'+pair(en,cn)+'</span><div><output>'+(v===null?'—':fmt(v))+'</output><small>'+(v===null?'':u)+'</small></div></div>').join('');
  scene.setAttribute('aria-label',cfg.title[0]+' · '+readings.map(([k,,v,u])=>v===null?'':k+' '+fmt(v)+' '+u).join(' '));
  if(mode==='interference')$('law').querySelector('b').textContent=s.open===1?'I = Iₘₐₓ / 4':cfg.law;
+ if(mode==='critical')criticalPanel();
  refresh();
 }
 function moveProbe(e){
  if(!hit||drag!==e.pointerId)return;
  const box=scene.getBoundingClientRect();
  const pos=hit(e.clientX-box.left,e.clientY-box.top);
+ if(mode==='critical'&&s.critical!==null&&Math.abs(pos.angle-s.critical)<=.6){
+  setOptics({angle:s.critical});return;
+ }
  for(const k of Object.keys(pos))change(k,pos[k]);
 }
 scene.onpointerdown=e=>{
@@ -328,13 +397,15 @@ function build(){
  $('sceneTitle').innerHTML=pair(...cfg.title);
  $('unit').textContent=cfg.tag.startsWith('IG')?cfg.tag:'AS '+cfg.tag;
  $('sceneDesc').innerHTML=pair(...cfg.desc);
- scene.classList.toggle('interactive',isString()||mode==='interference');
+ scene.classList.toggle('interactive',isString()||mode==='interference'||mode==='critical');
+ scene.classList.toggle('ray',mode==='critical');
  scene.classList.toggle('screen',mode==='interference');
  $('optionsBar').hidden=!cfg.options;
  $('optionsBar').innerHTML=cfg.options?cfg.options.slice(1).map(([v,en,cn])=>'<button data-value="'+v+'">'+pair(en,cn)+'</button>').join(''):'';
  $('controls').innerHTML=cfg.inputs.map(field).join('');
+ $('mediaBar').hidden=$('criticalTools').hidden=mode!=='critical';
  $('sound').hidden=mode!=='doppler';
- $('law').innerHTML='<b>'+cfg.law+'</b><p>'+pair(...cfg.note)+'</p>';
+ $('law').innerHTML='<b>'+cfg.law+'</b>'+(mode==='critical'?'<strong id="criticalState" role="status"></strong>':'')+'<p>'+pair(...cfg.note)+'</p>';
  $('graphTitle').innerHTML=pair(...cfg.graph);$('graphFoot').innerHTML=pair(...cfg.foot);
  graph.setAttribute('aria-label',cfg.graph[0]+' · '+cfg.foot[0]);
  $('notes').innerHTML=[cfg.concept,cfg.try].map(([en,cn,a,b])=>'<div><h2>'+pair(en,cn)+'</h2><p>'+pair(a,b)+'</p></div>').join('');
@@ -354,7 +425,7 @@ $('goTask').onclick=e=>{e.preventDefault();jump($('challenge'))};
 // Notebook values are snapshots. They do not leave this document.
 function row(r,i){
  const entry=configs[r.mode],values=entry.inputs.map(k=>{
-  const [en,cn,,,,unit]=k==='f'&&entry.freq?entry.freq:range[k];
+  const [en,cn,,,,unit]=meta(k,entry);
   return pair(en,cn)+' '+fmt(r[k])+' '+unit;
  });
  if(entry.options){
@@ -367,7 +438,7 @@ function row(r,i){
   readings.push(['Displacement','位移',r.delta,'cm']);
  }
  return '<tr><td>'+(i+1)+'</td><td>'+pair(...entry.title)+'</td><td>'+values.join('<br>')+
-  '</td><td>'+readings.map(([en,cn,v,u])=>pair(en,cn)+' '+fmt(v)+' '+u).join('<br>')+
+  '</td><td>'+(r.mode==='critical'?pair(...rayState(r))+'<br>':'')+readings.map(([en,cn,v,u])=>pair(en,cn)+' '+fmt(v)+' '+u).join('<br>')+
   '</td><td><button data-remove="'+i+'" aria-label="Remove row '+(i+1)+' · 移除第 '+(i+1)+' 行">×</button></td></tr>';
 }
 function notebook(){
@@ -402,7 +473,8 @@ function columns(r){
   node_spacing_m:r.n?r.spacing:undefined,nodes:r.n?r.n+1:undefined,incident_wavelength_cm:water?r.lambda:undefined,
   refracted_wavelength_cm:r.lambda2,angle_r_deg:r.r,gap_over_lambda:r.ratio,fringe_mm:two?r.spacing:undefined,
   absolute_order:two?Math.abs(r.orders):undefined,relative_intensity_pct:r.open?100*r.intensity:undefined,
-  rear_Hz:r.behind,ahead_Hz:r.ahead
+  rear_Hz:r.behind,ahead_Hz:r.ahead,n1:r.n1,n2:r.n2,critical_angle_deg:r.critical,
+  optical_state:r.mode==='critical'?rayState(r)[0]:undefined
  };
 }
 $('export').onclick=()=>{

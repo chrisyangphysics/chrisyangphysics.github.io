@@ -139,3 +139,10 @@ python3 -m http.server 8000 --bind 127.0.0.1
 - `studio.html`、`studio.css` 和 `studio.js` 负责六组实验的切换、操作、图表与记录。复用 `motion.js` 导航和 `waves.css`。计算见 `studio-model.js`。行波与驻波、水波槽与单缝衍射、双缝干涉和多普勒效应分别见 `studio-string.js`、`studio-water.js`、`studio-young.js`、`studio-doppler.js`。目录与搜索入口由 `index.html` 和 `study-hub.js` 提供。原有页面统计仅增加六个固定路由，记录和挑战作答不上传。跨实验记录保留到本页刷新或关闭，可先导出 CSV。
 - 参考 [IGCSE 0625 第 3.1 节](https://www.cambridgeinternational.org/Images/697209-2026-2028-syllabus.pdf#page=22)与 [AS 9702 第 7、8 章](https://www.cambridgeinternational.org/Images/664565-2025-2027-syllabus.pdf#page=20)。衍射画面用来比较波前形状。杨氏双缝采用小角近似，忽略单缝包络。默认参数下把探针从中心上移 1.1 mm 至暗纹，遮住第二缝后相对光强从 0% 变为 25%。多普勒实验以相同的 10 ms 声压波形对比频率，无音频。
 - 本地通过 8 组数值模型测试。Chrome 在 320、390、768、900、1024、1280 像素宽度检查布局，连同切换、极值、演示与退出、挑战判分、记录、撤销、CSV、双语搜索与光学链接共 743 项检查通过。手机使用窄屏模拟，尚未手持真机测试触摸操作及下载。
+
+## 2026-12-24 · 临界角与全反射
+
+- 从 `main` 的 `3273c55` 开始，本地分支为 `task/critical-angle`，目标为 `main`。[实验入口](https://chrisyangphysics.github.io/studio.html#critical)和[版本记录](https://github.com/chrisyangphysics/chrisyangphysics.github.io/commits/main/studio-critical.js)可供核对。参考 [IGCSE 0625 第 3.2.2 节](https://www.cambridgeinternational.org/Images/697209-2026-2028-syllabus.pdf#page=24)。
+- Wave Studio 新增第七组实验。`studio-critical.js` 绘制光路和量角器，`studio-model.js` 按两侧折射率计算折射、临界状态及全反射。`studio.html`、`studio.js`、`studio.css` 负责预设、交换、精确对准临界角、图表、挑战、记录、CSV 和七组实验的按钮对比度。`study-hub.js` 和 `index.html` 增加目录及搜索入口，`site-stats.js` 仅登记固定路由。
+- 玻璃到空气采用 1.50 和 1.00。入射角设为 41.8° 时还未达到临界角，点击“对准临界角”让折射角恰好为 90°，调至 41.9° 后发生全反射。反向入射时临界角显示为空。光束亮度仅作示意。
+- 13 组模型测试和 992 项 Chrome 检查通过。包括 11,325 组由高到低的折射率组合、六档屏幕宽度、临界点两侧、反向、等折射率、深浅主题、记录与 CSV。另在 Chrome 桌面演示模式下实测拖动激光器。窄屏通过浏览器模拟。
