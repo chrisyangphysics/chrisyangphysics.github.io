@@ -55,6 +55,12 @@ for(const [en,zh,url,tags] of Object.values(topics)){
 }
 register(1)('lessons','Photon energy & momentum','光子能量与动量','quantum.html#photon','','photon planck 普朗克',true);
 const physicsLabs=[
+ ['Progressive waves','行波与质点振动','studio.html#progressive','Wave Studio 波动实验室 travelling wave transverse longitudinal displacement wavelength frequency period IG AS 9702 7.1 7.2 横波 纵波 位移 频率 周期 波长 波速','waves'],
+ ['Stationary waves','驻波与弦振动','studio.html#standing','Wave Studio 波动实验室 standing waves node antinode harmonic superposition AS 9702 8.1 叠加 波节 波腹 谐波 弦','waves'],
+ ['Ripple tank','水波槽与折射','studio.html#ripple','Wave Studio 波动实验室 water refraction wavefront boundary ripple tank IG 0625 3.1 水波 波前 波速 深水 浅水 入射角 折射角','waves'],
+ ['Single-slit diffraction','单缝衍射','studio.html#diffraction','Wave Studio 波动实验室 gap width wavelength Huygens water waves IG AS 9702 8.2 缝宽 波长 惠更斯 水波','waves'],
+ ['Young’s double slit','杨氏双缝干涉','studio.html#interference','Wave Studio 波动实验室 young double slit interference fringe spacing coherent phase difference AS 9702 8.3 叠加 明纹 暗纹 条纹间距 光程差 相位差 相干','waves'],
+ ['Doppler effect','多普勒效应','studio.html#doppler','Wave Studio 波动实验室 moving sound source frequency pitch AS 9702 7.3 移动声源 救护车 声波 声压 频率 音调','waves'],
  ['Wave intensity','波的强度与光强','waves.html#intensity','AS 9702 7.1 progressive wave beam power area amplitude inverse square law 波强 振幅 功率 面积 平方反比 光束 点光源','waves'],
  ['Polarisation','偏振','waves.html#polarisation','AS 9702 7.5 polarization Malus polariser polarizer analyser transmission transverse light filters 偏振光 偏振片 光强 马吕斯定律 马吕斯定理 横波 透射','waves'],
  ['Charge flow','电荷流动','labs.html#flow','3D current electrons 电流 电子 电路',19],

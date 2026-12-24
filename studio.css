@@ -1,0 +1,167 @@
+/* The optical bench and the wave studio share type, surfaces and controls. */
+:root{--course-width:min(1280px,93%)}
+.mast{padding:17px 0 16px;align-items:center}
+h1{font-size:clamp(34px,3.5vw,48px)}
+.mast .links{display:flex;gap:20px;font-size:15px;color:var(--accent);font-weight:600}
+.links a:hover,.capture a:hover{text-decoration:underline;text-underline-offset:4px}
+#stations{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:16px}
+#stations a{background:var(--surface);border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;gap:10px;height:65px;font-size:15px;font-weight:600;line-height:1.4}
+#stations a .zh{display:block;color:var(--muted);font-size:12px}
+#stations svg{width:27px;color:var(--accent);stroke-width:1.45}
+#stations a:hover{border-color:var(--accent)}
+#stations a[aria-current]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+#stations a[aria-current] :is(svg,.zh){color:inherit}
+.bench{gap:16px}
+.sceneHead{padding:12px 18px 3px 22px}
+#scene{aspect-ratio:1.98}
+#sceneDesc{font-size:13px;padding:5px 12px 9px}
+#scene.interactive{touch-action:pan-y;cursor:crosshair}
+#scene.screen{touch-action:pan-x}
+.playbar{display:flex;gap:8px;align-items:center;border-top:1px solid #badcdd22;padding:10px 20px;font-size:13px;color:#d3edee;flex-wrap:wrap}
+.playbar :is(button,select){border:1px solid #89cfd64f;border-radius:9px;font-size:13px;min-height:36px;padding:0 10px;color:inherit;background:#0b2233}
+.playbar button:hover{background:#214253}
+#play{background:#9cebdc;color:#05242a;min-width:94px}
+#play:hover{background:#bcfff1}
+#step svg{width:16px}
+#clock{font:13px var(--course-type);color:#c6dcdf}
+#show{display:flex;align-items:center;gap:5px;cursor:pointer;margin-left:auto}
+#guides{width:16px;height:16px;accent-color:#93eedb;margin:0 2px 0 0}
+.meters{grid-template-columns:repeat(3,1fr);padding:13px 0 16px}
+.meters>div>div{font-size:clamp(21px,2vw,28px);font-weight:600}
+.meters small{font-weight:400}
+.meters>div:first-child output{color:#84f4d9}
+.panel.card,.trial.card,.graph.card{padding:clamp(16px,1.8vw,25px)}
+.panel.card{gap:13px}
+.panel h2{font-size:25px}
+.seg button{min-width:0}
+#controls{gap:7px}
+.field output{font-size:15px}
+#law{line-height:1.45;padding:12px 15px}
+#law b{font-size:23px}
+#optionsBar button[aria-pressed=true]{box-shadow:0 1px 4px #1439321c,inset 0 0 0 1px var(--accent)}
+.capture a{border:1px solid var(--line);padding:0 13px;color:var(--accent);font-size:14px;font-weight:600;display:flex;align-items:center;gap:5px;min-height:46px}
+#goLog{font-size:14px;color:var(--accent);align-self:flex-start;text-decoration:underline;text-underline-offset:3px}
+#bench.present #goLog{display:none}
+#total{font:13px var(--course-type);opacity:.93}
+#traces{display:block;width:100%;height:110px;margin-top:4px}
+#sound{font-size:14px}
+.graph{display:flex;flex-direction:column;gap:10px}
+#graph{display:block;width:100%;height:205px;margin:auto 0}
+#graphFoot,#point{font-size:14px;color:var(--muted)}
+#point{color:var(--rust);font-weight:600}
+#graphFoot .zh,#notes p .zh{display:block;color:var(--muted);font-size:13px}
+.trial.card{gap:11px}
+.trial h2{font-size:clamp(21px,1.8vw,26px);line-height:1.23}
+#score{color:var(--accent);font:600 14px var(--course-type)}
+#check{display:flex;gap:8px}
+#check label{display:flex;align-items:center;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:0 10px;min-width:0;flex:1}
+#check input{width:100%;min-width:0;background:none;border:none;color:var(--ink);font-size:17px;cursor:text}
+#answerUnit{font-size:14px;white-space:nowrap}
+#check button{padding:0 14px;flex:0 0 auto}
+#hint,#feedback{font-size:14px}
+#hint summary{color:var(--accent);font-weight:600;cursor:pointer}
+#hint p{margin-top:5px}
+#feedback{color:var(--rust)}
+#feedback:empty{display:none}
+#feedback.good{color:var(--accent)}
+#feedback .zh{display:block}
+#notes{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+#notes p{font-size:15px}
+#notes h2{font-size:23px}
+#notes p .zh{font-size:14px;margin-top:5px}
+#log{min-width:680px}
+#log td:last-child{width:36px}
+#log td:nth-child(2) .zh{display:block;color:var(--muted)}
+#bench.present{position:fixed;z-index:1000;inset:0;background:var(--bg);width:100%;padding:12px;overflow:auto;grid-template-columns:minmax(0,1fr) minmax(320px,26%);align-items:stretch}
+#bench.present :is(.graph,.trial){display:none}
+#bench.present .instrument{justify-content:center}
+#bench.present #scene{max-width:calc((100dvh - 270px)*1.9);align-self:center}
+#bench.present .sceneHead{padding-top:10px}
+#bench.present .capture{display:none}
+#bench.present #controls{flex:0 1 auto}
+body:has(.present){overflow:hidden}
+@media(max-width:1100px){
+ #stations a{font-size:14px;gap:6px}
+ #stations svg{width:21px}
+ #scene{aspect-ratio:1.62}
+ .playbar{padding:10px 13px;gap:6px}
+ .playbar .zh{display:none}
+ .meters>div{padding:0 10px}
+ .meters .zh{display:block;margin:0}
+ .panel.card{gap:10px}
+ .field label{font-size:14px}
+}
+@media(max-width:850px){
+ #bench.present,.bench{grid-template-columns:minmax(0,1fr)}
+ #bench.present{display:block}
+ #bench.present #scene{max-width:100%}
+ #bench.present .panel{margin-top:10px}
+ #stations{grid-template-columns:repeat(3,1fr);gap:6px}
+ #stations a{height:53px}
+ #scene{aspect-ratio:1.85}
+ .meters>div{padding:0 4vw}
+ .meters .zh{display:inline}
+ .mast .links{font-size:14px}
+}
+@media(max-width:680px){
+ .mast{align-items:flex-start;gap:5px;padding:12px 0}
+ .mast .links{font-size:13px;gap:15px}
+ #stations{margin-bottom:12px}
+ #stations a{font-size:13px;gap:4px}
+ #stations svg{width:18px}
+ #scene{aspect-ratio:1.35}
+ #sceneDesc{padding:5px 8px 9px}
+ .sceneHead{padding:10px 12px 3px}
+ #notes{grid-template-columns:1fr;gap:19px}
+ .meters>div{padding:0 9px}
+ .meters .zh{display:block}
+ .playbar{padding:8px 10px;gap:5px}
+ .playbar :is(button,select),#play{padding:0 7px;min-width:34px}
+ #clock{font-size:12px}
+ #show{font-size:12px}
+ .field label .zh{margin-left:1px}
+ .meters>div>div{font-size:19px}
+ .capture a{padding:0 9px}
+ #graph{height:185px}
+}
+@media(max-width:495px){
+ #stations a{font-size:12px;line-height:1.3}
+ #stations svg{display:none}
+ #scene{aspect-ratio:1.12}
+ .meters>div>div{display:flex}
+ .meters small{display:inline}
+ #play span{display:none}
+ #show{gap:3px}
+ #law b{font-size:21px}
+}
+@media(max-width:365px){
+ #stations a{font-size:11px}
+ #clock{font-size:11px}
+ .sceneHead h2{font-size:12px}
+ .meters>div>div{font-size:17px}
+ .meters>div{padding:0 6px}
+ .meters>div>span{font-size:11px}
+ .capture a{font-size:13px;padding:0 7px}
+ .capture button{font-size:14px;gap:4px}
+ .field label{font-size:13px}
+ .panel .number{font-size:11px}
+ .panel.card{padding:13px}
+}
+
+/* A narrow notebook groups settings and readings by trial. */
+#notebook,#notebook .tableWrap{min-width:0;width:100%}
+#notebook .actions{flex-wrap:wrap}
+@media(max-width:750px){
+ #log,#log tbody{display:block;min-width:0;width:100%}
+ #log thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #log tbody{display:grid;gap:12px}
+ #log tr{display:grid;grid-template-columns:auto minmax(0,1fr) 38px;align-items:center;gap:6px 10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px 15px}
+ #log td{display:block;border:none;min-width:0;padding:0;overflow-wrap:anywhere}
+ #log td:first-child{color:var(--rust);font:600 14px var(--course-type)}
+ #log td:nth-child(2){font-weight:600;font-size:16px}
+ #log td:nth-child(3),#log td:nth-child(4){grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px}
+ #log td:nth-child(3){color:var(--muted)}
+ #log td:nth-child(4){color:var(--accent);font-weight:600}
+ #log td:last-child{grid-column:3;grid-row:1}
+ #log button{width:100%}
+}

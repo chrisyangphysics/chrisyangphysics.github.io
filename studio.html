@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wave Studio · 波动实验室 · Chris’s Utopia</title>
+<meta name="description" content="Explore travelling and stationary waves, a ripple tank, diffraction, Young’s double slit and the Doppler effect. 双语波动实验、数据记录和挑战。">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
+<script>
+try{
+ const root=document.documentElement,key='caie.9702.22.';
+ root.classList.toggle('dark',localStorage.getItem(key+'theme')==='dark');
+ root.classList.toggle('no-zh',localStorage.getItem(key+'zh')==='0');
+}catch{}
+</script>
+<link rel="stylesheet" href="brand.css?v=1">
+<link rel="stylesheet" href="motion.css?v=9">
+<link rel="stylesheet" href="waves.css?v=1">
+<link rel="stylesheet" href="studio.css?v=1">
+<script defer src="site-stats.js?v=6"></script>
+</head>
+<body>
+<a href="#bench" class="skip-link">Skip to experiment <span class="zh">进入实验</span></a>
+<header class="course-bar" data-topic="waves"></header>
+<main class="course-width">
+ <div class="mast">
+  <div><a class="back" href="index.html#labs-physics">← Physics labs <span class="zh">物理实验室</span></a>
+  <h1>Wave Studio <span class="zh">波动实验室</span></h1></div>
+  <div class="links">
+   <a href="waves.html#intensity">Intensity <span class="zh">光强</span> ↗</a>
+   <a href="waves.html#polarisation">Polarisation <span class="zh">偏振</span> ↗</a>
+  </div>
+ </div>
+ <nav id="stations" aria-label="Experiments · 实验切换"></nav>
+ <div id="bench" class="bench" tabindex="-1">
+  <section class="instrument" aria-labelledby="sceneTitle">
+   <div class="sceneHead">
+    <h2 id="sceneTitle"></h2>
+    <div class="tools">
+     <button type="button" id="reset" title="Reset experiment · 重置实验" aria-label="Reset experiment · 重置实验"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button>
+     <button type="button" id="focus" aria-label="Presentation view · 演示模式" title="Presentation view · 演示模式"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg></button>
+    </div>
+   </div>
+   <canvas id="scene" role="img" aria-describedby="sceneDesc"></canvas>
+   <div id="sceneDesc"></div>
+   <div class="playbar">
+    <button id="play"></button>
+    <button id="step" title="Step by 1/32 cycle · 前进 1/32 周期" aria-label="Step by 1/32 cycle · 前进 1/32 周期"><svg viewBox="0 0 24 24"><path d="M6 5l10 7-10 7ZM19 5v14"/></svg></button>
+    <select id="rate" title="Playback speed · 播放速度" aria-label="Playback speed · 播放速度"><option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select>
+    <span id="clock"></span>
+    <label id="show"><input type="checkbox" id="guides" checked>Guides <span class="zh">辅助线</span></label>
+   </div>
+   <div class="meters" id="meters"></div>
+  </section>
+  <section class="panel card" aria-labelledby="adjust">
+   <div class="inline"><h2 id="adjust">Controls <span class="zh">实验参数</span></h2><span id="unit" class="number"></span></div>
+   <div id="optionsBar" class="seg"></div>
+   <div id="controls"></div>
+   <div id="sound" hidden>
+    <div class="inline"><strong>Pressure traces <span class="zh">声压波形</span></strong><span>10 ms</span></div>
+    <canvas id="traces" role="img" aria-label="Pressure at the rear, source and front over 10 ms · 后方、声源与前方的声压波形"></canvas>
+   </div>
+   <div id="law"></div>
+   <div class="capture">
+    <button class="primary" id="record"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Record <span class="zh">记录</span><span id="total">0</span></button>
+    <a href="#challenge" id="goTask">Challenge <span class="zh">挑战</span> ↓</a>
+   </div>
+   <a id="goLog" hidden href="#notebook">View notebook <span class="zh">查看实验记录</span> ↓</a>
+   <span id="notice" class="sr" role="status"></span>
+  </section>
+  <section class="card graph" aria-labelledby="graphTitle">
+   <div class="inline"><h2 id="graphTitle"></h2><span id="point"></span></div>
+   <canvas id="graph" role="img"></canvas>
+   <p id="graphFoot"></p>
+  </section>
+  <section class="card trial" id="challenge" tabindex="-1" aria-labelledby="taskTitle">
+   <div class="inline"><div class="kicker" id="taskTitle">Challenge <span class="zh">挑战</span></div><span id="score"></span></div>
+   <h2 id="question"></h2>
+   <form id="check">
+    <label><input id="answer" type="number" step="any" inputmode="decimal" autocomplete="off" required aria-label="Answer · 答案"><span id="answerUnit"></span></label>
+    <button class="primary" type="submit">Check <span class="zh">检查</span></button>
+   </form>
+   <div id="feedback" role="status"></div>
+   <details id="hint"><summary>Hint <span class="zh">提示</span></summary><p></p></details>
+  </section>
+ </div>
+ <section class="detail" id="notes"></section>
+ <section class="detail" id="notebook" tabindex="-1">
+  <div class="inline"><h2>Lab notebook <span class="zh">实验记录</span></h2>
+   <div class="actions">
+    <button id="export" disabled>↓ CSV <span class="zh">导出</span></button>
+    <button id="clear" disabled>Clear <span class="zh">清空</span></button>
+    <button id="undo" hidden>Undo <span class="zh">撤销</span></button>
+   </div>
+  </div>
+  <div class="tableWrap">
+   <table id="log" hidden><thead><tr><th>#</th><th>Experiment <span class="zh">实验</span></th><th>Settings <span class="zh">条件</span></th><th>Readings <span class="zh">读数</span></th><th><span class="sr">Remove</span></th></tr></thead><tbody></tbody></table>
+  </div>
+  <p id="empty">Select Record to save a measurement. <span class="zh">点击「记录」保存当前测量值。</span></p>
+  <p class="fine">Readings and answers stay in this page until reload. <span class="zh">读数与答案仅保留在本页，刷新前可导出读数。</span></p>
+ </section>
+ <footer><a href="index.html#labs-physics">← Physics labs <span class="zh">物理实验室</span></a>
+ <a href="https://www.cambridgeinternational.org/Images/697209-2026-2028-syllabus.pdf#page=22" target="_blank" rel="noopener">IGCSE 0625 · 3.1 ↗</a>
+ <a href="https://www.cambridgeinternational.org/Images/664565-2025-2027-syllabus.pdf#page=20" target="_blank" rel="noopener">AS Physics 9702 · 7 &amp; 8 ↗</a>
+ <a href="privacy.html">Privacy <span class="zh">隐私说明</span></a></footer>
+</main>
+<script src="motion.js?v=12"></script>
+<script src="studio-model.js?v=1"></script>
+<script src="studio-string.js?v=1"></script>
+<script src="studio-water.js?v=1"></script>
+<script src="studio-young.js?v=1"></script>
+<script src="studio-doppler.js?v=1"></script>
+<script src="studio.js?v=1"></script>
+</body>
+</html>

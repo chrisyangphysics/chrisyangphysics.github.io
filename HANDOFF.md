@@ -132,3 +132,10 @@ python3 -m http.server 8000 --bind 127.0.0.1
 - `waves.html`、`waves.css` 与 `waves.js` 提供实验切换、读数与记录本。`waves-model.js` 计算强度，`waves-beam.js`、`waves-polar.js` 绘制装置，`waves-plot.js` 绘制实时曲线。物理实验目录与搜索由 `index.html` 和 `study-hub.js` 提供，`motion.js` 沿用无章节的实验页头。`site-stats.js` 仅沿用现有页面统计。实验记录保存在当前页面，可导出 CSV，刷新即清空。
 - 对照 [Cambridge 9702 第 7.1、7.5 节](https://www.cambridgeinternational.org/Images/664565-2025-2027-syllabus.pdf#page=20)。点光源距离效应为拓展。偏振使用已知偏振方向的入射光与理想偏振片。竖直入射 100 W m⁻² 通过 0°、90° 两片后为零，在中间插入 45° 后应为 25 W m⁻²。
 - 8 组模型测试通过。本地 Chrome 检查了 320、390、768、900、1024、1280 像素宽度下的排版、实验切换、读数、复位、主题与语言、投影方向、完全消光、记录与撤销、CSV 内容和目录链接。可在手机真机继续复测触摸拖动及保存文件。
+
+## 2026-12-24 · Wave Studio 波动实验室
+
+- 基于 `main` 的 `b88e9ab`，本地分支为 `task/wave-studio`，发布目标为 `main`。见[版本记录](https://github.com/chrisyangphysics/chrisyangphysics.github.io/commits/main/studio.html)和[波动实验室](https://chrisyangphysics.github.io/studio.html)。目录在[物理 Lab](https://chrisyangphysics.github.io/#labs-physics)，可搜索 Wave Studio。原有光强和偏振页面保留，并增加返回新实验的链接。
+- `studio.html`、`studio.css` 和 `studio.js` 负责六组实验的切换、操作、图表与记录。复用 `motion.js` 导航和 `waves.css`。计算见 `studio-model.js`。行波与驻波、水波槽与单缝衍射、双缝干涉和多普勒效应分别见 `studio-string.js`、`studio-water.js`、`studio-young.js`、`studio-doppler.js`。目录与搜索入口由 `index.html` 和 `study-hub.js` 提供。原有页面统计仅增加六个固定路由，记录和挑战作答不上传。跨实验记录保留到本页刷新或关闭，可先导出 CSV。
+- 参考 [IGCSE 0625 第 3.1 节](https://www.cambridgeinternational.org/Images/697209-2026-2028-syllabus.pdf#page=22)与 [AS 9702 第 7、8 章](https://www.cambridgeinternational.org/Images/664565-2025-2027-syllabus.pdf#page=20)。衍射画面用来比较波前形状。杨氏双缝采用小角近似，忽略单缝包络。默认参数下把探针从中心上移 1.1 mm 至暗纹，遮住第二缝后相对光强从 0% 变为 25%。多普勒实验以相同的 10 ms 声压波形对比频率，无音频。
+- 本地通过 8 组数值模型测试。Chrome 在 320、390、768、900、1024、1280 像素宽度检查布局，连同切换、极值、演示与退出、挑战判分、记录、撤销、CSV、双语搜索与光学链接共 743 项检查通过。手机使用窄屏模拟，尚未手持真机测试触摸操作及下载。
