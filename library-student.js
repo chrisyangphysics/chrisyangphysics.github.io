@@ -29,7 +29,7 @@
    if(admin&&!item.published)continue;
    const {id,subject,stage,title,chapter,kind,ext,access}=item;
    if(!/^[a-f0-9-]{36}$/.test(id)||!courseNav.hasStage(stage)||!/^[0-4]$/.test(subject))continue;
-   const r={i:+subject,type:'files',stage,en:escape(title),zh:escape(chapter),path:'file:'+id,fileId:id,previewable:ext==='pdf'&&access==='open',
+   const r={i:+subject,type:'files',stage,rank:item.rank,sortTitle:title,en:escape(title),zh:escape(chapter),path:'file:'+id,fileId:id,previewable:ext==='pdf'&&access==='open',
     tag:escape(ext.toUpperCase())+(access==='locked'?' · Code '+cn('口令'):admin?' · Public '+cn('公开'):''),keywords:kind+' '+stage+' '+title+' '+chapter};
    files.set(id,item);records.push(r);indexItems.push(indexResource(r));
   }
@@ -50,6 +50,142 @@
   const id=e.target.closest('[data-pdf-view]')?.dataset.pdfView;
   if(id&&files.has(id))window.utopiaPreview.open(files.get(id),api.manager);
  });
+ // Work with a draft until the administrator explicitly publishes this group.
+ const box=document.createElement('dialog');
+ box.id='orderEditor';box.setAttribute('aria-labelledby','orderHeading');
+ box.innerHTML=`
+  <div class="orderHead"><h2 id="orderHeading">Reorder ${cn('调整排序')}</h2>
+   <button id="orderCancel">Cancel ${cn('取消')}</button></div>
+  <strong id="orderGroup"></strong>
+  <p>Drag the handles or use the arrows. ${cn('拖动左侧手柄，或用箭头上下移动。')}</p>
+  <ol id="orderList"></ol>
+  <p id="orderStatus" role="status"></p>
+  <div class="orderFoot"><button id="orderDefault">A–Z ${cn('恢复默认')}</button>
+   <button id="orderPublish">Save for all ${cn('保存给所有学生')}</button></div>`;
+ document.body.append(box);
+ const list=$('orderList'),publish=$('orderPublish'),reset=$('orderDefault'),cancel=$('orderCancel'),status=$('orderStatus');
+ let original=[],saving=false,drag=null,auto=false,group='',raf=0,partial=false;
+ const groupOf=r=>r.subject+'-'+r.stage;
+ const members=items=>items.filter(r=>r.published&&groupOf(r)===group);
+ const draft=()=>Array.from(list.children,li=>files.get(li.dataset.id));
+ function sync(){
+  Array.from(list.children).forEach((li,i)=>{
+   li.querySelector('.pos').textContent=i+1;
+   for(const b of li.querySelectorAll('button'))b.setAttribute('aria-disabled',String(!list.children[i+Number(b.dataset.step)]));
+  });
+  const changed=Array.from(list.children).some((li,i)=>li.dataset.id!==original[i]?.id);
+  publish.disabled=saving||!!drag||(!partial&&!changed&&!(auto&&original.some(r=>r.rank!=null)));
+  status.textContent=auto?tr('Default order by title. Numbers sort naturally.','默认按标题排序，数字从小到大排列。'):
+   tr('Saving changes the order for all students.','保存后，所有学生刷新即可看到新顺序。');
+ }
+ function render(items){
+  list.innerHTML=items.map(r=>'<li data-id="'+r.id+'"><span class="grip" aria-hidden="true">⠿</span><span class="pos"></span><span class="orderName">'+escape(r.title)+'</span>'+
+   '<button data-step="-1">↑</button><button data-step="1">↓</button></li>').join('');
+  for(const b of list.querySelectorAll('button')){
+   b.setAttribute('aria-label',(b.dataset.step==='1'?tr('Move down','下移'):tr('Move up','上移'))+' '+b.parentNode.querySelector('.orderName').textContent);
+  }
+  sync();
+ }
+ $('resources').addEventListener('click',e=>{
+  const opener=e.target.closest('[data-order]');
+  if(!opener||!api.manager||saving)return;
+  group=opener.dataset.order;
+  original=members([...files.values()]).sort(api.compareFiles);
+  if(original.length<2)return;
+  $('orderGroup').textContent=opener.closest('section').querySelector('h3').innerText;
+  auto=false;partial=false;render(original);box.showModal();list.scrollTop=0;
+ });
+ cancel.onclick=()=>box.close();
+ reset.onclick=()=>{
+  if(saving||drag)return;
+  auto=true;
+  render(original.map(r=>({...r,rank:null})).sort(api.compareFiles));list.scrollTop=0;
+ };
+ list.onclick=e=>{
+  const b=e.target.closest('button');
+  if(!b||saving||drag||b.getAttribute('aria-disabled')==='true')return;
+  const li=b.parentNode;
+  if(b.dataset.step==='1')li.nextElementSibling.after(li);else li.previousElementSibling.before(li);
+  auto=false;sync();b.focus({preventScroll:true});li.scrollIntoView({block:'nearest'});
+ };
+ function position(){
+  const {li,y,offset}=drag;
+  const bounds=list.getBoundingClientRect();
+  const center=y-offset+li.offsetHeight/2;
+  const before=[...list.children].find(other=>{
+   if(other===li)return false;
+   const rect=other.getBoundingClientRect();return center<rect.top+rect.height/2;
+  })||null;
+  if(li.nextElementSibling!==before)list.insertBefore(li,before);
+  li.style.transform='none';
+  const base=li.getBoundingClientRect().top;
+  li.style.transform='translateY('+(Math.min(bounds.bottom-li.offsetHeight,Math.max(bounds.top,y-offset))-base)+'px)';
+ }
+ function scrollOrder(){
+  if(!drag)return;
+  const rect=list.getBoundingClientRect();
+  const dir=drag.y<rect.top+32?-1:drag.y>rect.bottom-32?1:0;
+  if(dir){list.scrollTop+=dir*7;position()}
+  raf=requestAnimationFrame(scrollOrder);
+ }
+ list.onpointerdown=e=>{
+  if(!e.target.closest('.grip')||!e.isPrimary||e.button!==0||saving||drag)return;
+  const li=e.target.closest('li');
+  drag={li,id:e.pointerId,next:li.nextElementSibling,y:e.clientY,offset:e.clientY-li.getBoundingClientRect().top};
+  list.setPointerCapture(e.pointerId);li.classList.add('moving');sync();scrollOrder();e.preventDefault();
+ };
+ list.onpointermove=e=>{
+  if(drag&&drag.id===e.pointerId){drag.y=e.clientY;position()}
+ };
+ function endDrag(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  const {li,next}=drag;
+  cancelAnimationFrame(raf);drag=null;
+  if(e.type!=='pointerup')list.insertBefore(li,next);
+  else if(next!==li.nextElementSibling)auto=false;
+  li.classList.remove('moving');li.style.transform='';sync();
+ }
+ list.onpointerup=list.onpointercancel=list.onlostpointercapture=endDrag;
+ box.oncancel=e=>{if(saving)e.preventDefault()};
+ box.onclose=()=>{
+  if(drag)endDrag({pointerId:drag.id});
+  original=[];list.replaceChildren();
+  if(partial&&api.manager)loadFiles();
+ };
+ window.addEventListener('library-expired',()=>box.close());
+ publish.onclick=async()=>{
+  if(saving||drag||!api.manager)return;
+  const target=draft().map((r,i)=>({id:r.id,rank:auto?null:i+1}));
+  const expected=new Map(original.map(r=>[r.id,r]));
+  saving=true;cancel.disabled=reset.disabled=publish.disabled=true;list.inert=true;
+  status.textContent=tr('Checking for changes…','正在核对最新资料…');
+  try{
+   const latest=members(await api.call('manage'));
+   const updates=[];
+   if(latest.length!==target.length)throw Error('资料有变动，请取消并刷新页面。');
+   for(const {id,rank} of target){
+    const r=latest.find(item=>item.id===id),prev=expected.get(id);
+    if(!r||r.version!==prev.version)throw Error('资料已被更新，请取消并刷新页面。');
+    if((r.rank??null)===rank)continue;
+    const {title,subject,stage,kind,chapter,access,version}=r;
+    api.encode({chapter,rank});
+    updates.push({id,title,subject,stage,kind,chapter,access,version,rank,published:true});
+   }
+   for(const [i,item] of updates.entries()){
+    status.textContent=tr('Saving ','正在保存 ')+(i+1)+' / '+updates.length;
+    partial=true;
+    await api.call('save',item);
+   }
+   const refreshed=await api.call('manage');
+   const saved=members(refreshed);
+   if(saved.length!==target.length||target.some(({id,rank})=>!saved.some(r=>r.id===id&&(r.rank??null)===rank)))
+    throw Error('排序未完全保存，请取消并刷新页面。');
+   partial=false;box.close();revision++;display(refreshed,true);
+   notice(tr('Order saved for all students.','已保存，所有学生刷新后即可看到新顺序。'));
+  }catch(error){
+   status.textContent=error.message+(partial?tr(' Some changes may be saved. Close and check the list.',' 部分顺序可能已保存，请关闭窗口核对列表。'):'');
+  }finally{saving=false;cancel.disabled=reset.disabled=publish.disabled=list.inert=false}
+ };
  function leave(){
   window.utopiaPreview.close();
   api.clear();panel.close();display([],false);loadFiles();
@@ -96,7 +232,7 @@
   const {id,title,version,subject,stage,chapter,kind}=item;
   save.disabled=true;panel.querySelector('[data-dismiss]').disabled=true;
   try{
-   await api.call('save',{id,title,version,subject,stage,chapter,kind,published:true,access,pass:pass.value,download_limit:access==='locked'?limit.value:''});
+   await api.call('save',{id,title,version,subject,stage,chapter,kind,rank:item.rank,published:true,access,pass:pass.value,download_limit:access==='locked'?limit.value:''});
    panel.close();
    notice(title+tr(' · Download requirements updated',' · 下载要求已更新'));
    await loadFiles();
