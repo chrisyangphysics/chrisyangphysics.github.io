@@ -139,7 +139,7 @@ edit.onsubmit=async e=>{
  const invalid=queue.find(f=>!f.size||f.size>10485760||!/\.(pdf|zip|docx|pptx|xlsx)$/i.test(f.name));
  if(invalid){progress.textContent=invalid.name+' 格式或大小不支持';return}
  const values=Object.fromEntries(new FormData(edit));
- if(editing)Object.assign(values,{id:editing.id,version:editing.version});
+ if(editing)Object.assign(values,{id:editing.id,version:editing.version,rank:String(editing.subject)===values.subject&&editing.stage===values.stage?editing.rank:null});
  const count=queue.length||1;
  busy=true;const controls=Array.from(edit.elements).filter(c=>!c.disabled);
  controls.forEach(c=>c.disabled=true);
