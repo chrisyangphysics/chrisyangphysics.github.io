@@ -4,10 +4,12 @@
 const boardParts=(()=>{
  const spec={
   cell:['Cell','单节电池','E',1.5,'V'],battery:['Battery','电池组','B',6,'V'],
-  supply:['DC supply','直流电源','U',12,'V'],switch:['Switch','开关','S'],
+  supply:['DC supply','直流电源','U',12,'V'],ac:['AC supply','交流电源','AC',6,'V'],
+  cro:['CRO','CRO 示波器','Y'],switch:['Switch','开关','S'],
   resistor:['Resistor','定值电阻','R',30,'Ω'],rheostat:['Variable R','变阻器','RV',50,'Ω'],
   lamp:['Lamp','灯泡','L',20,'Ω'],junction:['Junction','接点','J'],
   ammeter:['Ammeter','电流表','A'],voltmeter:['Voltmeter','电压表','V'],
+  capacitor:['Capacitor','电容器','C',.0001,'F'],inductor:['Inductor','电感线圈','L',.1,'H'],
   galvanometer:['Galvanometer','检流计','G'],potentiometer:['Divider','电位器','P',100,'Ω'],
   thermistor:['Thermistor','热敏电阻','T',1000,'Ω'],ldr:['LDR','光敏电阻','LD',1000,'Ω'],
   diode:['Diode','二极管','D',.7,'V'],led:['LED','发光二极管','LED',2,'V'],
@@ -15,7 +17,7 @@ const boardParts=(()=>{
   fuse:['Fuse','保险丝','F',1,'A'],current:['Current source','恒流源','I',.1,'A']
  };
  const keys=Object.keys(spec);
- const sources=['cell','battery','supply'];
+ const sources=['cell','battery','supply','ac'];
  const meters=['ammeter','voltmeter','galvanometer'];
  const ports=p=>p.type==='junction'?1:p.type==='potentiometer'?3:2;
  const path=d=>`<path d="${d}"/>`;
@@ -41,6 +43,13 @@ const boardParts=(()=>{
    case 'battery':return leads(20)+path('M-20 -24V24M-12 -10V10M-4 -24V24M4 -10V10M12 -24V24M20 -10V10');
    case 'cell':return leads(5)+path('M-5 -24V24M5 -10V10');
    case 'supply':return leads(28)+circle(-23,0,5)+circle(23,0,5)+path('M-28 -17H-18M-23 -22V-12M18 -17H28');
+   case 'ac':return leads(30)+circle(-25,0,5)+circle(25,0,5)+
+    `<g transform="rotate(${-p.turn*90})">`+path('M-10 0Q-5 -11 0 0T10 0')+'</g>';
+   case 'cro':return leads(25)+`<g transform="rotate(${-p.turn*90})">`+
+    '<rect x="-25" y="-25" width="50" height="50" rx="6"/>'+
+    path('M-17 0C-12 -15 -6 -15 0 0S12 15 17 0')+'</g>';
+   case 'capacitor':return leads(6)+path('M-6 -22V22M6 -22V22');
+   case 'inductor':return leads(32)+path('M-32 0a8 12 0 0 1 16 0a8 12 0 0 1 16 0a8 12 0 0 1 16 0a8 12 0 0 1 16 0');
    case 'lamp':return leads(21)+circle(0,0,21)+path('M-15 -15L15 15M-15 15L15 -15');
    case 'led':case 'diode':return path('M-60 0H60M-14 -18V18L14 0ZM14 -18V18')+
     (p.type==='led'?`<g transform="translate(16 -20) scale(1 -1)">${tip}<g transform="translate(11 -4)">${tip}</g></g>`:'');
@@ -57,11 +66,16 @@ const boardParts=(()=>{
   const p={type,id,x,y,turn};
   if(value!==undefined)p.value=value;
   if(sources.includes(type))p.r=0;
+  if(type==='ac'){p.frequency=50;p.phase=0}
   if(type==='switch')p.closed=true;
   if(type==='potentiometer')p.ratio=.5;
   return p
  }
  const examples={
+  ac:['AC · CRO','正弦交流 · CRO'],
+  rc:['RC · two channels','RC 移相 · 双通道'],
+  rl:['RL · two channels','RL 移相 · 双通道'],
+  halfwave:['Half-wave rectifier','半波整流 · 双通道'],
   parallel:['Parallel · KCL','并联分流 · KCL'],
   series:['Series · KVL','串联分压 · KVL'],
   two:['Two sources','双电源双回路'],
@@ -81,7 +95,26 @@ const boardParts=(()=>{
    for(let j=1;j<ids.length;j++)wires.push([ids[j-1],ids[j]])
   }
   if(key==='blank')return {parts,wires,key};
-  if(key==='parallel'){
+  if(['ac','rc','rl','halfwave'].includes(key)){
+   add('ac','AC1',100,280,1,6);
+   add('junction','J1',320,100);add('junction','J2',320,460);
+   add('cro','Y1',320,280,1);
+   connect('AC1','J1','Y1');connect('AC1:1','J2','Y1:1');
+   if(key==='ac'){
+    add('ammeter','A1',500,100);
+    add('resistor','R1',680,280,1,30);
+    add('switch','S1',500,460);
+    connect('J1','A1');connect('A1:1','R1');connect('R1:1','S1:1');connect('S1','J2')
+   }else{
+    const diode=key==='halfwave',series=diode?'D1':'R1',load=diode?'R1':key==='rc'?'C1':'L1';
+    add(diode?'diode':'resistor',series,440,100,0,diode ? .7 : 30);
+    add(diode?'resistor':key==='rc'?'capacitor':'inductor',load,560,280,1,diode?100:key==='rc' ? .0001 : .1);
+    add('junction','J3',560,100);add('junction','J4',560,460);
+    add('cro','Y2',740,280,1);
+    connect('J1',series);connect(series+':1','J3',load);connect('J3','Y2');
+    connect('J2','J4',load+':1');connect('J4','Y2:1')
+   }
+  }else if(key==='parallel'){
    add('battery','B1',120,280,1,6);add('switch','S1',240,100);
    add('ammeter','A1',420,100);add('junction','J1',540,100);
    add('junction','J2',540,460);

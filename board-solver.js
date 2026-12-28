@@ -1,5 +1,5 @@
 'use strict';
-// DC modified nodal analysis. SI units. Positive branch current goes from
+// Modified nodal analysis. SI units. Positive branch current goes from
 // terminal 0 to terminal 1. At a node it is positive when leaving the node.
 const boardSolver=(()=>{
  const failed=error=>({error,readings:{},nodes:[],loops:[]});
@@ -97,7 +97,10 @@ const boardSolver=(()=>{
   if(injection.some(i=>Math.abs(i)>1e-11))return 'open-current';
   // Include branch currents explicitly. This also works for zero-ohm
   // switches, independent voltage sources and ideal ammeters.
-  const size=dim+branches.length;
+  // For sinusoidal excitation solve the real and imaginary parts of the
+  // same MNA system together. V = E + (R + jX) I in passive convention.
+  const n=dim+branches.length,complex=branches.some(e=>e.x||e.imag);
+  const size=complex?2*n:n;
   const rows=Array.from({length:size},()=>new Float64Array(size+1));
   for(const e of edges){
    if(e.fixed===undefined)continue;
@@ -111,15 +114,29 @@ const boardSolver=(()=>{
    rows[j][j]=-e.r;
    rows[j][size]=e.emf
   });
+  if(complex){
+   for(let i=0;i<n;i++)rows[i+n].set(rows[i].subarray(0,n),n);
+   branches.forEach((e,k)=>{
+    const j=dim+k;
+    rows[j][j+n]=e.x||0;rows[j+n][j]=-rows[j][j+n];
+    rows[j+n][size]=e.imag||0
+   })
+  }
   const x=linear(rows);
   if(!x)return 'numeric';
-  nodes.forEach((node,k)=>node.v=index[k]<0?0:nearZero(x[index[k]]));
+  nodes.forEach((node,k)=>{
+   node.v=index[k]<0?0:nearZero(x[index[k]]);
+   node.qv=!complex||index[k]<0?0:nearZero(x[n+index[k]])
+  });
   for(const e of edges){
    const a=nodes[e.a],b=nodes[e.b];
    e.v=a.island===b.island?nearZero(a.v-b.v):null;
-   e.i=e.fixed??0
+   e.qv=a.island===b.island?nearZero(a.qv-b.qv):null;
+   e.i=e.fixed??0;e.qi=0
   }
-  branches.forEach((e,k)=>e.i=nearZero(x[dim+k]));
+  branches.forEach((e,k)=>{
+   e.i=nearZero(x[dim+k]);if(complex)e.qi=nearZero(x[n+dim+k])
+  });
   return null
  }
 
@@ -176,7 +193,11 @@ const boardSolver=(()=>{
   return firstError||'numeric'
  }
 
- function solve(parts,wires){
+ // Zero frequency gives the DC component. At f > 0 these are RMS
+ // phasors, with v(t) = sqrt(2) (v sin(wt) + qv cos(wt)).
+ function solve(parts,wires,frequency=0){
+  if(!Number.isFinite(frequency)||frequency<0)return failed('invalid');
+  const omega=2*Math.PI*frequency;
   if(!Array.isArray(parts)||!Array.isArray(wires))return failed('invalid');
   const terminals=new Map(),ids=new Set();
   for(const p of parts){
@@ -207,7 +228,20 @@ const boardSolver=(()=>{
    const e={id,partId:id,a,b,r:0,emf:0};
    switch(type){
     case 'junction':readings[id]={i:0,v:null};continue;
-    case 'voltmeter':e.open=true;break;
+    case 'voltmeter':case 'cro':e.open=true;break;
+    case 'capacitor':case 'inductor':
+     if(!Number.isFinite(value)||value<=0)return failed('invalid');
+     if(type==='capacitor'){
+      if(!omega)e.open=true;
+      else e.x=-1/(omega*value)
+     }else e.x=omega*value;
+     break;
+    case 'ac':{
+     const phase=(p.phase??0)*Math.PI/180;
+     e.r=p.r??0;e.battery=true;
+     if(omega){e.emf=nearZero(value*Math.cos(phase));e.imag=nearZero(value*Math.sin(phase))}
+     break
+    }
     case 'switch':e.open=!p.closed;break;
     case 'ammeter':case 'galvanometer':break;
     case 'fuse':
@@ -215,11 +249,12 @@ const boardSolver=(()=>{
      e.rating=value;break;
     case 'resistor':case 'rheostat':case 'lamp':case 'motor':case 'thermistor':case 'ldr':case 'heater':
      e.r=value;break;
-    case 'cell':case 'supply':case 'battery':e.emf=value;e.r=p.r??0;e.battery=true;break;
+    case 'cell':case 'supply':case 'battery':e.emf=omega?0:value;e.r=p.r??0;e.battery=true;break;
     case 'current':
      if(!Number.isFinite(value))return failed('invalid');
-     e.fixed=value;break;
+     e.fixed=omega?0:value;break;
     case 'diode':case 'led':
+     if(omega)return failed('nonlinear');
      e.diode=true;e.r=10;e.emf=value??(type==='led'?2:.7);
      if(e.emf<0)return failed('invalid');
      break;
@@ -231,18 +266,18 @@ const boardSolver=(()=>{
     }
     default:return failed('invalid')
    }
-   if(!Number.isFinite(e.emf)||!Number.isFinite(e.r)||e.r<0)return failed('invalid');
+   if(!Number.isFinite(e.emf)||!Number.isFinite(e.r)||!Number.isFinite(e.x??0)||!Number.isFinite(e.imag??0)||e.r<0)return failed('invalid');
    edges.push(e)
   }
 
-  const ideal=edges.filter(e=>!e.open&&e.fixed===undefined&&!e.r);
+  const ideal=edges.filter(e=>!e.open&&e.fixed===undefined&&!e.r&&!e.x);
   const shorts=groups(nodes.length);
-  for(const e of ideal)if(!e.emf)shorts.join(e.a,e.b);
+  for(const e of ideal)if(!e.emf&&!e.imag)shorts.join(e.a,e.b);
   const shorted=e=>shorts.find(e.a)===shorts.find(e.b);
-  if(ideal.some(e=>e.emf&&shorted(e)))return failed('short');
+  if(ideal.some(e=>(e.emf||e.imag)&&shorted(e)))return failed('short');
   let error=null;
   for(const loop of cycles(nodes.length,ideal)){
-   if(Math.abs(loop.reduce((sum,t)=>sum+t.sign*t.edge.emf,0))>1e-10)return failed('conflict');
+   if(['emf','imag'].some(k=>Math.abs(loop.reduce((sum,t)=>sum+t.sign*(t.edge[k]||0),0))>1e-10))return failed('conflict');
    // Drop the redundant voltage constraint, but never claim its arbitrary
    // zero current is a measurement. All currents around the cycle are free.
    loop[0].edge.omit=true;
@@ -253,21 +288,27 @@ const boardSolver=(()=>{
   if(issue)return failed(issue);
   const active=[];
   for(const e of edges){
-   const {id,partId,a,b,v}=e,i=e.ambiguous?null:e.i;
+   const {id,partId,a,b,v,qv}=e,i=e.ambiguous?null:e.i,qi=e.ambiguous?null:e.qi;
    if(id===partId){
     readings[id]={i,v};
+    if(frequency)Object.assign(readings[id],{qi,qv});
     if(e.rating)readings[id].overload=i===null?null:Math.abs(i)>e.rating+1e-12;
     if(e.battery&&e.r>0)readings[id].shorted=shorted(e)
    }else if(id.endsWith('a')){
-    readings[partId]={i,v,currents:[i],voltages:[v]}
+    readings[partId]={i,v,currents:[i],voltages:[v]};
+    if(frequency)Object.assign(readings[partId],{qi,qv,qcurrents:[qi],qvoltages:[qv]})
    }else{
     const p=readings[partId];
     p.v=nearZero(p.v+v);p.voltages.push(v);
-    p.currents.push(i===null?null:-i||0,p.i===null||i===null?null:nearZero(i-p.i))
+    p.currents.push(i===null?null:-i||0,p.i===null||i===null?null:nearZero(i-p.i));
+    if(frequency){
+     p.qv=nearZero(p.qv+qv);p.qvoltages.push(qv);
+     p.qcurrents.push(qi===null?null:-qi||0,p.qi===null||qi===null?null:nearZero(qi-p.qi))
+    }
    }
    if(e.open)continue;
-   nodes[a].terms.push({id,partId,i});
-   nodes[b].terms.push({id,partId,i:i===null?null:-i||0});
+   nodes[a].terms.push({id,partId,i,sign:1});
+   nodes[b].terms.push({id,partId,i:i===null?null:-i||0,sign:-1});
    if(v!==null)active.push(e)
   }
   const loops=cycles(nodes.length,active).map(loop=>({

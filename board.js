@@ -22,6 +22,8 @@
   el.classList.toggle('iconButton',small)
  }
  const limits=(type,key)=>key==='ratio'?[0,1]:key==='r'?[0,1e6]:
+   key==='frequency'?[.1,1e6]:key==='phase'?[-360,360]:
+   type==='capacitor'?[1e-12,10]:type==='inductor'?[1e-9,1e3]:
    spec[type][4]==='Ω'?[.001,1e8]:type==='fuse'?[.000001,1e4]:[0,1e4];
  const range=(v,a,b)=>Math.min(b,Math.max(a,v));
  // Rebuild a trusted, bounded plain drawing from either a saved draft or a file.
@@ -33,7 +35,7 @@
    if(!keys.includes(type)||typeof id!=='string'||!(new RegExp('^'+spec[type][2]+'[1-9][0-9]{0,3}$')).test(id)||
      ids.has(id)||!Number.isInteger(x)||!Number.isInteger(y)||x<0||x>840||y<0||y>560||![0,1,2,3].includes(turn))throw Error('part');
    const p=make(type,id,x,y,turn);
-   for(const k of ['value','ratio','r'])if(k in p){
+   for(const k of ['value','ratio','r','frequency','phase'])if(k in p){
     const v=item[k];
     if(!Number.isFinite(v)||range(v,...limits(type,k))!==v)throw Error('value');
     p[k]=v
@@ -49,21 +51,24 @@
    if(links.has(k))throw Error('duplicate');
    links.add(k);return w
   });
-  return {parts,wires,key:Object.hasOwn(examples,data.key)?data.key:'blank'}
+  if(new Set(parts.filter(p=>p.type==='ac').map(p=>p.frequency)).size>1)throw Error('frequency');
+  return {parts,wires,key:typeof data.key==='string'&&Object.hasOwn(examples,data.key)?data.key:'blank'}
  }
  let circuit=example('parallel'),solution,canStore=true;
  try{const last=localStorage.getItem(storage);if(last)circuit=validate(JSON.parse(last))}catch{canStore=false}
  let pick=null,wire=-1,first=null,drag=null,law='kcl',index=0,focus;
  let show=true,arrows=true,exam=false,background='blue',zoom=1,priorView;
+ let signals,angle=90,playing=false,scopeView=true;
  const palette=labBackground.mount(document.querySelector('.drawTitle'),color=>{
   background=color;
   $('drawing').classList.toggle('white',color==='white');
   $('drawing').classList.toggle('black',color==='black');
-  if(solution)draw()
+  if(solution){draw();refreshScope()}
  });
  const find=id=>circuit.parts.find(p=>p.id===id);
  const snapshot=()=>JSON.stringify(circuit);
  function store(){
+  if(location.hash==='#ac'&&circuit.key!=='ac')window.history.replaceState(null,'','#dc');
   try{localStorage.setItem(storage,snapshot());canStore=true}catch{canStore=false}
  }
  function resetSelection(){
@@ -79,12 +84,13 @@
  function previous(from,to){
   if(!from.length)return;
   to.push(snapshot());circuit=JSON.parse(from.pop());resetSelection();index=0;
-  store();solve()
+  stopCycle();boardScope.reset();store();solve()
  }
  function loadDrawing(data){
   const old=snapshot();
   circuit=data;resetSelection();index=0;
-  law=['series','divider','sensor','led','internal'].includes(data.key)?'kvl':'kcl';
+  stopCycle();angle=90;scopeView=true;boardScope.reset();
+  law=['series','divider','sensor','led','internal','ac','rc','rl','halfwave'].includes(data.key)?'kvl':'kcl';
   adjustZoom(1);commit(old)
  }
  function text(){
@@ -119,7 +125,7 @@
  $('theme').onclick=()=>toggle('dark','theme','dark','light');
  function mode(){
   const online=location.hash==='#circuitjs';
-  if(online)lab.classList.remove('projecting');
+  if(online){stopCycle();lab.classList.remove('projecting')}
   lab.hidden=online;$('advanced').hidden=!online;
   document.querySelectorAll('#modes a').forEach(a=>{
    if(a.hash===(online?'#circuitjs':'#dc'))a.setAttribute('aria-current','page');
@@ -134,7 +140,9 @@
   conflict:['The source voltages conflict. Check polarities and connections.','电源电压互相矛盾，请检查极性和接法。'],
   'open-current':['The current source needs a return path.','恒流源没有回流路径，请检查接线。'],
   indeterminate:['Ideal branches share an unknown current. Add resistance.','理想支路的电流分配不确定，请加入电阻。'],
-  numeric:['Check the diode directions, sources and resistance values.','请检查二极管方向、电源和电阻值。'],
+  nonlinear:['To combine diodes with capacitors or inductors, use CircuitJS.','二极管与电容或电感组合时，请使用 CircuitJS 模拟暂态。'],
+  frequency:['Use one shared frequency.','同一张图的交流电源请共用频率。'],
+  numeric:['Check for ideal resonance, missing resistance or inconsistent sources.','请检查理想谐振、负载阻值和电源接法。'],
   invalid:['Check component settings.','请检查元件参数。']
  };
  function overlappingTerminals(){
@@ -154,7 +162,8 @@
    short?short.id+lang(' shorted. Current limited by internal resistance only.',' 外部短路，仅由内阻限流。'):
    overlappingTerminals()?lang('Overlapping terminals are unconnected. Move them apart to wire them.','重叠的端子尚未接通，请移开后连线。'):'';
   $('status').classList.toggle('alert',!!notice);
-  $('status').textContent=notice||lang('DC steady state','直流稳态')+'  ·  '+
+  const regime=signals.frequency?(signals.sampled?lang('AC · sampled','交流 · 周期采样'):lang('AC steady state','交流稳态')):lang('DC steady state','直流稳态');
+  $('status').textContent=notice||regime+'  ·  '+
     circuit.parts.length+lang(' parts',' 个器材')+'  ·  '+circuit.wires.length+lang(' wires',' 条导线')+'  ·  '+
     (canStore?lang('Local draft on this device','草稿保留在本机'):lang('Storage unavailable. Save a file.','浏览器无法保存草稿，请下载文件。'))
  }
@@ -162,15 +171,67 @@
   $('hint').textContent=msg||(first?lang('Choose a second terminal. Esc cancels.','请选择另一个端子，点空白处或按 Esc 取消。'):
    lang('Join two dots to wire. Drag parts to move.','点两个端子接线，拖动元件调整位置。'))
  }
+ function refreshScope(){
+  boardScope.update(circuit,signals,show,background==='white');
+  const available=!$('scopeSlot').hidden;
+  $('views').hidden=!available;
+  $('scopeSlot').classList.toggle('inactive',!scopeView);
+  $('analysis').hidden=available&&scopeView;
+  $('showScope').setAttribute('aria-pressed',scopeView);
+  $('showLaws').setAttribute('aria-pressed',!scopeView);
+  lab.classList.toggle('hasScope',available);
+  lab.classList.toggle('scopeActive',available&&scopeView)
+ }
+ function displayView(on){scopeView=on;refreshScope();inspector()}
+ $('showScope').onclick=()=>displayView(true);
+ $('showLaws').onclick=()=>displayView(false);
+ $('scopeReveal').onclick=()=>$('reveal').click();
+ function playLabel(){
+  $('cyclePlay').textContent=playing?lang('Ⅱ Pause','Ⅱ 暂停'):lang('▶ Slow','▶ 慢放');
+  $('cyclePlay').setAttribute('aria-pressed',playing)
+ }
+ let timer;
+ function stopCycle(){playing=false;clearInterval(timer);playLabel()}
+ function phaseLabel(){
+  $('angle').value=angle;
+  $('angle').style.setProperty('--fill',angle/3.6+'%');
+  $('phaseTime').textContent=angle+'°'+(show?'  ·  '+fmtTime(angle/360/signals.frequency):'');
+  boardScope.mark(angle)
+ }
+ const fmtTime=t=>t===0?'0 s':format(t,'s');
+ function changeAngle(value){
+  if(!signals.frequency)return;
+  angle=value;solution=signals.at(angle/360);
+  phaseLabel();lawPanel();draw();selectionReadings()
+ }
+ $('angle').oninput=e=>{stopCycle();changeAngle(+e.target.value)};
+ $('cyclePlay').onclick=()=>{
+  if(playing){stopCycle();return}
+  const start=performance.now(),initial=angle;
+  playing=true;playLabel();
+  timer=setInterval(()=>changeAngle(Math.round(initial+(performance.now()-start)*.09)%360),60)
+ };
+ lab.addEventListener('pointerdown',e=>{
+  if(playing&&!e.target.closest('#cyclePlay'))stopCycle()
+ },true);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCycle()});
  function solve(refresh=true){
-  solution=boardSolver.solve(circuit.parts,circuit.wires);
+  signals=boardSignals.analyse(circuit.parts,circuit.wires);
+  solution=signals.at(angle/360);
+  $('phaseRow').hidden=!signals.frequency;
+  if(signals.frequency){
+   $('phaseTitle').textContent=lang('Instant','瞬时值');
+   $('acMode').textContent=lang('Meters · RMS   /   Arrows & laws · instantaneous','电表 · 有效值　方向与定律 · 瞬时值');
+   phaseLabel();playLabel()
+  }else stopCycle();
+  refreshScope();
   $('undo').disabled=!history.length;$('redo').disabled=!future.length;
   $('name').textContent=circuit.key==='blank'?lang('Free build','自由搭建'):lang(...examples[circuit.key]);
   status();hint();lawPanel();draw();readouts();
   if(refresh)inspector();else selectionReadings()
  }
  function draw(){
-  const {cables,symbols}=render(circuit,solution,{pick,wire,first,focus,law,show,arrows,white:background==='white',black:background==='black',exam,lang});
+  const {cables,symbols}=render(circuit,solution,{pick,wire,first,focus,law,show,arrows,white:background==='white',black:background==='black',exam,lang,signals});
   $('wires').innerHTML=cables;$('parts').innerHTML=symbols;
   for(const [k,v] of [['exam',exam],['direction',arrows],['reveal',show]]){
    $(k).setAttribute('aria-pressed',v)
@@ -186,7 +247,7 @@
  }
  function nodes(){
   return solution.nodes.filter(n=>n.terms.length>=2).sort((a,b)=>{
-   const rank=n=>n.terms.length<3?0:n.terms.filter(t=>t.i>0).length>1?2:1;
+   const rank=n=>n.terms.length<3?0:signals.frequency?1:n.terms.filter(t=>t.i>0).length>1?2:1;
    return rank(b)-rank(a)
   })
  }
@@ -226,10 +287,11 @@
  function readouts(){
   $('log').hidden=!show;
   if(!show){$('readouts').innerHTML='';return}
-  $('readouts').innerHTML=`<thead><tr><th>${lang('Part','元件')}</th><th>V₀ − V₁</th><th>I₀ →</th><th>${lang('Power absorbed','吸收功率')}</th></tr></thead><tbody>`+
+  const ac=signals.frequency>0;
+  $('readouts').innerHTML=`<thead><tr><th>${lang('Part','元件')}</th><th>${ac?'V rms':'V₀ − V₁'}</th><th>${ac?'I rms':'I₀ →'}</th><th>${ac?lang('Mean power','平均吸收功率'):lang('Power absorbed','吸收功率')}</th></tr></thead><tbody>`+
    circuit.parts.filter(p=>p.type!=='junction').map(p=>{
-    const r=solution.readings[p.id]||{};
-    const power=r.i==null||r.v==null||r.currents?null:r.i*r.v;
+    const wave=signals.traces[p.id],r=ac?{v:wave?.v?.rms,i:wave?.i?.rms}:solution.readings[p.id]||{};
+    const power=ac?wave?.power:r.i==null||r.v==null||r.currents?null:r.i*r.v;
     return `<tr><td>${p.id} · ${lang(...spec[p.type])}</td><td>${format(r.v,'V')}</td><td>${format(r.i,'A')}</td><td>${format(power,'W')}</td></tr>`
    }).join('')+'</tbody>'
  }
@@ -240,10 +302,12 @@
   const r=solution.readings[p.id]||{};
   const values=r.currents?['I₀','I₁','I₂'].map((name,k)=>name+' '+format(r.currents[k],'A')):
    [format(r.v,'V'),format(r.i,'A')];
+  if(signals.frequency)values.unshift(lang('Now','瞬时'));
   box.innerHTML=show&&p.type!=='junction'?values.map(v=>`<span>${v}</span>`).join(''):''
  }
  function inspector(){
   const box=$('inspector'),p=find(pick);
+  $('instruments').scrollTop=0;
   if(wire>=0){
    const [a,b]=circuit.wires[wire];
    box.innerHTML=`<h3>${lang('Wire','导线')} · ${a} — ${b}</h3>
@@ -252,6 +316,7 @@
    $('remove').onclick=remove;$('split').onclick=splitWire;return
   }
   if(!p){
+   if(lab.classList.contains('hasScope')){box.innerHTML='';return}
    box.innerHTML=`<h2>Build <span class="zh">自由搭建</span></h2>
     <p class="instruction">${lang('Add a part, then connect two round terminals. Select a wire to branch from it.','从器材栏添加元件，依次点两个圆形端子接线。选中导线可插入接点。')}</p>
     <p class="instruction">${lang('Tap a switch to open it. Select a part to adjust its value.','点开关控制通断，点元件调参数。无接点的交叉导线互不相连。')}</p>`;return
@@ -262,22 +327,33 @@
    const [min,max]=limits(p.type,k),v=p[k];
    slider.min=min;
    slider.max=k==='ratio'?1:Math.min(max,Math.max(.01,Math.pow(10,Math.ceil(Math.log10(v*1.5||10)))));
+   if(k==='frequency'){slider.min=1;slider.step=1;slider.max=Math.max(100,slider.max);if(v%1!==0){slider.step='any';slider.min=min}}
    slider.value=v;fill(slider)
   }
   function field(k,name,u,slider){
-   const [min,max]=limits(p.type,k),v=p[k];
-   fields+=`<label class="parameter"><span>${name}</span><input id="param-${k}" type="number" min="${min}" max="${max}" value="${v}" step="any">${u}</label>`;
+   const factor=k==='value'?(unit==='F'?1e6:unit==='H'?1e3:1):1;
+   const [min,max]=limits(p.type,k),v=+(p[k]*factor).toPrecision(12);
+   fields+=`<label class="parameter"><span>${name}</span><input id="param-${k}" type="number" data-factor="${factor}" min="${min*factor}" max="${max*factor}" value="${v}" step="any">${u}</label>`;
    if(slider)fields+=`<input aria-label="${name}" type="range" data-param="${k}" step="any">`
   }
   if(unit){
-   const name=unit==='Ω'?lang('Resistance','阻值'):unit==='A'?(p.type==='fuse'?lang('Rating','额定值'):lang('Current','电流')):
+   const name=p.type==='ac'?lang('RMS','有效值'):unit==='F'?lang('Capacitance','电容'):unit==='H'?lang('Inductance','电感'):
+    unit==='Ω'?lang('Resistance','阻值'):unit==='A'?(p.type==='fuse'?lang('Rating','额定值'):lang('Current','电流')):
     sources.includes(p.type)?lang('E.m.f.','电动势'):lang('Threshold','阈值');
-   field('value',name,unit,['thermistor','ldr','rheostat','supply'].includes(p.type))
+   field('value',name,unit==='F'?'µF':unit==='H'?'mH':unit,['thermistor','ldr','rheostat','supply'].includes(p.type))
+  }
+  if(p.type==='ac'){
+   field('frequency',lang('Frequency','频率'),'Hz',true);
+   field('phase',lang('Phase','初相位'),'°')
   }
   if(sources.includes(p.type))field('r',lang('Internal r','内阻 r'),'Ω');
   if(p.type==='potentiometer')field('ratio',lang('Wiper 0–1','滑片位置'),'×',true);
   if(p.type==='switch')fields=`<button id="toggleSwitch" class="accent">${p.closed?lang('Open switch','断开开关'):lang('Close switch','闭合开关')}</button>`;
   const brief={
+   ac:lang('Sine wave. All AC supplies share this frequency.','正弦交流，所有交流电源共用该频率。'),
+   cro:lang('Wire + and − across the test points. Each input is isolated.','将正、负端并接到两个测量点。各通道按理想隔离输入处理。'),
+   capacitor:lang('Open in DC steady state.','直流稳态下相当于断路。'),
+   inductor:lang('Ideal coil, shorted at DC.','理想线圈，直流稳态下等效为导线。'),
    potentiometer:lang('0 is the first terminal. a and b label the sections before and after the wiper.','位置 0 为首端，a、b 表示滑片前后两段。'),
    thermistor:lang('Reduce R to model heating an NTC sensor.','调小阻值模拟负温度系数热敏电阻升温。'),
    ldr:lang('Reduce R to model brighter light.','调小阻值模拟光照增强。'),
@@ -291,6 +367,28 @@
    <div class="controlsRow"><button id="turn"></button><button id="copy"></button><button id="remove" class="remove"></button></div>
    ${brief[p.type]?`<p class="instruction">${brief[p.type]}</p>`:''}`;
   label('turn','Rotate','旋转',true);label('copy','Duplicate','复制',true);label('remove','Delete','删除',true);
+  if(sources.includes(p.type)){
+   const swap=document.createElement('button');
+   swap.className='switchSource';swap.id='swapSource';
+   swap.textContent=p.type==='ac'?lang('Switch to DC','换成直流电源'):lang('Switch to AC','换成交流电源');
+   swap.onclick=()=>{
+    const before=snapshot(),type=p.type==='ac'?'supply':'ac',id=newId(type);
+    const next=make(type,id,p.x,p.y,p.turn,p.value);next.r=p.r;
+    if(type==='ac'){next.frequency=frequency();scopeView=true}
+    circuit.parts[circuit.parts.indexOf(p)]=next;
+    circuit.wires=circuit.wires.map(w=>w.map(t=>t.startsWith(p.id+':')?id+t.slice(p.id.length):t));
+    pick=id;first=null;commit(before)
+   };
+   box.append(swap)
+  }
+  if(p.type==='cro'){
+   const row=document.createElement('div');row.className='controlsRow';
+   for(const k of [0,1]){
+    const b=document.createElement('button');b.textContent=p.id+' → CH'+(k+1);
+    b.onclick=()=>{displayView(true);boardScope.input(p.id,k)};row.append(b)
+   }
+   box.append(row)
+  }
   $('turn').disabled=p.type==='junction';$('turn').onclick=rotate;$('copy').onclick=duplicate;
   $('remove').onclick=remove;$('deselect').onclick=()=>choose(null);
   if($('toggleSwitch'))$('toggleSwitch').onclick=()=>toggleSwitch(p);
@@ -298,14 +396,14 @@
   for(const input of box.querySelectorAll('input[type=number]')){
    const key=input.id.slice(6);
    input.oninput=()=>{
-    const v=input.valueAsNumber;
+    const v=input.valueAsNumber/Number(input.dataset.factor);
     if(input.value&&input.validity.valid&&Number.isFinite(v)){
-     const before=snapshot();p[key]=v;commit(before,false);
+     const before=snapshot();setField(key,v);commit(before,false);
      const slider=box.querySelector('input[data-param="'+key+'"]');
      if(slider)scaleSlider(slider,key)
     }
    };
-   input.onchange=()=>{input.value=p[key]};
+   input.onchange=()=>{input.value=+(p[key]*Number(input.dataset.factor)).toPrecision(12)};
    input.onkeydown=e=>{if(e.key==='Enter')input.blur()}
   }
   for(const slider of box.querySelectorAll('input[type=range]')){
@@ -314,13 +412,18 @@
    scaleSlider(slider,k);
    slider.oninput=()=>{
     before??=snapshot();
-    p[k]=range(+(+slider.value).toPrecision(3),...limits(p.type,k));
+    setField(k,range(+(+slider.value).toPrecision(3),...limits(p.type,k)));
     $('param-'+k).value=p[k];fill(slider);solve(false)
    };
    slider.onchange=()=>{commit(before??snapshot(),false);before=null}
   }
+  function setField(key,v){
+   p[key]=v;
+   if(key==='frequency')for(const source of circuit.parts)if(source.type==='ac')source.frequency=v
+  }
   selectionReadings()
  }
+ function frequency(){return circuit.parts.find(p=>p.type==='ac')?.frequency??50}
  function toggleSwitch(p){
   const old=snapshot();p.closed=!p.closed;commit(old)
  }
@@ -353,6 +456,8 @@
  function add(type,at,original){
   if(!keys.includes(type)||circuit.parts.length>=80){hint(lang('80 parts maximum.','最多放置 80 个器材。'));return}
   const old=snapshot(),id=newId(type),p=original?{...original,id}:make(type,id,0,0);
+  if(type==='ac')p.frequency=frequency();
+  if(type==='ac'||type==='cro')scopeView=true;
   if(at)place(p,at.x,at.y);
   else{
    let best=Infinity;
@@ -368,7 +473,11 @@
     }
    }
   }
-  resetSelection();circuit.parts.push(p);pick=id;commit(old)
+  resetSelection();circuit.parts.push(p);pick=id;commit(old);
+  if(type==='cro'){
+   const probes=circuit.parts.filter(part=>part.type==='cro');
+   boardScope.input(id,probes.length===2?1:0)
+  }
  }
  function splitWire(){
   if(wire<0||circuit.wires.length>=240||circuit.parts.length>=80)return;
@@ -488,7 +597,11 @@
   else{({arrows,show}=priorView);palette.display()}
   resetSelection();solve()
  };
- $('reveal').onclick=()=>{show=!show;solve()};
+ $('reveal').onclick=()=>{
+  show=!show;
+  if(!show&&find(pick)?.type==='ac')resetSelection();
+  solve()
+ };
  $('direction').onclick=()=>{arrows=!arrows;draw()};
  $('help').onclick=()=>$('guide').showModal();
  $('project').onclick=()=>{
@@ -513,7 +626,7 @@
    if(file.size>100000)throw Error('large');
    const data=validate(JSON.parse(await file.text()));
    loadDrawing(data)
-  }catch{hint(lang('Cannot open this drawing. Choose a DC JSON file.','无法打开，请选用直流工作台保存的 JSON 图纸。'))}
+  }catch{hint(lang('Cannot open this drawing. Choose a Circuit Lab JSON file.','无法打开，请选用电路工作台保存的 JSON 图纸。'))}
  };
  $('image').onclick=()=>{
   const {cables,symbols}=render(circuit,solution,{pick:null,wire:-1,first:null,focus:null,law,show:false,arrows:false,white:true,printing:true,lang});
@@ -522,7 +635,7 @@
   download('diagram-'+circuit.key+'.svg',picture,'image/svg+xml')
  };
  document.addEventListener('keydown',e=>{
-  if(lab.hidden||$('guide').open||e.target.closest('input,select,textarea'))return;
+  if(lab.hidden||$('guide').open||$('scopeDialog').open||e.target.closest('input,select,textarea'))return;
   if(e.key==='Escape'){
    if(!first&&!drag&&!pick&&wire<0&&lab.classList.contains('projecting'))$('project').click();
    else cancel()
@@ -534,5 +647,14 @@
    if(k==='s'){e.preventDefault();$('save').click()}
   }
  });
- text();adjustZoom(1);solve();mode()
+ // The lesson link opens a temporary example without replacing the saved
+ // drawing. Undo returns to that drawing. The first edit saves normally.
+ function acExample(){
+  if(location.hash!=='#ac')return;
+  if(circuit.key==='ac'&&circuit.parts.some(p=>p.type==='ac')){law='kvl';scopeView=true;return}
+  history.push(snapshot());future.length=0;resetSelection();boardScope.reset();
+  circuit=example('ac');scopeView=true;law='kvl';index=0;angle=90
+ }
+ addEventListener('hashchange',()=>{if(location.hash==='#ac'){acExample();solve()}});
+ acExample();text();adjustZoom(1);solve();mode()
 })();

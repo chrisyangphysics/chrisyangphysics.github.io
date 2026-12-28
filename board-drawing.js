@@ -35,7 +35,7 @@ const boardDrawing=(()=>{
  function format(n,unit){
   if(n==null||!Number.isFinite(n))return '—';
   const x=Math.abs(n);
-  const [k,prefix]=x>=1e6?[1e6,'M']:x>=1e3?[1e3,'k']:x===0||x>=1?[1,'']:x>=.001?[.001,'m']:x>=1e-6?[1e-6,'µ']:[1e-9,'n'];
+  const [k,prefix]=x>=1e6?[1e6,'M']:x>=1e3?[1e3,'k']:x===0||x>=1?[1,'']:x>=.001?[.001,'m']:x>=1e-6?[1e-6,'µ']:x>=1e-9?[1e-9,'n']:[1e-12,'p'];
   return +(n/k).toPrecision(4)+' '+prefix+unit
  }
  const title=(s,x,y,colour,anchor='middle',size=19)=>`<text class="caption" x="${x}" y="${y}" fill="${colour}" text-anchor="${anchor}" font-size="${size}">${s}</text>`;
@@ -73,7 +73,7 @@ const boardDrawing=(()=>{
    const colour=lit||r.overload?gold:relevant(p)?mint:ink;
    const extra=['potentiometer','ldr','led'].includes(type);
    const nextToRight=parts.some(q=>q!==p&&q.x>x&&q.x-x<240&&Math.abs(q.y-y)<58);
-   const left=x>670||x>=178&&(extra?turn===1:nextToRight);
+   const left=x>670||x>=178&&type!=='cro'&&(extra?turn===1:nextToRight);
    const space=extra&&(left?turn===3:turn===1)?72:36;
    const labelX=vertical?(left?-space:space):0;
    const labelY=vertical?-3:extra?(turn===0?44:-34):type==='rheostat'||type==='thermistor'?49:-35;
@@ -81,9 +81,16 @@ const boardDrawing=(()=>{
    let label=id,reading='';
    if(p.value!==undefined){
     label+='  '+format(p.value,unit);
-    if(p.r)reading='r = '+format(p.r,'Ω');
+    if(type==='ac'){
+     label+=' rms';reading=format(p.frequency,'Hz')+(p.phase?' ∠'+p.phase+'°':'')
+     if(!show&&!printing){label=id;reading=''}
+    }
+    if(p.r)reading+=(reading?' · ':'')+'r = '+format(p.r,'Ω');
     if(type==='potentiometer')reading=Math.round(p.ratio*100)+'%'
-   }else if(isMeter&&show)reading=format(type==='voltmeter'?r.v:r.i,type==='voltmeter'?'V':'A');
+   }else if(isMeter&&show){
+    const key=type==='voltmeter'?'v':'i',wave=opts.signals;
+    reading=format(wave?.frequency?wave.traces[id]?.[key]?.rms:r[key],key==='v'?'V':'A')
+   }
    const offset=labelY>0?labelY+24:vertical?22:type==='potentiometer'?-58:51;
    const hit=junction?'':`<rect x="-44" y="-28" width="88" height="56" rx="9" fill="transparent"/>`;
    const halo=pick===id?`<rect x="-48" y="-32" width="96" height="64" rx="10" fill="${selected}" fill-opacity=".08" stroke="${selected}" stroke-width="2" stroke-dasharray="5 4"/>`:'';
@@ -91,7 +98,8 @@ const boardDrawing=(()=>{
    const arrow=!arrows||junction?'':r.currents?r.currents.map((i,k)=>i?
     `<path transform="rotate(${[180,0,-90][k]}) translate(${k===2?46:42} 0) scale(${-Math.sign(i)} 1)" d="M-6 -6L6 0L-6 6Z" fill="${gold}"/>`:'').join(''):
     direction?`<path transform="scale(${direction} 1)" d="M34 -7L49 0L34 7Z" fill="${gold}"/>`:'';
-   const polarity=!mono&&isMeter?title('+',vertical?-16:turn===0?-38:38,vertical?(turn===1?-33:45):-12,ink,'middle',18):'';
+   const sign=(s,k)=>title(s,vertical?-16:k===0?-38:38,vertical?(k===1?-33:45):-12,ink,'middle',18);
+   const polarity=!mono&&(isMeter||type==='cro')?sign('+',turn)+(type==='cro'?sign('−',(turn+2)%4):''):'';
    symbols.push(`<g transform="translate(${x} ${y})">
     <g ${printing?'':`class="part" data-part="${id}" role="button" tabindex="0" aria-label="${id} ${lang(en,zh)}"`} transform="rotate(${90*turn})">
      ${printing?'':hit+halo}

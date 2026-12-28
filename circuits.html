@@ -17,9 +17,10 @@ try {
 <link rel="stylesheet" href="waves.css?v=1">
 <link rel="stylesheet" href="lab-background.css?v=1">
 
-<link rel="stylesheet" href="board.css?v=1">
+<link rel="stylesheet" href="board.css?v=2">
+<link rel="stylesheet" href="board-scope.css?v=1">
 <link rel="stylesheet" href="board-advanced.css?v=1">
-<script defer src="site-stats.js?v=10"></script>
+<script defer src="site-stats.js?v=11"></script>
 </head>
 <body>
 <a class="skip-link" href="#workspace">Skip to bench <span class="zh">进入工作台</span></a>
@@ -29,12 +30,12 @@ try {
   <div><a class="back" href="index.html#labs-physics-electricity">← Electricity <span class="zh">电学实验</span></a>
    <h1>Circuit Lab <span class="zh">电路实验室</span></h1></div>
   <nav id="modes" aria-label="Circuit mode · 工作台">
-   <a href="#dc">DC <span class="zh">直流搭建</span></a>
-   <a href="#circuitjs">CircuitJS <span class="zh">交流与示波器 · 联网</span></a>
+   <a href="#dc">AC / DC <span class="zh">自由搭建</span></a>
+   <a href="#circuitjs">CircuitJS <span class="zh">进阶 · 联网</span></a>
   </nav>
  </div>
  <div id="workspace" tabindex="-1">
-  <section id="localLab" aria-label="DC circuit editor · 直流电路搭建">
+  <section id="localLab" aria-label="AC and DC circuit editor · 交直流电路搭建">
    <div class="boardBar">
     <button id="blank" class="accent"></button>
     <select id="preset" aria-label="Teaching examples · 课堂示例"></select>
@@ -44,6 +45,12 @@ try {
     <button id="load"></button>
     <input hidden id="file" type="file" accept=".json,application/json">
     <button id="project"></button>
+   </div>
+   <div id="phaseRow" hidden>
+    <button id="cyclePlay"></button>
+    <label for="angle" id="phaseTitle"></label><input id="angle" type="range" min="0" max="360" step="1" value="90">
+    <output id="phaseTime" for="angle"></output>
+    <span id="acMode"></span>
    </div>
    <div class="desk">
     <aside id="partsPanel">
@@ -77,6 +84,27 @@ try {
     </div>
     <aside id="instruments">
      <div id="inspector"></div>
+     <div id="views" class="lawModes" hidden>
+      <button id="showScope">CRO <span class="zh">示波器</span></button>
+      <button id="showLaws">KCL / KVL</button>
+     </div>
+     <div id="scopeSlot" hidden>
+      <section id="scopePanel" aria-label="CRO · 示波器">
+       <div class="scopeHead"><strong>CRO</strong><button id="scopeReveal"></button><button id="scopeSize"></button></div>
+       <div class="scopeContent">
+        <div class="screen">
+         <svg id="scopeGrid" viewBox="0 0 500 400" aria-label="Voltage against time · 电压随时间变化"></svg>
+         <div id="scopeDelta"></div>
+         <div id="scopeWarn" role="status"></div>
+        </div>
+        <div class="scopeSide">
+         <div id="scopeControls"></div>
+         <div id="scopeValues"></div>
+         <p id="scopeHelp"></p>
+        </div>
+       </div>
+      </section>
+     </div>
      <div id="analysis">
       <h2>Kirchhoff <span class="zh">基尔霍夫定律</span></h2>
       <div class="lawModes"><button id="kcl"></button><button id="kvl"></button></div>
@@ -84,6 +112,7 @@ try {
      </div>
     </aside>
    </div>
+   <dialog id="scopeDialog" aria-label="CRO · 示波器"></dialog>
    <div class="boardNote">
     <div id="status" role="status"></div>
     <button id="help">Guide <span class="zh">操作说明</span> ↗</button>
@@ -104,12 +133,16 @@ try {
        <span class="zh">点开关切换通断。电流表串联，电压表并联。电表按图中正端定号。选择节点或回路，高亮对应支路。</span></li>
      <li>Choose navy, black or white above the drawing. Exam view temporarily hides currents and readings. Export a plain SVG for a worksheet.
        <span class="zh">用画布上方的底色菜单切换深蓝、黑底和白底。试卷图会暂时隐藏电流方向和读数。点「导出图」可下载适合排版的黑白 SVG 图。</span></li>
-     <li>Hide values for predictions. Undo also restores the previous circuit after a new example. Save a JSON file before leaving the page. The editor keeps the latest DC draft on this browser when storage is available.
-       <span class="zh">隐藏读数让学生先预测。新建或切换示例后可以撤销。浏览器允许时本机保留最后一张直流图，备课建议另存 JSON 文件。</span></li>
+     <li>Hide values for predictions. Undo also restores the previous circuit after a new example. Save a JSON file before leaving the page. The editor keeps the latest drawing on this browser when storage is available.
+       <span class="zh">隐藏读数让学生先预测。新建或切换示例后可以撤销。浏览器允许时本机保留最后一张图，备课建议另存 JSON 文件。</span></li>
      <li>The DC model uses ideal meters and leads. Lamps and motors use a fixed resistance, sensors use adjustable resistance. A fuse warns on overload without opening. Diodes have a threshold and 10 Ω forward slope resistance. Individual islands have separate voltage references.
-       <span class="zh">直流工作台采用理想电表和导线，灯泡、电机按等效电阻计算，传感器可调阻值。保险丝只提示过流。二极管采用阈值加 10 Ω 正向斜率电阻的近似。不同孤立电路的零电位彼此独立。</span></li>
-     <li>Use CircuitJS for AC, capacitors, inductors, transients and oscilloscopes. It loads online and saves its own circuits separately.
-       <span class="zh">交流、电容、电感、暂态与示波器请切到 CircuitJS。它需要联网，电路图与直流工作台分开保存。</span></li>
+       <span class="zh">工作台采用理想电表和导线，灯泡、电机按等效电阻计算，传感器可调阻值。保险丝只提示过流。二极管采用阈值加 10 Ω 正向斜率电阻的近似。不同孤立电路的零电位彼此独立。</span></li>
+     <li>Choose AC · CRO or connect a sinusoidal supply. Set RMS voltage, shared frequency and phase. AC meters show total RMS. Arrows and Kirchhoff’s laws use instantaneous values. Slow playback takes four seconds per cycle.
+       <span class="zh">选「正弦交流 · CRO」或接入交流电源。可调整有效值、频率和初相位，同一张图的交流源共用频率。电表显示总有效值，箭头及基尔霍夫定律按同一时刻的瞬时值显示。慢放时四秒演示一个周期。</span></li>
+     <li>Wire a CRO input across two points or select a part in CH1 or CH2. Each ideal, isolated input measures from + to − without drawing current. Adjust V/div and time/div, then drag across the screen to measure. AC coupling subtracts the mean.
+       <span class="zh">把 CRO 的两个端子并接在测量点之间，也可为 CH1、CH2 直接选取元件。每路按理想隔离输入计算，测量正端相对负端的电压。调节每格电压和时基，拖动方格量间距。AC 耦合去除直流分量。</span></li>
+     <li>RLC uses sinusoidal steady state. Diode circuits with resistive loads are sampled over one cycle. For switching transients and rectifier smoothing, use the separate online CircuitJS editor.
+       <span class="zh">含电容和电感的电路按正弦稳态计算，纯电阻负载的整流电路按一个周期采样。开关暂态、整流滤波等可使用联网的 CircuitJS，文件单独保存。</span></li>
     </ol>
    </dialog>
   </section>
@@ -124,10 +157,12 @@ try {
 </footer>
 <script src="motion.js?v=12"></script>
 <script src="lab-background.js?v=1"></script>
-<script src="board-solver.js?v=1"></script>
-<script src="board-parts.js?v=1"></script>
-<script src="board-drawing.js?v=1"></script>
+<script src="board-solver.js?v=2"></script>
+<script src="board-signals.js?v=1"></script>
+<script src="board-parts.js?v=2"></script>
+<script src="board-drawing.js?v=2"></script>
+<script src="board-scope.js?v=1"></script>
 <script src="board-advanced.js?v=1"></script>
-<script src="board.js?v=1"></script>
+<script src="board.js?v=2"></script>
 </body>
 </html>
