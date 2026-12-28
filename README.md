@@ -49,6 +49,7 @@
 | 波动光学 · [光强](https://chrisyangphysics.github.io/waves.html#intensity) 与 [偏振](https://chrisyangphysics.github.io/waves.html#polarisation) | `waves.html`、`waves.css`、`waves.js`、`waves-model.js`、`waves-beam.js`、`waves-polar.js`、`waves-plot.js` |
 | 物态变化 | `phase.html`、`phase.css`、`phase-model.js`、`phase-scene.js`、`phase.js` |
 | 电容与电路 | `capacitance.html`、`capacitance.js`、`capacitance.css`、`capacitor-model.js`、`circuit-model.js`、`circuit-3d.js` |
+| [电路实验室](circuits.html)与[自由光路](ray-lab.html) | 直流搭建与基尔霍夫分析见 `board*.js`，通过 `node --test tools/board-*.test.mjs` 验证。画布底色由 `lab-background.js` 与 `lab-background.css` 管理。CircuitJS 和 Ray Optics 在页内联网运行，使用方式见[试教指南](PHYSICS-LABS.md)。 |
 | [IG 物理实验与 P3 试教说明](PHYSICS-LABS.md) | [六个 IG 实验](bench.html)、[P3 单摆](practical.html#pendulum)与[电阻丝](practical.html#resistance)。共用 `experiment-ui.js`、`bench.css`。数值验证用 `node --test tools/physics-practicals.test.mjs`。 |
 | 实验目录与旧物理入口 | `index.html#labs`、`study-hub.js`、`labs.html`、`labs.js` |
 | 资料下载 | `downloads.html`、`downloads.css`、`ig-*.pdf`、`ig-physics.zip` |

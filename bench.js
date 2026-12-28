@@ -70,6 +70,9 @@
   $('law').innerHTML=`<b>${lab.formula}</b><p>${pair(lab.note)}</p>`;
   const [url,...text]=follow[key];
   $('related').href=url;$('related').innerHTML=pair(text)+' ↗';
+  const editor={wire:['circuits.html','Circuit Lab','自由搭建电路'],lens:['ray-lab.html','Ray Optics','自由光路 · 联网']}[key];
+  $('builder').hidden=!editor;
+  if(editor){$('builder').href=editor[0];$('builder').innerHTML=pair(editor.slice(1))+' ↗'}
   render();notebook()
  }
  $('controls').oninput=e=>{

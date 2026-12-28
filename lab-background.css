@@ -1,0 +1,10 @@
+.labBackground{display:inline-flex;align-items:center;position:relative;flex:none;color:#eefaff}
+.labBackground::before{content:"";width:13px;height:13px;border-radius:50%;box-shadow:inset 0 0 0 1px #bddde0b3;background:#124457;position:absolute;left:10px;pointer-events:none}
+.labBackground[data-color="white"]::before{background:#fff}
+.labBackground[data-color="black"]::before{background:#000}
+#localLab .labBackground select,.labBackground select{appearance:auto;min-height:40px;max-width:132px;padding:4px 5px 4px 29px;font:500 13px var(--course-font);cursor:pointer;border:1px solid #c5e2eb55;border-radius:9px;color:#eefaff;background:#0c2839;color-scheme:dark}
+#localLab .labBackground select:enabled:hover,.labBackground select:hover{color:#fff;background:#1b4457}
+@media(max-width:500px){
+ #localLab .labBackground select,.labBackground select{font-size:12px;padding-left:24px;padding-right:1px}
+ .labBackground::before{left:7px;width:12px;height:12px}
+}

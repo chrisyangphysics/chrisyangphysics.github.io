@@ -16,6 +16,8 @@
       ...subjects.flatMap(s=>['','-files','-videos'].map(type=>s+stage+type))])];
   const routes = new Map([
     ['/', directory],
+    ['/circuits.html', ['dc','circuitjs']],
+    ['/ray-lab.html', ['blank','periscope','reflect','internal-reflection','lens-images']],
     ['/bench.html', ['spring','moments','heat','lens','wire','induction']],
     ['/practical.html', ['pendulum','resistance']],
     ['/studio.html', ['progressive', 'standing', 'ripple', 'critical', 'diffraction', 'interference', 'doppler']],

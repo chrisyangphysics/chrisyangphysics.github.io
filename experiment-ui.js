@@ -27,6 +27,8 @@ const experimentUI=(()=>{
  zoom.setAttribute('aria-label','Enlarge apparatus · 放大装置');
  zoom.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M7 10h6m-3-3v6m5 2 6 6"/></svg>';
  home.querySelector('.tools').prepend(zoom);
+ labBackground.mount(home.querySelector('.tools'),color=>drawing.dataset.background=color);
+ zoom.className='magnify';
  zoom.onclick=()=>{
   $('zoomTitle').innerHTML=$('sceneTitle').innerHTML;
   viewer.lastElementChild.append(drawing);

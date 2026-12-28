@@ -64,6 +64,9 @@ for(const [key,[en,zh,url,tags]] of Object.entries(physicsTopics)){
 }
 register(1)('lessons','Photon energy & momentum','光子能量与动量','quantum.html#photon','','photon planck 普朗克',true);
 const physicsLabs=[
+ ['Circuit Lab · Kirchhoff’s laws','自由搭建电路与基尔霍夫定律','circuits.html','Kirchhoff KVL KCL circuit lab builder DC wire junction loop electrode cell potential divider CIE simulation 仿真 搭电路 组装电路 组建电路 电学实验室 直流 基尔霍夫 基尔霍夫定律 基尔荷夫 基尔霍夫第二定律 滑动变阻器 电压表 电流表 电桥 热敏电阻 光敏电阻 电位器 二极管 电阻 传感器 接线 串并联 节点 回路 实验台','electricity',['ig','as','a2']],
+ ['CircuitJS · AC & scopes','交流电路与示波器 · 联网','circuits.html#circuitjs','Circuit JS Falstad AC DC 仿真 搭电路 transformer oscilloscope CRO RLC capacitor inductor signal generator 搭建电路 交流电 自由接线 信号发生器 变压器 电容 电感','electricity',['ig','as','a2']],
+ ['Ray Optics','自由光路实验 · 联网','ray-lab.html','geometric optics simulation PhyDemo ray lab lens refraction reflection mirror prism glass 自由搭建 光路 光具座 光线 光学 全反射 折射 透镜 潜望镜 仿真','optics',['ig','as']],
  ['Spring extension','弹簧伸长与胡克定律','bench.html#spring','1.5.1 load force constant Hooke elastic limit proportionality 载荷 伸长量 比例限度 劲度系数','mechanics',['ig','as']],
  ['Balancing moments','杠杆与力矩平衡','bench.html#moments','1.5.2 lever equilibrium pivot turning effect torque balance 支点 力臂 平衡','mechanics',['ig','as']],
  ['Pendulum timing · P3 Q1','单摆计时与作图','practical.html#pendulum','1.1 stopwatch gravity period oscillation time gradient graph paper 3 practical P3 实验训练 摆长 周期 秒表 重力加速度 斜率','mechanics',['ig','as']],
@@ -100,7 +103,7 @@ const physicsLabs=[
 ];
 for(const [en,zh,url,alias,key,levels] of physicsLabs){
  const [topic,name,,tags]=physicsTopics[key];
- const extra=key==='electricity'&&levels.includes('a2')?'capacitance capacitor 电容器 电子':'';
+ const extra=key==='electricity'&&levels.length===1&&levels[0]==='a2'?'capacitance capacitor 电容器 电子':'';
  register(1,'',levels)('labs',en,zh,url,key,[alias,topic,name,tags,extra].join(' '))
 }
 const coreBonds=[
@@ -142,6 +145,7 @@ const courseNav=createCourseNav();
 const labEntries=records.filter(r=>r.type==='labs'||r.type==='models');
 const supportsLevel=(r,s)=>!s||r.levels.includes(s);
 const physicsEntries=labEntries.filter(r=>r.i===1);
+const topicNames=new Map(Object.entries(physicsTopics).map(([key,[,zh]])=>[zh,key]));
 const physicsKey=r=>r.type==='models'?'nuclear':r.tag;
 function areaLinks(i,stage,active){
  return areas.map(type=>{
@@ -435,6 +439,7 @@ function find(value){
  return indexItems.filter(x=>terms.every(w=>{
    if(w==='ib')return ['sl','hl'].includes(x.r.stage);
    if(courseNav.hasStage(w))return x.r.stage===w||x.r.levels?.includes(w);
+   if(topicNames.has(w)&&physicsEntries.includes(x.r))return physicsKey(x.r)===topicNames.get(w);
    return x.text.includes(w)
  })).map(x=>({
    data:x.r,score:(stageTerms.length&&x.r.type==='subjects'?12:0)+(x.names.includes(norm(value))?15:norm(x.r.keywords).includes(norm(value))?4:0)+terms.reduce((n,w)=>n+(norm(x.r.en)===w||norm(x.r.zh)===w?20:x.names.includes(w)?8:x.subject.includes(w)?2:1),x.r.hidden?-1:0)

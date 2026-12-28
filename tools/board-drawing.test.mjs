@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import parts from '../board-parts.js';
+import solver from '../board-solver.js';
+
+const js=readFileSync(new URL('../board-drawing.js',import.meta.url),'utf8');
+const drawing=vm.runInNewContext(js+'\nboardDrawing',{boardParts:parts});
+function draw(key,options={}){
+ const sheet=parts.example(key);
+ const solution=solver.solve(sheet.parts,sheet.wires);
+ const opts={wire:-1,law:'kcl',show:true,arrows:true,lang:en=>en,...options};
+ const {symbols,cables}=drawing.render(sheet,solution,opts);
+ return symbols+cables
+}
+
+test('changing the canvas colour keeps the circuit and readings intact',()=>{
+ for(const options of [{},{white:true},{black:true}]){
+  const svg=draw('parallel',options);
+  for(const i of [100,200,300])assert.match(svg,new RegExp(i+' mA'));
+  assert.equal(svg.match(/data-wire=/g).length,10);
+  assert.equal(svg.match(/data-part=/g).length,9);
+  assert.equal(svg.match(/M-32 -12H32V12H-32Z/g).length,2)
+ }
+});
+
+test('exam export retains supplied values but removes answers and editor marks',()=>{
+ for(const key in parts.examples){
+  const svg=draw(key,{white:true,printing:true,show:false,arrows:false});
+  assert.doesNotMatch(svg,/undefined|NaN|Infinity|class="socket"|stroke="transparent"|stroke-dasharray/);
+  assert.ok(!svg.includes('mA'));
+  if(key==='parallel'){
+   assert.match(svg,/30 Ω/);assert.match(svg,/60 Ω/);assert.match(svg,/6 V/);
+   assert.doesNotMatch(svg,/ffca83|81f2d8/)
+  }
+ }
+});
+
+test('a shunt across a resistor never passes through the resistor symbol',()=>{
+ for(let turn=0;turn<4;turn++){
+  const p=parts.make('resistor','R1',320,240,turn);
+  const route=drawing.route(parts.point(p,0),parts.point(p,1));
+  assert.ok(route.length>=4);
+  for(let i=1;i<route.length;i++){
+   const a=route[i-1],b=route[i];
+   assert.ok(a.x===b.x||a.y===b.y);
+   assert.ok(Math.max(a.x,b.x)<p.x||Math.min(a.x,b.x)>p.x||
+    Math.max(a.y,b.y)<p.y||Math.min(a.y,b.y)>p.y)
+  }
+ }
+});

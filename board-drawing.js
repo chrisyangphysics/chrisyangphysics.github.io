@@ -1,0 +1,125 @@
+'use strict';
+const boardDrawing=(()=>{
+ const {point,shape,spec,ports,meters}=boardParts;
+ const forPort=(parts,terminal)=>{
+  const [id,n]=terminal.split(':');
+  return point(parts.find(p=>p.id===id),+n)
+ };
+ // Orthogonal paths are for display. Only connected terminal IDs make a net.
+ function route(a,b){
+  const points=[a],mid=(x,y)=>({x,y});
+  if(a.dir&&a.dir===b.dir){
+   // Route parallel leads in local coordinates. A wire across the two
+   // terminals of a resistor must remain visible even when it shorts it.
+   const vertical=a.dir==='v',u=vertical?'y':'x',v=vertical?'x':'y';
+   const add=(i,j)=>points.push(vertical?mid(j,i):mid(i,j));
+   const da=Math.sign(a['d'+u]),db=Math.sign(b['d'+u]);
+   const delta=b[u]-a[u],gap=b[v]-a[v];
+   if((da*delta<0||db*delta>0)&&(!gap||da!==db)){
+    const side=gap? (a[v]+b[v])/2 : a[v]+(a[v]>(vertical?420:280)?-60:60);
+    const start=a[u]+da*20,end=b[u]+db*20;
+    add(start,a[v]);add(start,side);add(end,side);add(end,b[v])
+   }else if(gap){
+    const bend=da===db&&delta?(da>0?Math.max(a[u],b[u])+20:Math.min(a[u],b[u])-20):(a[u]+b[u])/2;
+    add(bend,a[v]);add(bend,b[v])
+   }
+  }else if(a.x!==b.x&&a.y!==b.y){
+   const turnBack=a.dx*(b.x-a.x)<0||a.dy*(b.y-a.y)<0||b.dx*(a.x-b.x)<0||b.dy*(a.y-b.y)<0;
+   if((a.dir==='v'||b.dir==='h')!==turnBack)points.push(mid(a.x,b.y));
+   else points.push(mid(b.x,a.y))
+  }
+  points.push(b);
+  return points
+ }
+ const path=points=>'M'+points.map(p=>p.x+' '+p.y).join('L');
+ function format(n,unit){
+  if(n==null||!Number.isFinite(n))return '—';
+  const x=Math.abs(n);
+  const [k,prefix]=x>=1e6?[1e6,'M']:x>=1e3?[1e3,'k']:x===0||x>=1?[1,'']:x>=.001?[.001,'m']:x>=1e-6?[1e-6,'µ']:[1e-9,'n'];
+  return +(n/k).toPrecision(4)+' '+prefix+unit
+ }
+ const title=(s,x,y,colour,anchor='middle',size=19)=>`<text class="caption" x="${x}" y="${y}" fill="${colour}" text-anchor="${anchor}" font-size="${size}">${s}</text>`;
+ function render({parts,wires},solved,opts){
+  const {pick,wire,first,focus,law,show,arrows,white,printing,lang}=opts;
+  const mono=printing||opts.exam;
+  const ink=white?'#111':'#eefaff',bg=white?'#fff':opts.black?'#000':'#0d2b3b';
+  const lead=mono?ink:white?'#354d56':'#b1dae1',gold=mono?ink:white?'#9c4600':'#ffca83',mint=mono?ink:white?'#006962':'#81f2d8';
+  const selected=white?'#17528b':'#ffcd80';
+  const emphasis=new Set(focus?.terms.map(t=>t.partId));
+  const net=new Set(law==='kcl'?focus?.terminals:[]);
+  const branchHighlights=new Set();
+  if(law==='kvl'&&focus)for(const n of solved.nodes){
+   if(n.terms.filter(t=>emphasis.has(t.partId)).length>=2)for(const port of n.terminals)branchHighlights.add(port)
+  }
+  const counts=new Map();
+  for(const k of wires.flat())counts.set(k,(counts.get(k)||0)+1);
+  const badges=[],symbols=[],contacts=[];
+  const cables=wires.map(([a,b],i)=>{
+   const d=path(route(forPort(parts,a),forPort(parts,b)));
+   const active=law==='kcl'?net.has(a):branchHighlights.has(a)&&[a,b].every(k=>{
+    const id=k.split(':')[0];return emphasis.has(id)||id.startsWith('J')
+   });
+   const color=wire===i?selected:active?mint:lead;
+   if(printing)return `<path d="${d}" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>`;
+   return `<g class="cable" data-wire="${i}" role="button" tabindex="0" aria-label="${lang('Wire','导线')} ${a} — ${b}">
+    <path class="lead" d="${d}" fill="none" stroke="${color}" stroke-width="${wire===i?6:white?2.4:3.3}" stroke-linejoin="round"/>
+    <path d="${d}" fill="none" stroke="transparent" stroke-width="18"/></g>`
+  }).join('');
+  const relevant=p=>emphasis.has(p.id)||net.has(p.id+':0');
+  for(const p of parts){
+   const {x,y,id,type,turn}=p,r=solved.readings[id]||{};
+   const [en,zh,,,unit]=spec[type],vertical=turn%2===1,isMeter=meters.includes(type),junction=type==='junction';
+   const lit=show&&(type==='lamp'||type==='led')&&Math.abs(r.i)>1e-8;
+   const colour=lit||r.overload?gold:relevant(p)?mint:ink;
+   const extra=['potentiometer','ldr','led'].includes(type);
+   const nextToRight=parts.some(q=>q!==p&&q.x>x&&q.x-x<240&&Math.abs(q.y-y)<58);
+   const left=x>670||x>=178&&(extra?turn===1:nextToRight);
+   const space=extra&&(left?turn===3:turn===1)?72:36;
+   const labelX=vertical?(left?-space:space):0;
+   const labelY=vertical?-3:extra?(turn===0?44:-34):type==='rheostat'||type==='thermistor'?49:-35;
+   const anchor=vertical?left?'end':'start':'middle';
+   let label=id,reading='';
+   if(p.value!==undefined){
+    label+='  '+format(p.value,unit);
+    if(p.r)reading='r = '+format(p.r,'Ω');
+    if(type==='potentiometer')reading=Math.round(p.ratio*100)+'%'
+   }else if(isMeter&&show)reading=format(type==='voltmeter'?r.v:r.i,type==='voltmeter'?'V':'A');
+   const offset=labelY>0?labelY+24:vertical?22:type==='potentiometer'?-58:51;
+   const hit=junction?'':`<rect x="-44" y="-28" width="88" height="56" rx="9" fill="transparent"/>`;
+   const halo=pick===id?`<rect x="-48" y="-32" width="96" height="64" rx="10" fill="${selected}" fill-opacity=".08" stroke="${selected}" stroke-width="2" stroke-dasharray="5 4"/>`:'';
+   const direction=Math.sign(r.i);
+   const arrow=!arrows||junction?'':r.currents?r.currents.map((i,k)=>i?
+    `<path transform="rotate(${[180,0,-90][k]}) translate(${k===2?46:42} 0) scale(${-Math.sign(i)} 1)" d="M-6 -6L6 0L-6 6Z" fill="${gold}"/>`:'').join(''):
+    direction?`<path transform="scale(${direction} 1)" d="M34 -7L49 0L34 7Z" fill="${gold}"/>`:'';
+   const polarity=!mono&&isMeter?title('+',vertical?-16:turn===0?-38:38,vertical?(turn===1?-33:45):-12,ink,'middle',18):'';
+   symbols.push(`<g transform="translate(${x} ${y})">
+    <g ${printing?'':`class="part" data-part="${id}" role="button" tabindex="0" aria-label="${id} ${lang(en,zh)}"`} transform="rotate(${90*turn})">
+     ${printing?'':hit+halo}
+     ${lit&&!white?'<circle r="31" fill="#ffbc50" opacity=".24"/>':''}
+     <g class="symbol" color="${colour}" fill="none" stroke="currentColor" stroke-width="${white?2.4:3}" stroke-linecap="round" stroke-linejoin="round">${shape(p)}</g>
+     ${arrow}
+    </g>${polarity}</g>`);
+   if(!junction){
+    badges.push(`<g transform="translate(${x} ${y})">${title(label,labelX,labelY,ink,anchor)}
+     ${reading?title(reading,labelX,offset,isMeter?gold:ink,anchor,21):''}</g>`)
+   }
+   for(let n=0;n<ports(p);n++){
+    const t=id+':'+n,pos=point(p,n),count=counts.get(t)||0,hot=first===t;
+    const dot=junction||count>=2;
+    if(printing){
+     if(dot&&!junction)contacts.push(`<circle cx="${pos.x}" cy="${pos.y}" r="6" fill="${ink}"/>`);
+     continue
+    }
+    const radius=hot?10:dot?7:count?4.3:6;
+    const tag=!junction&&count===0?lang('open','待接'):'';
+    const highlight=net.has(t)&&!mono;
+    contacts.push(`<g class="port" data-port="${t}" transform="translate(${pos.x} ${pos.y})" role="button" tabindex="0" aria-label="${id} ${n+1} ${tag}">
+     ${highlight?'<circle r="14" fill="#8fffe4" fill-opacity=".17"/>':''}
+     ${!mono||dot||!count||hot?`<circle class="socket" r="${radius}" fill="${hot?selected:dot?ink:count?mint:bg}" stroke="${hot?selected:!count?gold:mint}" stroke-width="${count?1:2.5}"/>`:''}
+     <circle fill="transparent" r="15"/></g>`)
+   }
+  }
+  return {cables,symbols:symbols.join('')+badges.join('')+contacts.join('')}
+ }
+ return {format,forPort,route,path,render}
+})();

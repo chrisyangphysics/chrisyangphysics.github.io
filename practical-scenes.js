@@ -1,14 +1,14 @@
 'use strict';
 const practicalScenes=(()=>{
  const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
- const mint='#80efd5',gold='#ffca83';
+ const mint='var(--diagram-mint,#80efd5)',gold='var(--diagram-gold,#ffca83)';
  function pendulum(L){
   const len=260*L,base=43+len;
   return `<defs>
    <linearGradient id="metal"><stop stop-color="#617e90"/><stop offset=".45" stop-color="#e8f4f9"/><stop offset="1" stop-color="#7898ad"/></linearGradient>
    <radialGradient id="brass" cx=".34" cy=".25" r=".79"><stop stop-color="#fff8d7"/><stop offset=".5" stop-color="#ffcb7e"/><stop offset="1" stop-color="#a4562b"/></radialGradient>
    </defs>
-   <g font-size="18" text-anchor="middle" fill="#d4edf2">
+   <g font-size="18" text-anchor="middle" fill="var(--diagram-ink,#d4edf2)">
     <rect x="64" y="18" width="15" height="310" rx="5" fill="url(#metal)"/>
     <path d="M35 336L46 324H321L332 336Z" fill="#598395" stroke="#b7cfdd"/>
     <rect x="46" y="22" width="221" height="11" rx="5" fill="url(#metal)"/>
@@ -19,16 +19,16 @@ const practicalScenes=(()=>{
     <path d="${repeat(101,i=>`M157 ${43+i*2.6}h-${i%10===0?19:i%5===0?12:6}`)}" stroke="#214651"/>
     <g fill="#113443">${repeat(6,i=>`<text x="119" y="${49+i*52}">${20*i}</text>`)}</g>
     <text x="130" y="19">cm</text>
-    <path d="M157 43H230V${base}H157" stroke="#bbd2d9" fill="none" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <path d="M157 43H230V${base}H157" stroke="var(--diagram-steel,#bbd2d9)" fill="none" stroke-width="1.5" stroke-dasharray="5 4"/>
     <path d="M294 43V${base}m-7 0h14M287 43h14" stroke="${mint}" stroke-width="2"/>
     <text x="319" y="${49+len/2}" fill="${mint}" font-size="23" font-style="italic">L</text>
     <path d="M${230-len*.13917} ${43+len*.99027}Q230 ${43+len*1.00973} ${230+len*.13917} ${43+len*.99027}" stroke="${gold}" stroke-dasharray="3 4" fill="none"/>
     <g id="swing" transform="rotate(-8 230 43)">
-     <path stroke="#faf7db" stroke-width="2.5" d="M230 43V${base}"/>
+     <path stroke="var(--diagram-ink,#faf7db)" stroke-width="2.5" d="M230 43V${base}"/>
      <circle cx="230" cy="${base}" r="15" fill="url(#brass)" stroke="#fce0a5"/>
     </g>
     <circle cx="230" cy="43" r="5" fill="${mint}"/>
-    <g transform="translate(486 180)">
+    <g class="dial" fill="#d4edf2" transform="translate(486 180)">
      <rect x="-15" y="-145" width="30" height="26" rx="5" fill="url(#metal)"/>
      <rect x="-17" y="-141" width="34" height="24" rx="6" transform="rotate(38)" fill="#d18853"/>
      <circle r="124" fill="#335464" stroke="url(#metal)" stroke-width="5"/>

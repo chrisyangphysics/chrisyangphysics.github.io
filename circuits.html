@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Circuit Lab · 电路实验室 · Chris’s Utopia</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
+<script>
+try {
+ const root=document.documentElement, key='caie.9702.22.';
+ root.classList.toggle('dark',localStorage.getItem(key+'theme')==='dark');
+ root.classList.toggle('no-zh',localStorage.getItem(key+'zh')==='0');
+} catch {}
+</script>
+<link rel="stylesheet" href="brand.css?v=1">
+<link rel="stylesheet" href="motion.css?v=9">
+<link rel="stylesheet" href="waves.css?v=1">
+<link rel="stylesheet" href="lab-background.css?v=1">
+
+<link rel="stylesheet" href="board.css?v=1">
+<link rel="stylesheet" href="board-advanced.css?v=1">
+<script defer src="site-stats.js?v=10"></script>
+</head>
+<body>
+<a class="skip-link" href="#workspace">Skip to bench <span class="zh">进入工作台</span></a>
+<header class="course-bar" data-topic="physics-lab"></header>
+<main class="course-width">
+ <div class="mast">
+  <div><a class="back" href="index.html#labs-physics-electricity">← Electricity <span class="zh">电学实验</span></a>
+   <h1>Circuit Lab <span class="zh">电路实验室</span></h1></div>
+  <nav id="modes" aria-label="Circuit mode · 工作台">
+   <a href="#dc">DC <span class="zh">直流搭建</span></a>
+   <a href="#circuitjs">CircuitJS <span class="zh">交流与示波器 · 联网</span></a>
+  </nav>
+ </div>
+ <div id="workspace" tabindex="-1">
+  <section id="localLab" aria-label="DC circuit editor · 直流电路搭建">
+   <div class="boardBar">
+    <button id="blank" class="accent"></button>
+    <select id="preset" aria-label="Teaching examples · 课堂示例"></select>
+    <button id="undo"></button><button id="redo"></button>
+    <span class="spacer"></span>
+    <button id="image"></button><button id="save"></button>
+    <button id="load"></button>
+    <input hidden id="file" type="file" accept=".json,application/json">
+    <button id="project"></button>
+   </div>
+   <div class="desk">
+    <aside id="partsPanel">
+     <div class="sectionHead"><h2>Parts <span class="zh">器材</span></h2><button id="more"></button></div>
+     <div id="palette"></div>
+    </aside>
+    <div id="drawing">
+     <div class="drawHead">
+      <div class="drawTitle"><div id="name"></div></div>
+      <div class="switches">
+       <button id="exam" aria-pressed="false"></button>
+       <button id="direction" aria-pressed="true"></button>
+       <button id="reveal" aria-pressed="true"></button>
+      </div>
+     </div>
+     <div id="viewport">
+      <svg id="paper" viewBox="0 0 840 560" aria-label="Circuit drawing · 电路图" tabindex="0">
+       <defs>
+        <pattern width="20" height="20" patternUnits="userSpaceOnUse" id="dotGrid">
+         <circle cx="1" cy="1" r="1.2" fill="#a5c9d6" opacity=".21"/>
+        </pattern>
+       </defs>
+       <rect width="840" height="560" fill="url(#dotGrid)"/>
+       <g id="wires"></g><g id="parts"></g><path id="loose" fill="none"/>
+      </svg>
+     </div>
+     <div id="drawFoot">
+      <p id="hint" role="status"></p>
+      <div class="switches"><button id="zoomOut"></button><button id="fit"></button><button id="zoomIn"></button></div>
+     </div>
+    </div>
+    <aside id="instruments">
+     <div id="inspector"></div>
+     <div id="analysis">
+      <h2>Kirchhoff <span class="zh">基尔霍夫定律</span></h2>
+      <div class="lawModes"><button id="kcl"></button><button id="kvl"></button></div>
+      <div id="equation"></div>
+     </div>
+    </aside>
+   </div>
+   <div class="boardNote">
+    <div id="status" role="status"></div>
+    <button id="help">Guide <span class="zh">操作说明</span> ↗</button>
+   </div>
+   <details id="log">
+    <summary>Live readings <span class="zh">全部仪表与支路读数</span></summary>
+    <div class="tableWrap"><table id="readouts"></table></div>
+   </details>
+   <dialog id="guide" aria-labelledby="guideTitle">
+    <div class="inline"><h2 id="guideTitle">Quick start <span class="zh">课堂操作</span></h2>
+     <form method="dialog"><button>Close <span class="zh">关闭</span> ×</button></form></div>
+    <ol>
+     <li>Click a part to add it or drag it onto the grid. Move a part by its body. Select it to rotate, duplicate, adjust or delete.
+       <span class="zh">点器材即可添加，也可以拖到画布。拖动元件本体调整位置，选中后可旋转、复制、调参数或删除。</span></li>
+     <li>Join two round terminals by tapping each in turn or dragging between them. Branch from a terminal or select a wire and insert a junction. Crossings alone do not connect. Esc cancels a wire.
+       <span class="zh">依次点两个圆形端子或从元件端子拖线。同一端子可分支，也可选中导线再插入接点。单击接点可接线，拖动可调整位置。交叉处没有接点就不导通。按 Esc 取消接线。</span></li>
+     <li>Tap a switch to toggle it. Place an ammeter in series and a voltmeter in parallel. A positive reading follows the marked polarity. Select a junction or loop to highlight its branches.
+       <span class="zh">点开关切换通断。电流表串联，电压表并联。电表按图中正端定号。选择节点或回路，高亮对应支路。</span></li>
+     <li>Choose navy, black or white above the drawing. Exam view temporarily hides currents and readings. Export a plain SVG for a worksheet.
+       <span class="zh">用画布上方的底色菜单切换深蓝、黑底和白底。试卷图会暂时隐藏电流方向和读数。点「导出图」可下载适合排版的黑白 SVG 图。</span></li>
+     <li>Hide values for predictions. Undo also restores the previous circuit after a new example. Save a JSON file before leaving the page. The editor keeps the latest DC draft on this browser when storage is available.
+       <span class="zh">隐藏读数让学生先预测。新建或切换示例后可以撤销。浏览器允许时本机保留最后一张直流图，备课建议另存 JSON 文件。</span></li>
+     <li>The DC model uses ideal meters and leads. Lamps and motors use a fixed resistance, sensors use adjustable resistance. A fuse warns on overload without opening. Diodes have a threshold and 10 Ω forward slope resistance. Individual islands have separate voltage references.
+       <span class="zh">直流工作台采用理想电表和导线，灯泡、电机按等效电阻计算，传感器可调阻值。保险丝只提示过流。二极管采用阈值加 10 Ω 正向斜率电阻的近似。不同孤立电路的零电位彼此独立。</span></li>
+     <li>Use CircuitJS for AC, capacitors, inductors, transients and oscilloscopes. It loads online and saves its own circuits separately.
+       <span class="zh">交流、电容、电感、暂态与示波器请切到 CircuitJS。它需要联网，电路图与直流工作台分开保存。</span></li>
+    </ol>
+   </dialog>
+  </section>
+  <section id="advanced" hidden></section>
+ </div>
+</main>
+<footer class="course-width">
+ <a href="bench.html#wire">Resistance <span class="zh">金属丝电阻</span> ↗</a>
+ <a href="practical.html#resistance">P3 · Q2 <span class="zh">电阻测量</span> ↗</a>
+ <a href="ray-lab.html">Ray Optics <span class="zh">自由光路</span> ↗</a>
+ <a href="privacy.html">Privacy <span class="zh">隐私与统计</span></a>
+</footer>
+<script src="motion.js?v=12"></script>
+<script src="lab-background.js?v=1"></script>
+<script src="board-solver.js?v=1"></script>
+<script src="board-parts.js?v=1"></script>
+<script src="board-drawing.js?v=1"></script>
+<script src="board-advanced.js?v=1"></script>
+<script src="board.js?v=1"></script>
+</body>
+</html>

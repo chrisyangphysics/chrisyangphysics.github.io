@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ray Optics · 自由光路实验 · Chris’s Utopia</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
+<script>
+try {
+ const root=document.documentElement, key='caie.9702.22.';
+ root.classList.toggle('dark',localStorage.getItem(key+'theme')==='dark');
+ root.classList.toggle('no-zh',localStorage.getItem(key+'zh')==='0');
+} catch {}
+</script>
+<link rel="stylesheet" href="brand.css?v=1">
+<link rel="stylesheet" href="motion.css?v=9">
+<link rel="stylesheet" href="waves.css?v=1">
+<link rel="stylesheet" href="bench.css?v=1">
+<link rel="stylesheet" href="ray-lab.css?v=1">
+<script defer src="site-stats.js?v=10"></script>
+</head>
+<body>
+<a class="skip-link" href="#editor">Skip to editor <span class="zh">进入光路编辑器</span></a>
+<header class="course-bar" data-topic="physics-lab"></header>
+<main class="course-width">
+ <div class="mast">
+  <div>
+   <a class="back" href="index.html#labs-physics-optics">← Optics <span class="zh">光学实验</span></a>
+   <h1>Ray Optics <span class="zh">自由光路实验</span></h1>
+  </div>
+  <a class="crosslink" href="bench.html#lens">Lens measurements <span class="zh">凸透镜测量</span> →</a>
+ </div>
+ <nav class="stations" aria-label="Editable optical scenes · 可编辑光路">
+  <a href="#blank">Blank <span class="zh">自由搭建</span></a>
+  <a href="#periscope">Periscope <span class="zh">潜望镜</span></a>
+  <a href="#reflect">Refraction <span class="zh">反射与折射</span></a>
+  <a href="#internal-reflection">Total internal reflection <span class="zh">全反射</span></a>
+  <a href="#lens-images">Lenses <span class="zh">透镜成像</span></a>
+ </nav>
+ <section id="editor" tabindex="-1" aria-label="Ray Optics Simulation">
+  <div class="bar">
+   <p id="guide" aria-live="polite"></p>
+   <div class="links">
+    <button type="button" id="expand" aria-pressed="false">Expand <span class="zh">放大</span></button>
+    <a id="external" href="https://phydemo.app/ray-optics/simulator/" target="_blank" rel="noopener noreferrer">Open original <span class="zh">打开原始场景</span> ↗</a>
+   </div>
+  </div>
+  <div id="canvas">
+   <div id="loading" role="status">Loading from PhyDemo… <span class="zh">正在连接 PhyDemo…</span></div>
+  </div>
+ </section>
+ <div class="notes">
+  <p>To change the background, open More options → More scene settings → Theme. Choose a contrasting ray colour for a white background.
+   <span class="zh">切换黑白底请打开「更多选项 → 更多场景设置」，点击「主题」旁的当前样式，修改「背景颜色」。白底时建议把「默认光线」调深。</span></p>
+  <p>Save your work in the editor with File → Save. The Lab does not read your scene. Opening the original starts a separate copy.
+   <span class="zh">用编辑器的「文件 → 保存」下载作品。Lab 不读取光路，另开原始场景时不会带上你的修改。</span></p>
+  <p>Requires an internet connection to PhyDemo. If the frame stays blank, open the original above.
+   <span class="zh">需要联网访问 PhyDemo。画布无法加载时，请用上方链接在新窗口打开。</span></p>
+ </div>
+</main>
+<footer class="course-width">
+ <a id="credit" href="https://phydemo.app/ray-optics/about" target="_blank" rel="noopener noreferrer">Ray Optics Simulation · Yi-Ting Tu et al. · Apache 2.0 ↗</a>
+ <a id="source" href="https://phydemo.app/ray-optics/gallery/" target="_blank" rel="noopener noreferrer">Gallery <span class="zh">作品集</span> ↗</a>
+ <a href="privacy.html">Privacy <span class="zh">隐私与统计</span></a>
+</footer>
+<script src="motion.js?v=12"></script>
+<script src="ray-lab.js?v=1"></script>
+</body>
+</html>

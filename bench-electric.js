@@ -1,7 +1,7 @@
 // Two snapshots. The visual instruments and the notebook use the same readings.
 (() => {
  'use strict';
- const mint='#80efd5',gold='#ffca83',white='#ecf7fa';
+ const mint='var(--diagram-mint,#80efd5)',gold='var(--diagram-gold,#ffca83)',white='var(--diagram-ink,#ecf7fa)';
  const label=(x,y,text,size=19,fill=white)=>`<text x="${x}" y="${y}" font-size="${size}" fill="${fill}">${text}</text>`;
  const series=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
  const dot=(x,y,r,color)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`;
@@ -14,7 +14,7 @@
   return {i:i.toFixed(4),v:(i*r).toFixed(4),r:r.toFixed(3)}
  }
  function digitalMeter(x,y,symbol,value){
-  return `<g transform="translate(${x} ${y})">
+  return `<g class="dial" transform="translate(${x} ${y})">
    <rect x="-92" y="-27" width="184" height="54" rx="12" fill="#244c5d" stroke="#67919d" stroke-width="2"/>
    <rect x="-39" y="-19" width="122" height="38" rx="6" fill="#061b27"/>
    <circle cx="-65" r="16" fill="#102e3a" stroke="#c4dce0" stroke-width="2"/>
@@ -39,10 +39,10 @@
     </linearGradient>
    </defs>
    <g fill="none" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
-    <path stroke="#94c7d2" d="M70 158V52H139M153 52${meters?'H180M218 52':''}H590V122H${x}V155"/>
-    <path stroke="#8db8d1" d="M70 122H40Q27 122 27 135V294Q27 307 40 307H620Q633 307 633 294V135Q633 122 620 122H590"/>
+    <path stroke="var(--diagram-steel,#94c7d2)" d="M70 158V52H139M153 52${meters?'H180M218 52':''}H590V122H${x}V155"/>
+    <path stroke="var(--diagram-steel,#8db8d1)" d="M70 122H40Q27 122 27 135V294Q27 307 40 307H620Q633 307 633 294V135Q633 122 620 122H590"/>
     <path stroke="${white}" d="M139 29V75M153 40V64"/>
-    <rect x="231" y="39" width="102" height="26" rx="2" stroke="${white}" fill="#183c48"/>
+    <rect x="231" y="39" width="102" height="26" rx="2" stroke="${white}" fill="var(--diagram-edge,#183c48)"/>
    </g>
    ${label(118,45,'+',22,gold)}${label(meters?166:174,45,'−',22)}${contact}
    ${label(146,102,'1.50 V')}${label(282,102,'5.0 Ω')}
@@ -57,7 +57,7 @@
     ${dot(0,-30,4,mint)}${dot(0,0,5,mint)}
    </g>
    <rect x="46" y="184" width="568" height="51" rx="6" fill="#24475a" stroke="#7394a0"/>
-   ${scale}
+   <g class="dial">${scale}</g>
    <path d="M${x} 165V203" stroke="${mint}" stroke-width="2" stroke-dasharray="4 3"/>
    <path d="M70 244v12m0 -6H${x}m0 -6v12" stroke="${gold}" stroke-width="2"/>
    ${label((x+70)/2,273,s.length+' cm',20,gold)}
@@ -111,13 +111,13 @@
     </linearGradient>
    </defs>
    ${label(56,24,'x / cm',18)}
-   <path d="M106 39H554M546 32l8 7 -8 7" stroke="#99bcc5" stroke-width="2" fill="none"/>
+   <path d="M106 39H554M546 32l8 7 -8 7" stroke="var(--diagram-steel,#99bcc5)" stroke-width="2" fill="none"/>
    ${series(7,j=>label(135+j*65,24,(j-3)*5,18))}
-   ${series(31,j=>`<path d="M${135+j*13} 39v-${j%5?4:9}" stroke="#99bcc5" stroke-width="2"/>`)}
+   ${series(31,j=>`<path d="M${135+j*13} 39v-${j%5?4:9}" stroke="var(--diagram-steel,#99bcc5)" stroke-width="2"/>`)}
    <path d="M330 42V207" stroke="#b5c9d2" stroke-width="1.5" stroke-dasharray="4 6"/>
    <path d="M${x} 39l-7 10h14Z" fill="${mint}"/>
    ${arrow?`<path d="M${x} 65h${arrow}m${-Math.sign(arrow)*10} -8l${Math.sign(arrow)*10} 8 ${-Math.sign(arrow)*10} 8" fill="none" stroke="${mint}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`:label(x,75,'v = 0',20,mint)}
-   <path d="M24 146H636" stroke="#93aebb" stroke-width="1.5" stroke-dasharray="6 7"/>
+   <path d="M24 146H636" stroke="var(--diagram-steel,#93aebb)" stroke-width="1.5" stroke-dasharray="6 7"/>
    <g fill="none" stroke-linecap="round">
     <path d="M274 204C155 204 113 298 216 298" stroke="#95c9f8" stroke-width="4"/>
     <path d="M386 204C505 204 547 298 444 298" stroke="#ff997f" stroke-width="4"/>
@@ -130,7 +130,7 @@
     <path d="M0 -23V23" stroke="#e5e6df" stroke-width="2"/>
    </g>
    <g fill="none" stroke-linecap="round">${winding(false)}</g>
-   <g stroke="#0c2636" stroke-width="4" paint-order="stroke" font-weight="800">
+   <g class="dial" stroke="#0c2636" stroke-width="4" paint-order="stroke" font-weight="800">
     ${label(x-58,154,left,24)}${label(x+58,154,right,24)}
    </g>
    ${galvanometer(current)}

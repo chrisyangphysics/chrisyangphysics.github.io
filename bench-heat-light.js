@@ -1,7 +1,7 @@
 // Electrical heating and thin lenses · Cambridge IGCSE Physics 0625
 (() => {
  'use strict';
- const mint = '#80efd5', gold = '#ffca83', white = '#e6f7fc';
+ const mint = 'var(--diagram-mint,#80efd5)', gold = 'var(--diagram-gold,#ffca83)', white = 'var(--diagram-ink,#e6f7fc)';
  const samples = [
   {symbol:'Al', c:900, colour:'#d3e5ee'},
   {symbol:'Cu', c:390, colour:'#ffac81'},
@@ -50,7 +50,7 @@
     <rect x="24" y="112" width="170" height="166" rx="15" fill="#426174" stroke="#a6c8d7"/>
     <rect x="31" y="118" width="156" height="153" rx="11" fill="#2c4859"/>
     <rect x="44" y="132" width="130" height="76" rx="7" fill="#091f29" stroke="#6c8995"/>
-    <g fill="${mint}" font-size="24" text-anchor="end">
+    <g class="dial" fill="${mint}" font-size="24" text-anchor="end">
      <text x="158" y="162">${s.power} W</text><text x="158" y="193">${s.time} s</text>
     </g>
     <g stroke="#102b38" stroke-width="5">
@@ -77,13 +77,13 @@
     ${!s.loss ? '<path d="M248 139V291Q248 301 258 301H476Q487 301 487 291V139" fill="none" stroke="url(#bhWrap)" stroke-width="14"/>' :
      on ? [0,1,2].map(i=>`<path transform="translate(490 ${190+37*i})" d="M0 0q5 -6 10 0t10 0h11m-7 -6 7 6 -7 6" fill="none" stroke="${gold}" stroke-width="3"/>`).join('') : ''}
     <text x="367" y="337" text-anchor="middle">${s.mass.toFixed(1)} kg</text>
-    <rect x="529" y="20" width="113" height="281" rx="18" fill="#112f3e" stroke="#6993a8"/>
+    <g class="dial" fill="${white}"><rect x="529" y="20" width="113" height="281" rx="18" fill="#112f3e" stroke="#6993a8"/>
     <rect x="536" y="30" width="99" height="40" rx="9" fill="#061d29"/>
     <text x="585" y="57" fill="${mint}" text-anchor="middle" font-size="19">${temperature.toFixed(2)} °C</text>
     <path d="M555 263V84" stroke="#aac9d4" stroke-width="14"/>
     <circle cx="555" cy="269" r="14" fill="#ff856b" stroke="#aac9d4" stroke-width="3"/>
     <path d="M555 262V${line(temperature)}" stroke="#ff856b" stroke-width="8" stroke-linecap="butt"/>
-    ${scale}
+    ${scale}</g>
    </g>`;
  }
 
@@ -115,7 +115,7 @@
   const points = [-2,-1,1,2].map(n=>{
    const x = centre + n*focus;
    return `<circle cx="${x}" cy="${axis}" r="4" fill="${white}"/>
-    <text x="${x}" y="${axis+(n<0?29:-17)}" stroke="#0d2b3d" stroke-width="4" paint-order="stroke">${Math.abs(n)===2?'2F':'F'}</text>`;
+    <text x="${x}" y="${axis+(n<0?29:-17)}" stroke="var(--diagram-edge,#0d2b3d)" stroke-width="4" paint-order="stroke">${Math.abs(n)===2?'2F':'F'}</text>`;
   }).join('');
   // Both rays continue after a real image. Their backward extensions locate a virtual image.
   const far = 650 - centre;
@@ -136,10 +136,10 @@
     <text x="20" y="28" fill="${mint}">Object <tspan class="zh">物 </tspan>4 cm</text>
     <text x="218" y="28" fill="${gold}">Image <tspan class="zh">像</tspan></text>
     <text x="640" y="28" text-anchor="end">${status[0]} <tspan class="zh">${status[1]}</tspan></text>
-    <path d="M10 ${axis}H650" stroke="#accbdb" stroke-width="1.5" stroke-dasharray="10 5"/>
-    <path d="M${centre} 51q-32 119 0 238q32 -119 0 -238Z" stroke="#a2eaff" stroke-width="2" fill="url(#blGlass)"/>
-    <path d="M${centre} 51V289" stroke="#bbf1ff" stroke-dasharray="5 4" opacity=".75"/>
-    <g clip-path="url(#blFrame)" fill="none" stroke-width="2.4" stroke="#ffe39d">
+    <path d="M10 ${axis}H650" stroke="var(--diagram-steel,#accbdb)" stroke-width="1.5" stroke-dasharray="10 5"/>
+    <path d="M${centre} 51q-32 119 0 238q32 -119 0 -238Z" stroke="var(--diagram-steel,#a2eaff)" stroke-width="2" fill="url(#blGlass)"/>
+    <path d="M${centre} 51V289" stroke="var(--diagram-steel,#bbf1ff)" stroke-dasharray="5 4" opacity=".75"/>
+    <g clip-path="url(#blFrame)" fill="none" stroke-width="2.4" stroke="var(--diagram-gold,#ffe39d)">
      <path d="M${object} ${top}H${centre}L650 ${rayY}M${object} ${top}L650 ${straightY}"/>
      ${direction(height/focus,top)}
      ${direction(height/(u*scale),axis)}

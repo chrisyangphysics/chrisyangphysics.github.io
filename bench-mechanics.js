@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const mint = '#80efd5', amber = '#ffca83', white = '#edf9fe', steel = '#9ebac7';
+  const mint = 'var(--diagram-mint,#80efd5)', amber = 'var(--diagram-gold,#ffca83)', white = 'var(--diagram-ink,#edf9fe)', steel = 'var(--diagram-steel,#9ebac7)';
   const repeat = (count, make) => Array.from({length: count}, (_, i) => make(i)).join('');
   const label = (x, y, text, color = white, size = 19) =>
     `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" fill="${color}">${text}</text>`;
