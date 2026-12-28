@@ -65,7 +65,7 @@ for(const [key,[en,zh,url,tags]] of Object.entries(physicsTopics)){
 register(1)('lessons','Photon energy & momentum','光子能量与动量','quantum.html#photon','','photon planck 普朗克',true);
 const physicsLabs=[
  ['Circuit Lab · Kirchhoff’s laws','交直流电路与基尔霍夫定律','circuits.html','Kirchhoff KVL KCL circuit lab builder DC AC CRO oscilloscope sinusoidal capacitor inductor rectification 自由搭建电路 交流电源 电容 电感 示波器 时基 整流 正弦波 有效值 wire junction loop electrode cell potential divider CIE simulation 仿真 搭电路 组装电路 组建电路 电学实验室 直流 基尔霍夫 基尔霍夫定律 基尔荷夫 基尔霍夫第二定律 滑动变阻器 电压表 电流表 电桥 热敏电阻 光敏电阻 电位器 二极管 电阻 传感器 接线 串并联 节点 回路 实验台','electricity',['ig','as','a2']],
- ['AC & CRO','交流电与双通道示波器','circuits.html#ac','oscilloscope time base RMS phase AC supply RC RL diode peak-to-peak 交流电源 相位差 时基 峰峰值 有效值 半波整流 正弦波','electricity',['ig','as','a2']],
+ ['AC & CRO','交流电与双通道示波器','circuits.html#ac','oscilloscope time base RMS phase AC supply RC RL diode peak-to-peak 交流电源 相位差 时基 峰峰值 有效值 半波整流 全波整流 桥式整流 bridge full wave rectifier 正弦波','electricity',['ig','as','a2']],
  ['CircuitJS · Advanced','进阶电路与暂态 · 联网','circuits.html#circuitjs','Circuit JS Falstad AC DC 仿真 搭电路 transformer oscilloscope CRO RLC capacitor inductor signal generator 搭建电路 交流电 自由接线 信号发生器 变压器 电容 电感','electricity',['ig','as','a2']],
  ['Ray Optics','自由光路实验 · 联网','ray-lab.html','geometric optics simulation PhyDemo ray lab lens refraction reflection mirror prism glass 自由搭建 光路 光具座 光线 光学 全反射 折射 透镜 潜望镜 仿真','optics',['ig','as']],
  ['Spring extension','弹簧伸长与胡克定律','bench.html#spring','1.5.1 load force constant Hooke elastic limit proportionality 载荷 伸长量 比例限度 劲度系数','mechanics',['ig','as']],

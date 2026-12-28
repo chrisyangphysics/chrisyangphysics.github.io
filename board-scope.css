@@ -9,15 +9,19 @@
 #views button{gap:4px;padding:6px;font-size:14px}
 #localLab.hasScope #inspector{margin-bottom:8px;padding-bottom:8px;min-height:0}
 #localLab.hasScope #inspector:has(#param-phase){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
-#localLab.hasScope #inspector:has(#param-phase)>:not(.parameter){grid-column:1/-1}
+#localLab.hasScope #inspector:has(#param-phase)>:not(.adjustment){grid-column:1/-1}
+#tuneHeader:not([hidden]){display:flex;align-items:center;gap:9px;color:var(--accent);font-weight:600;white-space:nowrap;margin-bottom:8px}
+#tuneHeader select{flex:1;width:100%;font-weight:500}
+#localLab #tuneHeader:not([hidden]) + #inspector:has(.adjustment,#toggleSwitch) .selectedTitle{display:none}
+#inspector .adjustment{min-width:0}
 #localLab.hasScope #inspector:has(#param-phase) .parameter{display:grid;grid-template-columns:1fr auto;gap:3px;margin:0;font-size:13px}
 #localLab.hasScope #inspector:has(#param-phase) .parameter span{grid-column:1/-1}
 #localLab.hasScope #inspector:has(#param-phase) input{min-height:32px;padding:2px 6px}
-#localLab.hasScope #inspector:has(#param-phase) input[type=range]{grid-row:4;height:22px;min-height:22px}
+#localLab.hasScope #inspector:has(#param-phase) input[type=range]{height:28px;min-height:28px;padding:0}
 #localLab.hasScope #inspector:has(#param-phase) :is(.controlsRow,.live,.switchSource,p){margin-top:0}
-#localLab.hasScope #inspector:has(#param-phase) .switchSource{grid-row:5}
-#localLab.hasScope #inspector:has(#param-phase) .controlsRow{grid-column:2;grid-row:6}
-#localLab.hasScope #inspector:has(#param-phase) .live{grid-column:1;grid-row:6;font-size:12px}
+#localLab.hasScope #inspector:has(#param-phase) .switchSource{grid-row:4}
+#localLab.hasScope #inspector:has(#param-phase) .controlsRow{grid-column:2;grid-row:5}
+#localLab.hasScope #inspector:has(#param-phase) .live{grid-column:1;grid-row:5;font-size:12px}
 #localLab.hasScope #inspector:has(#param-phase) p{font-size:12px}
 #scopePanel{--ch1:#00766b;--ch2:#ae4b08;color:var(--ink);font:14px var(--course-font);min-width:0}
 .dark #scopePanel{--ch1:#76ffdb;--ch2:#ffc780}
@@ -46,7 +50,11 @@
 #scopeHelp{font-size:13px;margin-top:8px;line-height:1.45;color:var(--muted)}
 #scopeDialog{background:var(--surface);color:var(--ink);padding:20px;width:min(94vw,1140px);max-height:95dvh;border-radius:15px;border:1px solid var(--line);overflow:auto}
 #scopeDialog::backdrop{background:#02121ed1}
-#scopeDialog .scopeContent{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,32%);gap:22px;align-items:center}
+#scopeDialog #scopePanel{display:flex;flex-direction:column;height:min(736px,95dvh - 44px)}
+#scopeDialog .scopeContent{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,32%);grid-template-rows:minmax(0,1fr);min-height:0;gap:22px;align-items:center}
+#scopeDialog .screen{min-width:0;width:100%;max-width:calc((95dvh - 155px)*1.25);margin-inline:auto}
+#scopeDialog .scopeSide{align-self:stretch;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-inline:2px 6px}
+#localLab #scopeDialog #inspector :is(.selectedTitle,.controlsRow,.switchSource,.instruction,.live){display:none}
 #scopeDialog .scopeContent .shift{grid-column:1/-1;display:flex;gap:12px;align-items:center;justify-content:space-between;margin:4px 0}
 #scopeDialog .shift input{flex:1;height:30px;min-width:60px}
 #scopeDialog .scopeHead{margin-bottom:14px}
@@ -54,7 +62,10 @@
 #scopeDialog #scopeValues{font-size:16px;padding:12px}
 #scopeDialog .scopeChannel{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
 #scopeDialog #scopeHelp{font-size:15px}
+#localLab.zoomed #viewport{align-items:safe center}
 @media(min-width:966px){
+ #localLab.zoomed:not(.projecting) #viewport{height:clamp(300px,60dvh,720px);flex:none}
+ #localLab.zoomed:not(.projecting) #instruments{max-height:calc(60dvh + 110px);overflow:auto;scrollbar-width:thin}
  #localLab.hasScope:not(.projecting) .desk{grid-template-columns:clamp(176px,15vw,230px) minmax(0,1fr) clamp(295px,25vw,390px)}
  #localLab.hasScope #instruments{max-height:max(675px,74vh);overflow:auto;scrollbar-width:thin}
  #localLab.hasScope.projecting .desk{grid-template-columns:minmax(0,1fr) minmax(320px,28%)}
@@ -63,13 +74,28 @@
  #localLab.hasScope.projecting #instruments{max-height:calc(100dvh - 118px)}
 }
 @media(max-width:965px){
+ #localLab.zoomed #viewport{height:clamp(180px,36dvh,460px);display:grid;flex:none}
+ #localLab.zoomed #instruments{display:block}
  #localLab.hasScope #instruments{display:block}
  #scopePanel{max-width:500px;margin-inline:auto}
  #scopeDialog #scopePanel{max-width:none}
  #views{max-width:500px;margin-inline:auto}
 }
+@media(min-width:670px) and (max-width:965px) and (orientation:landscape){
+ #localLab:is(.zoomed,.projecting) .desk{grid-template-columns:minmax(0,1fr) 276px;min-height:0}
+ #localLab.zoomed #partsPanel{grid-column:1/-1}
+ #localLab:is(.zoomed,.projecting) #viewport{height:max(180px,100dvh - 174px);display:grid;flex:none}
+ #localLab:is(.zoomed,.projecting) #instruments{display:block;max-height:max(340px,100dvh - 10px);overflow:auto;scrollbar-width:thin}
+ #localLab:is(.zoomed,.projecting) :is(.drawHead,#drawFoot){padding:5px 8px;gap:4px}
+}
+@media(max-width:790px) and (orientation:portrait),(max-width:639px){
+ #scopeDialog #scopePanel{height:calc(95dvh - 28px)}
+ #scopeDialog .scopeContent{display:flex;flex-direction:column;align-items:stretch;gap:4px}
+ #scopeDialog .screen{max-width:min(100%,45dvh);flex:none}
+ #scopeDialog .scopeSide{width:100%;flex:1 1 auto}
+ #scopeDialog .scopeHead{margin-bottom:6px}
+}
 @media(max-width:790px){
- #scopeDialog .scopeContent{grid-template-columns:minmax(0,1fr);gap:4px}
  #scopeDialog{padding:12px}
  #phaseRow{gap:8px;padding:6px 9px}
  #phaseTime{min-width:unset;font-size:13px}

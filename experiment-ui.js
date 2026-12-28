@@ -16,13 +16,40 @@ const experimentUI=(()=>{
  $('theme').onclick=()=>toggle('dark','theme','dark','light');
  $('lang').onclick=()=>toggle('no-zh','zh','0','1');
  preferences();
- // Move the live SVG, keeping one set of gradients, labels and timer elements.
+ // Use the same live controls in both views, including manual entries and
+ // any running timer. Placeholders restore the original order on close.
  const drawing=$('diagram'),home=drawing.parentElement,viewer=document.createElement('dialog');
+ const panel=home.parentElement.querySelector('.panel'),moves=[];
  viewer.className='magnifier';
  viewer.setAttribute('aria-labelledby','zoomTitle');
- viewer.innerHTML='<div class="inline"><b id="zoomTitle"></b><button autofocus>'+pair(['Close','关闭'])+' ×</button></div>'+
-  '<div class="zoomScene" tabindex="0"></div>';
+ viewer.innerHTML=`<div class="zoomHead">
+    <b id="zoomTitle"></b>
+    <div id="zoomActions">
+     <button id="zoomFit" aria-pressed="false">${pair(['Fit','适应'])}</button>
+     <button id="zoomToggle" aria-controls="zoomPanel" aria-expanded="true">${pair(['Controls','参数'])}</button>
+     <button id="zoomClose" autofocus>${pair(['Close','关闭'])} ×</button>
+    </div>
+   </div>
+   <div class="zoomBody">
+    <div class="zoomStage"><div class="zoomScene" tabindex="0"></div><div id="zoomMeasure"></div></div>
+    <div id="zoomPanel"><div class="zoomTools"><strong>${pair(['Controls','实验参数'])}</strong></div></div>
+   </div>`;
  document.body.append(viewer);
+ const scene=viewer.querySelector('.zoomScene'),side=$('zoomPanel');
+ function lift(el,target){
+  const mark=document.createComment('Expanded experiment');
+  el.before(mark);moves.push([mark,el]);target.append(el)
+ }
+ function expandControls(on){
+  side.hidden=!on;
+  $('zoomToggle').setAttribute('aria-expanded',on)
+ }
+ $('zoomToggle').onclick=()=>expandControls(side.hidden);
+ $('zoomFit').onclick=()=>{
+  const fit=scene.classList.toggle('fitScene');
+  $('zoomFit').setAttribute('aria-pressed',fit);
+  $('zoomFit').innerHTML=pair(fit?['Zoom','放大']:['Fit','适应'])
+ };
  const zoom=document.createElement('button');
  zoom.setAttribute('aria-label','Enlarge apparatus · 放大装置');
  zoom.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M7 10h6m-3-3v6m5 2 6 6"/></svg>';
@@ -31,22 +58,29 @@ const experimentUI=(()=>{
  zoom.className='magnify';
  zoom.onclick=()=>{
   $('zoomTitle').innerHTML=$('sceneTitle').innerHTML;
-  viewer.lastElementChild.append(drawing);
-  if($('take'))viewer.querySelector('.inline').insertBefore($('take'),viewer.querySelector('button'));
-  viewer.showModal();
-  viewer.lastElementChild.scrollTo(0,0)
+  if(viewer.open||moves.length)return;
+  lift(drawing,scene);
+  lift($('meters'),$('zoomMeasure'));
+  lift(panel,side);
+  lift(home.querySelector('.labBackground'),$('zoomActions'));
+  lift($('reset'),viewer.querySelector('.zoomTools'));
+  if($('take'))lift($('take'),$('zoomMeasure'));
+  expandControls(true);viewer.showModal();
+  scene.scrollTo(0,0);side.scrollTo(0,0)
  };
- viewer.querySelector('button').onclick=()=>viewer.close();
+ $('zoomClose').onclick=()=>viewer.close();
+ let jumpTo=null;
  viewer.onclose=()=>{
-  if($('take'))home.insertBefore($('take'),$('meters'));
-  home.insertBefore(drawing,$('take')||$('meters'))
+  for(const [mark,el] of moves.splice(0))mark.replaceWith(el);
+  if(jumpTo){goTo(jumpTo);jumpTo=null}
  };
  addEventListener('hashchange',()=>{if(viewer.open)viewer.close()});
  // The skip link and the notebook must not change the current experiment hash.
+ function goTo(el){el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView()}
  document.querySelectorAll('.skip-link,#jump').forEach(link=>link.onclick=e=>{
   e.preventDefault();
   const el=$(link.hash.slice(1));
-  el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView()
+  if(viewer.open){jumpTo=el;viewer.close()}else goTo(el)
  });
  function fill(el){
   el.style.setProperty('--fill',100*(+el.value-el.min)/(el.max-el.min)+'%')

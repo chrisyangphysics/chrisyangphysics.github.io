@@ -68,7 +68,7 @@
  const find=id=>circuit.parts.find(p=>p.id===id);
  const snapshot=()=>JSON.stringify(circuit);
  function store(){
-  if(location.hash==='#ac'&&circuit.key!=='ac')window.history.replaceState(null,'','#dc');
+  if(lessonKey())window.history.replaceState(null,'','#dc');
   try{localStorage.setItem(storage,snapshot());canStore=true}catch{canStore=false}
  }
  function resetSelection(){
@@ -83,14 +83,17 @@
  }
  function previous(from,to){
   if(!from.length)return;
+  const key=circuit.key;
   to.push(snapshot());circuit=JSON.parse(from.pop());resetSelection();index=0;
-  stopCycle();boardScope.reset();store();solve()
+  stopCycle();
+  if(key!==circuit.key)boardScope.reset();
+  store();solve()
  }
  function loadDrawing(data){
   const old=snapshot();
   circuit=data;resetSelection();index=0;
   stopCycle();angle=90;scopeView=true;boardScope.reset();
-  law=['series','divider','sensor','led','internal','ac','rc','rl','halfwave'].includes(data.key)?'kvl':'kcl';
+  law=['series','divider','sensor','led','internal','ac','rc','rl','halfwave','fullwave'].includes(data.key)?'kvl':'kcl';
   adjustZoom(1);commit(old)
  }
  function text(){
@@ -125,7 +128,10 @@
  $('theme').onclick=()=>toggle('dark','theme','dark','light');
  function mode(){
   const online=location.hash==='#circuitjs';
-  if(online){stopCycle();lab.classList.remove('projecting')}
+  if(online){
+   stopCycle();lab.classList.remove('projecting');
+   if($('scopeDialog').open)$('scopeDialog').close()
+  }
   lab.hidden=online;$('advanced').hidden=!online;
   document.querySelectorAll('#modes a').forEach(a=>{
    if(a.hash===(online?'#circuitjs':'#dc'))a.setAttribute('aria-current','page');
@@ -305,8 +311,48 @@
   if(signals.frequency)values.unshift(lang('Now','瞬时'));
   box.innerHTML=show&&p.type!=='junction'?values.map(v=>`<span>${v}</span>`).join(''):''
  }
+ const editable=()=>circuit.parts.filter(p=>p.value!==undefined||p.type==='switch');
+ const tuning=()=>$('scopeDialog').open||lab.classList.contains('projecting')||zoom>1;
+ function showControls(){
+  const header=$('tuneHeader'),select=$('tunePart');
+  const candidates=editable();
+  header.hidden=!tuning()||!candidates.length||($('scopeDialog').open&&!show);
+  if(header.hidden)return;
+  select.replaceChildren(new Option(lang('Choose a part','选择元件'),''));
+  for(const p of candidates)select.add(new Option(p.id+' · '+lang(...spec[p.type]),p.id));
+  select.value=candidates.some(p=>p.id===pick)?pick:''
+ }
+ $('tunePart').onchange=e=>{
+  choose(e.target.value||null);
+  if(!$('scopeDialog').open&&zoom>1&&pick)centrePart(find(pick))
+ };
+ // Move the live parameter editor, keeping one set of fields and handlers.
+ let beforeScope;
+ function selectForScope(){
+  const options=editable();
+  const active=options.find(p=>p.id===pick)||options.find(p=>p.type==='ac')||options[0];
+  choose(show&&active?active.id:null)
+ }
+ function scopeEditor(expanded){
+  if(expanded){
+   beforeScope={circuit,pick,wire,first,scroll:$('instruments').scrollTop};
+   stopCycle();$('scopeTuning').append($('tuner'));
+   selectForScope()
+  }else{
+   $('instruments').prepend($('tuner'));
+   if(beforeScope?.circuit===circuit){
+    ({pick,wire,first}=beforeScope);
+    if(!show&&find(pick)?.type==='ac')resetSelection();
+    inspector();draw();hint();$('instruments').scrollTop=beforeScope.scroll
+   }
+   beforeScope=null
+  }
+ }
+ boardScope.onExpand=scopeEditor;
  function inspector(){
   const box=$('inspector'),p=find(pick);
+  showControls();
+  if($('scopeDialog').open&&!show){box.innerHTML='';return}
   $('instruments').scrollTop=0;
   if(wire>=0){
    const [a,b]=circuit.wires[wire];
@@ -326,15 +372,18 @@
   function scaleSlider(slider,k){
    const [min,max]=limits(p.type,k),v=p[k];
    slider.min=min;
-   slider.max=k==='ratio'?1:Math.min(max,Math.max(.01,Math.pow(10,Math.ceil(Math.log10(v*1.5||10)))));
+   slider.max=k==='ratio'?1:Math.min(max,Math.max(min*10,Math.pow(10,Math.ceil(Math.log10(v*1.5||10)))));
+   if(k==='phase'){slider.max=max;if(Number.isInteger(v))slider.step=1}
+   if(k==='value'&&tuning())slider.max=Math.min(max,v?+(2*v).toPrecision(6):10);
    if(k==='frequency'){slider.min=1;slider.step=1;slider.max=Math.max(100,slider.max);if(v%1!==0){slider.step='any';slider.min=min}}
    slider.value=v;fill(slider)
   }
   function field(k,name,u,slider){
    const factor=k==='value'?(unit==='F'?1e6:unit==='H'?1e3:1):1;
    const [min,max]=limits(p.type,k),v=+(p[k]*factor).toPrecision(12);
-   fields+=`<label class="parameter"><span>${name}</span><input id="param-${k}" type="number" data-factor="${factor}" min="${min*factor}" max="${max*factor}" value="${v}" step="any">${u}</label>`;
-   if(slider)fields+=`<input aria-label="${name}" type="range" data-param="${k}" step="any">`
+   fields+=`<div class="adjustment"><label class="parameter"><span>${name}</span><input id="param-${k}" type="number" data-factor="${factor}" min="${min*factor}" max="${max*factor}" value="${v}" step="any">${u}</label>`;
+   if(slider||tuning()&&['value','phase'].includes(k))fields+=`<input aria-label="${name}" type="range" data-param="${k}" step="any">`;
+   fields+='</div>'
   }
   if(unit){
    const name=p.type==='ac'?lang('RMS','有效值'):unit==='F'?lang('Capacitance','电容'):unit==='H'?lang('Inductance','电感'):
@@ -412,8 +461,10 @@
    scaleSlider(slider,k);
    slider.oninput=()=>{
     before??=snapshot();
-    setField(k,range(+(+slider.value).toPrecision(3),...limits(p.type,k)));
-    $('param-'+k).value=p[k];fill(slider);solve(false)
+    const next=slider.step==='1'?+slider.value:+Number(slider.value).toPrecision(3);
+    setField(k,range(next,...limits(p.type,k)));
+    const field=$('param-'+k);
+    field.value=+(p[k]*Number(field.dataset.factor)).toPrecision(12);fill(slider);solve(false)
    };
    slider.onchange=()=>{commit(before??snapshot(),false);before=null}
   }
@@ -574,13 +625,26 @@
   if(keys.includes(type))add(type,xy(e))
  };
 
+ function centrePart(p){
+  const view=$('viewport'),box=view.getBoundingClientRect();
+  const pt=new DOMPoint(p.x,p.y).matrixTransform(paper.getScreenCTM());
+  view.scrollBy(pt.x-box.left-box.width/2,pt.y-box.top-box.height/2);
+  if(box.top<0&&matchMedia('(max-width:965px)').matches)view.scrollIntoView({block:'start',behavior:'instant'})
+ }
  function adjustZoom(z){
+  const wasZoomed=zoom>1;
   zoom=range(z,1,3.5);
+  lab.classList.toggle('zoomed',zoom>1);
   paper.style.setProperty('--magnification',zoom);
   paper.style.width=zoom*100+'%';
   $('fit').textContent=Math.round(zoom*100)+'%';
   $('fit').title=lang('Fit to view','适应画布');
-  $('zoomOut').disabled=zoom===1;$('zoomIn').disabled=zoom===3.5
+  $('zoomOut').disabled=zoom===1;$('zoomIn').disabled=zoom===3.5;
+  if(solution){
+   if(wasZoomed!==(zoom>1))inspector();
+   if(zoom>1)centrePart(find(pick)||{x:420,y:280});
+   else $('viewport').scrollTo(0,0)
+  }
  }
  $('zoomOut').onclick=()=>adjustZoom(zoom-.5);
  $('zoomIn').onclick=()=>adjustZoom(zoom+.5);
@@ -600,12 +664,13 @@
  $('reveal').onclick=()=>{
   show=!show;
   if(!show&&find(pick)?.type==='ac')resetSelection();
-  solve()
+  solve();
+  if(show&&$('scopeDialog').open&&!pick)selectForScope()
  };
  $('direction').onclick=()=>{arrows=!arrows;draw()};
  $('help').onclick=()=>$('guide').showModal();
  $('project').onclick=()=>{
-  lab.classList.toggle('projecting');lab.scrollTop=0;text();adjustZoom(1)
+  lab.classList.toggle('projecting');lab.scrollTop=0;text();adjustZoom(zoom);inspector()
  };
  $('more').onclick=()=>{
   const on=$('palette').classList.toggle('expanded');
@@ -649,12 +714,16 @@
  });
  // The lesson link opens a temporary example without replacing the saved
  // drawing. Undo returns to that drawing. The first edit saves normally.
- function acExample(){
-  if(location.hash!=='#ac')return;
-  if(circuit.key==='ac'&&circuit.parts.some(p=>p.type==='ac')){law='kvl';scopeView=true;return}
+ function lessonKey(){return ['#ac','#halfwave','#fullwave'].includes(location.hash)?location.hash.slice(1):''}
+ function openLesson(){
+  const key=lessonKey();
+  if(!key)return;
+  if($('scopeDialog').open)$('scopeDialog').close();
+  stopCycle();
+  if(circuit.key===key&&circuit.parts.some(p=>p.type==='ac')){law='kvl';scopeView=true;return}
   history.push(snapshot());future.length=0;resetSelection();boardScope.reset();
-  circuit=example('ac');scopeView=true;law='kvl';index=0;angle=90
+  circuit=example(key);scopeView=true;law='kvl';index=0;angle=90
  }
- addEventListener('hashchange',()=>{if(location.hash==='#ac'){acExample();solve()}});
- acExample();text();adjustZoom(1);solve();mode()
+ addEventListener('hashchange',()=>{if(lessonKey()){openLesson();solve()}});
+ openLesson();text();adjustZoom(1);solve();mode()
 })();

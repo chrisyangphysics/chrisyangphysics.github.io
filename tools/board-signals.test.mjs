@@ -67,10 +67,37 @@ test('signed instantaneous currents at the tap of a loaded divider',()=>{
 });
 test('half-wave rectifier passes the forward half only and warns for smoothing',()=>{
  const sheet=board.example('halfwave'),m=from(sheet);
+ assert.equal(m.traces.Y1.v.repeats,1);assert.equal(m.traces.Y2.v.repeats,1);
  close(m.traces.Y2.v.at(.25),(6*Math.SQRT2-.7)*100/110);
  close(m.traces.Y2.v.at(.75),0);close(m.traces.Y2.v.min,0);conservation(m);
+ const reverse=sheet.wires.map(w=>w.map(t=>t==='D1:0'?'D1:1':t==='D1:1'?'D1:0':t));
+ const inverted=from({...sheet,wires:reverse}).traces.Y2.v;
+ close(inverted.max,0);close(inverted.at(.75),-m.traces.Y2.v.max);
  sheet.parts.push(element('capacitor','C1',.0001));sheet.wires.push(...wire('Y2','C1'));
  assert.equal(from(sheet).at(0).error,'nonlinear')
+});
+test('a full-wave bridge alternates pairs of diodes and keeps the load polarity',()=>{
+ const sheet=board.example('fullwave'),m=from(sheet),r=m.traces;
+ conservation(m);
+ close(m.frequency*r.Y1.v.repeats,50);close(m.frequency*r.Y2.v.repeats,100);
+ const current=(6*Math.SQRT2-2*.7)/(100+2*10);
+ for(const [t,pair] of [[.25,['D1','D4']],[.75,['D2','D3']]]){
+  const {readings}=m.at(t);
+  for(const id of ['D1','D2','D3','D4'])close(readings[id].i,pair.includes(id)?current:0);
+  close(readings.R1.i,current);close(r.Y2.v.at(t),current*100)
+ }
+ close(r.Y2.v.at(0),0);close(r.Y2.v.at(.5),0);close(r.Y2.v.min,0);
+ const d=sheet.parts.find(p=>p.id==='D1');
+ d.value=.5;
+ assert.equal(from(sheet).traces.Y2.v.repeats,1);
+ d.value=.7;
+ sheet.parts.find(p=>p.id==='R1').value=50;
+ const peak=(6*Math.SQRT2-1.4)*50/70;
+ close(from(sheet).traces.Y2.v.max,peak);
+ sheet.wires=sheet.wires.filter(w=>!w.includes('D1:0'));
+ const broken=from(sheet);conservation(broken);
+ close(broken.traces.Y2.v.at(.25),0);close(broken.traces.Y2.v.at(.75),peak);
+ assert.equal(broken.traces.Y2.v.repeats,1)
 });
 test('short circuits are detected even at a zero crossing',()=>{
  const sheet=board.example('ac');

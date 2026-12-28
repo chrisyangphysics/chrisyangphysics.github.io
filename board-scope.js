@@ -97,7 +97,8 @@ const boardScope=(()=>{
     lines.push(`<path d="M${points.join('L')}" fill="none" stroke="${color}" stroke-width="3.3" stroke-linejoin="round"/>`)
    }
    const rms=c.ac?s.min===s.max?0:Math.sqrt(Math.max(0,s.rms**2-s.mean**2)):s.rms;
-   labels.push(`<div class="ch${k+1}"><b>${ch}</b> ${fmt(s.max-s.min,'V')} pp · ${fmt(rms,'V')} rms</div>`)
+   const rate=s.repeats?' · '+fmt(signals.frequency*s.repeats,'Hz'):'';
+   labels.push(`<div class="ch${k+1}"><b>${ch}</b> ${fmt(s.max-s.min,'V')} pp · ${fmt(rms,'V')} rms${rate}</div>`)
   });
   if(dense&&channels.some(c=>{const s=channelTrace(c);return s&&s.min!==s.max}))warnings.push(lang('Decrease time/div','请减小每格时间'));
   if(clip)warnings.push(lang('Clipped · increase V/div','波形超出屏幕，请调大每格电压'));
@@ -141,9 +142,10 @@ const boardScope=(()=>{
  svg.onpointerup=e=>{if(start&&end&&Math.hypot(start.x-end.x,start.y-end.y)<4){start=end=null;cursors()}};
  $('scopeSize').onclick=()=>{
   if(pop.open){pop.close();return}
-  pop.append(panel);pop.showModal();controls()
+  pop.append(panel);pop.showModal();boardScope.onExpand(true);controls();
+  pop.scrollTop=0;pop.querySelector('.scopeSide').scrollTop=0
  };
- pop.onclose=()=>{slot.append(panel);controls()};
+ pop.onclose=()=>{boardScope.onExpand(false);slot.append(panel);controls();$('scopeSize').focus({preventScroll:true})};
  function update(circuit,model,show,light){
   parts=circuit.parts;signals=model;reveal=show;white=light;
   const probes=parts.filter(p=>p.type==='cro');
@@ -162,5 +164,5 @@ const boardScope=(()=>{
  function input(id,which){
   channels[which].id=id;auto()
  }
- return {update,reset,input,mark}
+ return {update,reset,input,mark,onExpand:()=>{}}
 })();

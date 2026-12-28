@@ -18,9 +18,9 @@ try {
 <link rel="stylesheet" href="lab-background.css?v=1">
 
 <link rel="stylesheet" href="board.css?v=2">
-<link rel="stylesheet" href="board-scope.css?v=1">
+<link rel="stylesheet" href="board-scope.css?v=2">
 <link rel="stylesheet" href="board-advanced.css?v=1">
-<script defer src="site-stats.js?v=11"></script>
+<script defer src="site-stats.js?v=12"></script>
 </head>
 <body>
 <a class="skip-link" href="#workspace">Skip to bench <span class="zh">进入工作台</span></a>
@@ -83,7 +83,10 @@ try {
      </div>
     </div>
     <aside id="instruments">
-     <div id="inspector"></div>
+     <div id="tuner">
+      <label id="tuneHeader" hidden><span>Adjust <span class="zh">调参</span></span><select id="tunePart"></select></label>
+      <div id="inspector"></div>
+     </div>
      <div id="views" class="lawModes" hidden>
       <button id="showScope">CRO <span class="zh">示波器</span></button>
       <button id="showLaws">KCL / KVL</button>
@@ -98,6 +101,7 @@ try {
          <div id="scopeWarn" role="status"></div>
         </div>
         <div class="scopeSide">
+         <div id="scopeTuning"></div>
          <div id="scopeControls"></div>
          <div id="scopeValues"></div>
          <p id="scopeHelp"></p>
@@ -125,6 +129,8 @@ try {
     <div class="inline"><h2 id="guideTitle">Quick start <span class="zh">课堂操作</span></h2>
      <form method="dialog"><button>Close <span class="zh">关闭</span> ×</button></form></div>
     <ol>
+     <li>In presentation view, when zoomed in, or with the CRO enlarged, use Adjust to edit an off-screen part. The original drawing updates as you work.
+       <span class="zh">投影或放大电路、示波器时，用「调参」选择器材。即使元件在画面外，也可以直接调整参数。</span></li>
      <li>Click a part to add it or drag it onto the grid. Move a part by its body. Select it to rotate, duplicate, adjust or delete.
        <span class="zh">点器材即可添加，也可以拖到画布。拖动元件本体调整位置，选中后可旋转、复制、调参数或删除。</span></li>
      <li>Join two round terminals by tapping each in turn or dragging between them. Branch from a terminal or select a wire and insert a junction. Crossings alone do not connect. Esc cancels a wire.
@@ -141,6 +147,8 @@ try {
        <span class="zh">选「正弦交流 · CRO」或接入交流电源。可调整有效值、频率和初相位，同一张图的交流源共用频率。电表显示总有效值，箭头及基尔霍夫定律按同一时刻的瞬时值显示。慢放时四秒演示一个周期。</span></li>
      <li>Wire a CRO input across two points or select a part in CH1 or CH2. Each ideal, isolated input measures from + to − without drawing current. Adjust V/div and time/div, then drag across the screen to measure. AC coupling subtracts the mean.
        <span class="zh">把 CRO 的两个端子并接在测量点之间，也可为 CH1、CH2 直接选取元件。每路按理想隔离输入计算，测量正端相对负端的电压。调节每格电压和时基，拖动方格量间距。AC 耦合去除直流分量。</span></li>
+     <li>For half-wave rectification, put one diode in series with a resistor and an AC source. For a full-wave bridge, connect the load between the two joined cathodes (+) and the two joined anodes (−). Connect AC across the remaining corners. Compare the supply on CH1 with the load on CH2 using DC coupling.
+       <span class="zh">半波整流用一个二极管与负载电阻、交流电源串联。搭全波整流桥时，把两只二极管带横线的一端接在一起作正极，另两只的阳极相接作负极，负载跨接正负极。剩下的两角各接一个阳极、一个阴极和一个电源端子。CH1 测输入，CH2 测负载，保留 DC 耦合。</span></li>
      <li>RLC uses sinusoidal steady state. Diode circuits with resistive loads are sampled over one cycle. For switching transients and rectifier smoothing, use the separate online CircuitJS editor.
        <span class="zh">含电容和电感的电路按正弦稳态计算，纯电阻负载的整流电路按一个周期采样。开关暂态、整流滤波等可使用联网的 CircuitJS，文件单独保存。</span></li>
     </ol>
@@ -158,11 +166,11 @@ try {
 <script src="motion.js?v=12"></script>
 <script src="lab-background.js?v=1"></script>
 <script src="board-solver.js?v=2"></script>
-<script src="board-signals.js?v=1"></script>
-<script src="board-parts.js?v=2"></script>
+<script src="board-signals.js?v=2"></script>
+<script src="board-parts.js?v=3"></script>
 <script src="board-drawing.js?v=2"></script>
-<script src="board-scope.js?v=1"></script>
+<script src="board-scope.js?v=2"></script>
 <script src="board-advanced.js?v=1"></script>
-<script src="board.js?v=2"></script>
+<script src="board.js?v=3"></script>
 </body>
 </html>

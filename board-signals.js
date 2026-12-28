@@ -16,7 +16,11 @@ const boardSignals=(()=>{
   if(values.some(v=>v==null))return null;
   const n=values.length,mean=values.reduce((a,b)=>a+b,0)/n;
   const min=Math.min(...values),max=Math.max(...values);
-  return {mean,min,max,peak:Math.max(Math.abs(min),Math.abs(max)),phase:null,
+  // A symmetric bridge produces the same voltages in both half-cycles.
+  // Compare the traces so rewiring the bridge changes the CRO reading too.
+  const span=max-min;
+  const repeats=span<1e-10?0:values.slice(0,n/2).every((v,i)=>Math.abs(v-values[i+n/2])<=span*1e-7)?2:1;
+  return {mean,min,max,repeats,peak:Math.max(Math.abs(min),Math.abs(max)),phase:null,
    rms:Math.sqrt(values.reduce((sum,v)=>sum+v*v,0)/n),
    at(t){
     const pos=(t-Math.floor(t))*n,j=Math.floor(pos)%n;

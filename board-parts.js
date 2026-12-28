@@ -76,6 +76,7 @@ const boardParts=(()=>{
   rc:['RC · two channels','RC 移相 · 双通道'],
   rl:['RL · two channels','RL 移相 · 双通道'],
   halfwave:['Half-wave rectifier','半波整流 · 双通道'],
+  fullwave:['Full-wave bridge','全波桥式整流 · 双通道'],
   parallel:['Parallel · KCL','并联分流 · KCL'],
   series:['Series · KVL','串联分压 · KVL'],
   two:['Two sources','双电源双回路'],
@@ -95,7 +96,23 @@ const boardParts=(()=>{
    for(let j=1;j<ids.length;j++)wires.push([ids[j-1],ids[j]])
   }
   if(key==='blank')return {parts,wires,key};
-  if(['ac','rc','rl','halfwave'].includes(key)){
+  if(key==='fullwave'){
+   // AC enters the top and bottom rails. D1/D2 share their cathodes
+   // at the right (+) rail and D3/D4 share anodes at the left (−) rail.
+   add('ac','AC1',80,280,1,6);
+   add('cro','Y1',260,280,1);
+   add('junction','J1',360,80);add('junction','J2',360,480);
+   add('junction','J3',360,280);add('junction','J4',760,280);
+   add('junction','J5',260,80);add('junction','J6',260,480);
+   add('diode','D1',760,180,1);add('diode','D2',760,380,3);
+   add('diode','D3',360,180,3);add('diode','D4',360,380,1);
+   add('resistor','R1',560,280,2,100);add('cro','Y2',560,440,2);
+   connect('AC1','J5','J1');connect('AC1:1','J6','J2');
+   connect('J5','Y1');connect('J6','Y1:1');
+   connect('D3:1','J1','D1');connect('D4:1','J2','D2');
+   connect('D1:1','J4','D2:1');connect('D3','J3','D4');
+   connect('J4','R1','Y2');connect('J3','R1:1','Y2:1')
+  }else if(['ac','rc','rl','halfwave'].includes(key)){
    add('ac','AC1',100,280,1,6);
    add('junction','J1',320,100);add('junction','J2',320,460);
    add('cro','Y1',320,280,1);
