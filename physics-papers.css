@@ -38,3 +38,27 @@ h2{font-size:26px;margin:0}
  section{padding:0 12px}.row{gap:6px}.actions{width:100%;gap:10px}.file{gap:6px}.download{font-size:13px;padding:10px 2px}.preview{font-size:12px}
  h1 span{display:block;margin-top:8px}.heading{gap:6px}.num{font-size:15px}
 }
+.courses a{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;border-radius:9px;border:1px solid var(--line);padding:8px 12px;font-weight:400}
+.courses a[aria-current]{color:var(--paper);background:var(--teal)}
+#events,.documents,#stageLinks{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#events{margin:24px 0;border-top:1px solid var(--line);padding-top:20px}
+#events button,#stageLinks button{border-radius:22px;font-size:14px}
+#stageLinks{margin-top:16px}
+#stageLinks[hidden]{display:none}
+.contest .row:first-child{border:0}
+.documents .download{flex:auto;font-size:14px}
+.documents small{color:var(--dim);min-width:110px;text-align:center}
+@media(max-width:640px){
+ .courses a{flex:auto;font-size:14px;padding:8px 5px}
+ #events{display:grid;grid-template-columns:repeat(12,1fr)}
+ #events button,#stageLinks button{padding:6px;font-size:13px}
+ #events button{grid-column:span 4}
+ #events button:nth-child(4){grid-column:span 3}
+ #events button:nth-child(5){grid-column:span 3}
+ #events button:last-child{grid-column:span 6}
+ .contest .row{align-items:start;flex-wrap:nowrap;padding:14px 0}
+ .contest .num{padding-top:12px}
+ .documents{display:grid;grid-template-columns:1fr 1fr;flex:1;gap:5px}
+ .documents .download{font-size:13px;padding:10px 2px}
+ .documents small{min-width:0}
+}

@@ -188,11 +188,13 @@ const pastPapers=[
  {i:1,type:'files',levels:['ig'],tag:'0625',en:'IGCSE Physics past papers',zh:'IG 物理历年真题',keywords:'CIE Cambridge 试卷 评分标准 答案',path:'physics-papers.html?code=0625'},
  {i:1,type:'files',levels:['as','a2'],tag:'9702',en:'AS & A Level Physics past papers',zh:'A Level 物理历年真题',keywords:'CIE Cambridge 试卷 评分标准 答案',path:'physics-papers.html?code=9702'}
 ];
+const competitionHub={i:1,type:'files',tag:'BPhO · IPC · SPC · PhysicsBowl',en:'Physics competitions',zh:'物理竞赛真题',keywords:'物理碗 英国 物理奥林匹克',path:'physics-competitions.html'};
+const competitionSearch=[['R1','BPhO Round 1','英国物理奥林匹克'],['R2','BPhO Round 2','英国物理奥林匹克'],['R0','BPhO Round 0','英国物理奥林匹克'],['IPC','IPC · Intermediate Physics Challenge','中级物理挑战赛'],['SPC','SPC · Senior Physics Challenge','高级物理挑战赛'],['Bowl','PhysicsBowl','物理碗']].map(([id,en,zh])=>({...competitionHub,en,zh,tag:'Competitions',keywords:'竞赛 真题 试卷 答案',path:competitionHub.path+'?event='+id}));
 function paperLinks(i,stage){
  if(i!==1&&i!==-1)return '';
  return pastPapers.filter(r=>!stage||r.levels.includes(stage)).map(r=>
   rowItem({...r,path:r.path+(['as','a2'].includes(stage)?'&paper='+stage:'')},true)
- ).join('');
+ ).join('')+(!stage||['ig','as','a2'].includes(stage)?rowItem(competitionHub,true):'');
 }
 function subjectOverview(i,stage){
  const count=labEntries.filter(r=>r.i===i&&(i!==1||supportsLevel(r,physicsLevel(stage)))).length;
@@ -442,7 +444,7 @@ function indexResource(r){
  const codes=r.levels?.map(s=>s==='ig'?'IGCSE 0625':'A Level 9702').join(' ')||'';
  return {r,names,subject,text:names+subject+norm(kind[0]+kind[1]+(r.type==='labs'?'':r.tag)+r.keywords+codes+(labEntries.includes(r)?' labs 实验室 interactive 可视化':''))}
 }
-const indexItems=[...pastPapers,...folderLinks,...records,...courseNav.searchItems()].map(indexResource);
+const indexItems=[...pastPapers,...competitionSearch,...folderLinks,...records,...courseNav.searchItems()].map(indexResource);
 function find(value){
  const terms=value.normalize('NFKC').toLowerCase().trim()
   .replace(/([a-z0-9])([\u3400-\u9fff])|([\u3400-\u9fff])([a-z0-9])/g,'$1$3 $2$4')

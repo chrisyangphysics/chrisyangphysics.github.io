@@ -24,8 +24,8 @@ function choose(value){
  year.replaceChildren(new Option('All · 全部',''));
  for(const y of new Set(archive.filter(r=>r.code===code).map(r=>r.year)))year.add(new Option(y,y));
  paper.replaceChildren(new Option('All · 全部',''));
- if(!ig){paper.add(new Option('AS · P1–3','as'));paper.add(new Option('A2 · P4–6','a2'))}
- for(let n=1;n<=6;n++)paper.add(new Option('Paper '+n,n));
+ if(!ig){paper.add(new Option('AS · P1–3','as'));paper.add(new Option('A2 · P4–5','a2'))}
+ for(let n=1;n<=6;n++)paper.add(new Option(!ig&&n===6?'P6 · Legacy 旧卷':'Paper '+n,n));
 }
 function external(url,text,cls='',title=''){
  return '<a target="_blank" rel="noopener noreferrer" class="'+cls+'" href="'+url+'" title="'+title+'">'+text+'</a>';
@@ -44,6 +44,11 @@ function section({year,season,files,numbers,slug}){
 }
 function render(reset=true){
  if(reset)limit=3;
+ byId('stageLinks').hidden=code!=='9702';
+ for(const btn of document.querySelectorAll('[data-stage]')){
+  const level=paper.value.length===1?(Number(paper.value)<=3?'as':paper.value==='6'?'legacy':'a2'):paper.value;
+  btn.setAttribute('aria-pressed',btn.dataset.stage===level);
+ }
  const stage=code==='0625'?'ig':['as','a2'].includes(paper.value)?paper.value:'';
  byId('back').href='index.html#physics'+(stage?'-'+stage:'')+'-files';
  query.placeholder='22, s24, '+code+'_s24_qp_22';
@@ -53,7 +58,7 @@ function render(reset=true){
   if(r.code!==code||year.value&&year.value!==r.year||season.value&&season.value!==r.season)continue;
   const numbers=r.numbers.filter(n=>{
    const p=paper.value;
-   if(p&&!(p==='as'?+n[0]<=3:p==='a2'?+n[0]>=4:n.startsWith(p)))return false;
+   if(p&&!(p==='as'?+n[0]<=3:p==='a2'?['4','5'].includes(n[0]):n.startsWith(p)))return false;
    if(/^\d{1,2}$/.test(q))return n.startsWith(q);
    return [r.year,r.files['qp'+n],r.files['ms'+n],code+'/'+n].some(v=>v?.toLowerCase().includes(q));
   });
@@ -67,6 +72,9 @@ function render(reset=true){
  for(const el of [year,season,paper])if(el.value)state.set(el.id,el.value);
  if(location.protocol!=='file:')history.replaceState(null,'','?'+state);
 }
+for(const btn of document.querySelectorAll('[data-stage]'))btn.onclick=()=>{
+ paper.value=btn.dataset.stage;query.value='';render();
+};
 choose(params.get('code'));
 for(const el of controls){
  if(el!==query&&Array.from(el.options).some(o=>o.value===params.get(el.id)))el.value=params.get(el.id);

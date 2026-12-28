@@ -55,7 +55,10 @@ function createCourseNav(){
   return '<div class="directory-title"><h2>'+models[i][0]+' '+cn(models[i][1])+'</h2>'+
    '<a href="'+path(i)+'">Overview '+cn('学科概览')+arrow+'</a></div>'+
    '<div class="level-grid">'+stagesHTML+'</div>'+
-   '<div class="common-links"><a href="#labs-'+keys[i]+'">'+graphic(groups.labs[2])+models[i][0]+' labs '+cn(models[i][1]+'实验室')+arrow+'</a></div>'
+   '<div class="common-links">'+(i===1&&!ib?
+    '<a href="physics-papers.html?code=9702">A Level 9702 '+cn('历年真题')+arrow+'</a>'+
+    '<a href="physics-competitions.html">Competitions '+cn('物理竞赛')+arrow+'</a>':'')+
+   '<a href="#labs-'+keys[i]+'">'+graphic(groups.labs[2])+models[i][0]+' labs '+cn(models[i][1]+'实验室')+arrow+'</a></div>'
  }
  function overview(i,s){
   for(const [id,list] of Object.entries(programmes)){
