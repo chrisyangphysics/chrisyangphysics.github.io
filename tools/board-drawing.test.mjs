@@ -72,7 +72,7 @@ test('KVL trace cancels the shared return stub in both directions',()=>{
  const c=parts.example('mixed');
  // Both vertical branches run back to L1 along the same horizontal lead.
  c.wires=c.wires.filter(w=>!w.includes('J2:0'));
- c.wires.push(['L2:1','L1:1'],['J4:0','L1:1']);
+ c.wires.push(['L2:1','L1:0'],['J4:0','L1:0']);
  const result=solver.solve(c.parts,c.wires);
  const loop=solver.loopChoices(result).choices.find(l=>l.terms.map(t=>t.id).sort().join(',')==='A2,L2,R1');
  for(const cw of [true,false]){

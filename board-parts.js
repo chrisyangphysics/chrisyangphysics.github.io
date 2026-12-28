@@ -111,14 +111,14 @@ const boardParts=(()=>{
    connect('R1:1','J2','A1');connect('A1:1','B1:1');connect('J1','V1');connect('J2','V1:1')
   }else if(key==='mixed'){
    add('battery','B1',100,280,1);add('switch','S1',210,100);add('ammeter','A1',350,100);
-   add('lamp','L1',250,460);add('lamp','L2',440,280,1);
+   add('lamp','L1',250,460,2);add('lamp','L2',440,280,1);
    add('junction','J1',440,100);add('junction','J2',440,460);
    add('junction','J3',580,100);add('junction','J4',580,460);
    add('ammeter','A2',580,200,1);add('ammeter','A3',740,200,1);
    add('resistor','R1',580,360,1,30);add('resistor','R2',740,360,1,60);
    connect('B1','S1');connect('S1:1','A1');connect('A1:1','J1','J3','A3');
    connect('J1','L2');connect('J3','A2');connect('A2:1','R1');connect('A3:1','R2');
-   connect('R2:1','J4','J2','L1:1');connect('L2:1','J2');connect('R1:1','J4');connect('L1','B1:1')
+   connect('R2:1','J4','J2','L1');connect('L2:1','J2');connect('R1:1','J4');connect('L1:1','B1:1')
   }else if(key==='fullwave'){
    // AC enters the top and bottom rails. D1/D2 share their cathodes
    // at the right (+) rail and D3/D4 share anodes at the left (−) rail.

@@ -17,7 +17,7 @@ try {
 <link rel="stylesheet" href="waves.css?v=1">
 <link rel="stylesheet" href="lab-background.css?v=1">
 
-<link rel="stylesheet" href="board.css?v=6">
+<link rel="stylesheet" href="board.css?v=7">
 <link rel="stylesheet" href="board-scope.css?v=2">
 <link rel="stylesheet" href="board-advanced.css?v=1">
 <script defer src="site-stats.js?v=12"></script>
@@ -38,6 +38,7 @@ try {
   <section id="localLab" aria-label="AC and DC circuit editor · 交直流电路搭建">
    <div class="boardBar">
     <button id="blank" class="accent"></button>
+    <button hidden id="pickTemplate" aria-haspopup="listbox" aria-controls="templateList" popovertarget="templates"></button>
     <select id="preset" aria-label="Circuit templates · 电路模板"></select>
     <button id="undo"></button><button id="redo"></button>
     <span class="spacer"></span>
@@ -45,6 +46,14 @@ try {
     <button id="load"></button>
     <input hidden id="file" type="file" accept=".json,application/json">
     <button id="project"></button>
+   </div>
+   <div id="templates" popover="auto" hidden>
+    <div id="templateList" role="listbox" tabindex="0" aria-labelledby="pickTemplate"></div>
+    <div id="templatePreview">
+     <div class="templateTitle"><strong id="templateName"></strong><button id="closeTemplates" popovertarget="templates" popovertargetaction="hide" aria-label="Close · 关闭">×</button></div>
+     <svg id="templateDiagram" aria-labelledby="templateName" role="img"></svg>
+     <div class="templateTitle"><small id="templateInfo"></small><button id="useTemplate" class="accent"></button></div>
+    </div>
    </div>
    <div id="phaseRow" hidden>
     <button id="cyclePlay"></button>
@@ -119,14 +128,25 @@ try {
       </section>
      </div>
      <div id="analysis">
-      <h2>Kirchhoff <span class="zh">基尔霍夫定律</span></h2>
+      <h2><button id="lawToggle" role="switch" aria-checked="false" aria-controls="lawPanel">Kirchhoff <span class="zh">基尔霍夫定律</span></button></h2>
+      <div id="lawPanel" hidden>
       <div class="lawModes"><button id="kcl"></button><button id="kvl"></button></div>
       <div id="lawTools" class="controlsRow">
        <button id="lawCurrent"></button><button id="cw"></button><button id="ccw"></button>
       </div>
+      <div id="lawChoice" hidden>
+       <button id="pickLaw" hidden aria-haspopup="listbox" aria-controls="lawList" popovertarget="lawMenu"></button>
+       <select id="which" aria-label="Choose node or loop · 选择节点或回路"></select>
+      </div>
       <div id="equation"></div>
+      </div>
      </div>
     </aside>
+   </div>
+   <div id="lawMenu" popover="auto" hidden>
+    <svg id="lawDiagram" role="img" aria-labelledby="pickLaw" hidden></svg>
+    <div id="lawList" role="listbox" tabindex="0" aria-labelledby="pickLaw"></div>
+    <div class="templateTitle"><button id="keepLaw" popovertarget="lawMenu" popovertargetaction="hide"></button><small id="lawPreviewLabel"></small><button class="accent" id="useLaw"></button></div>
    </div>
    <dialog id="scopeDialog" aria-label="CRO · 示波器"></dialog>
    <div class="boardNote">
@@ -151,16 +171,18 @@ try {
      <span class="zh">点击框选或按住 Shift 拖空白处，拖选中元件整体移动，R 旋转，Ctrl+D 复制。单击导线看整个节点，再点一次选线段。横向拖线调整走线，双击加折点。选中串联元件可移出并补线。</span></li>
      <li>Show potentials, then choose a zero reference. Measure by clicking two wires or terminals. AC values are instantaneous. Pin a parameter from the part editor.
      <span class="zh">打开电势后可设零点。点测压后依次点红、黑两个测量位置，交流显示瞬时值。动态电流沿约定电流方向，速度仅作示意。选中元件后可固定调参。</span></li>
-     <li>Drag empty space to pan. Zoom out to 50% to see the full canvas. Choose Wire (W) and tap two points or drag between them. End on an existing wire to branch. Esc cancels.
-       <span class="zh">拖动空白处平移，缩至 50% 查看整张画布。点「导线」或按 W，依次点两处或直接拖画。落在已有导线上会自动分支，Esc 取消。普通连接移上去才显示端子，实心点表示分支。</span></li>
+     <li>Scroll over the canvas to zoom around the pointer. Drag blank space to pan. Click the percentage to fit. Choose Wire (W) and tap two points or drag between them. End on an existing wire to branch. Esc cancels.
+       <span class="zh">滚轮以鼠标位置为中心缩放，拖动空白处平移，点百分比回到全图。点「导线」或按 W，依次点两处或直接拖画。落在已有导线上会自动分支，Esc 取消。实心点表示分支。</span></li>
      <li>Join two round terminals by tapping each in turn or dragging between them. Branch from a terminal or select a wire and insert a junction. Crossings alone do not connect. Esc cancels a wire.
        <span class="zh">依次点两个圆形端子或从元件端子拖线。同一端子可分支，也可选中导线再插入接点。单击接点可接线，拖动可调整位置。交叉处没有接点就不导通。按 Esc 取消接线。</span></li>
      <li>Tap a switch to toggle it. Place an ammeter in series and a voltmeter in parallel. A positive reading follows the marked polarity. Select a junction or loop to highlight its branches.
        <span class="zh">点开关切换通断。电流表串联，电压表并联。电表按图中正端定号。选择节点或回路，高亮对应支路。</span></li>
      <li>Choose navy, black or white above the drawing. Exam view temporarily hides currents and readings. Export a plain SVG for a worksheet.
        <span class="zh">用画布上方的底色菜单切换深蓝、黑底和白底。试卷图会暂时隐藏电流方向和读数。点「导出图」可下载适合排版的黑白 SVG 图。</span></li>
-     <li>Start with a blank canvas or choose a template. The previous session is available under Templates. Double chevrons show loop traversal, separate from current arrows.
-       <span class="zh">默认空白，可从电路模板选择预设或恢复上次草稿。回路上的双箭头表示绕行方向，单箭头表示实际电流方向。反向绕行不会改变电流。</span></li>
+     <li>Hover or use the arrow keys to preview templates and loops. Click or press Enter to select, Esc to cancel. On touchscreens, tap a row to preview and then confirm.
+       <span class="zh">在电路模板里可选择预设或恢复上次草稿。悬停或用上下键预览模板、节点和回路，点击或回车确认，Esc 取消。触屏上先点选预览，再点确认按钮。</span></li>
+     <li>Switch on Kirchhoff for KCL or KVL. Double chevrons show the loop direction. Single arrows show conventional current. The signed emf sum is zero in a loop with no source.
+       <span class="zh">开启「基尔霍夫定律」后可以选择节点或回路。双箭头表示绕行方向，单箭头表示实际电流方向。回路中没有电源时，方程左侧为 0。</span></li>
      <li>Readings can be hidden. Undo also restores the previous circuit after a new example. Save a JSON file before leaving the page. The editor keeps the latest drawing on this browser when storage is available.
        <span class="zh">可随时隐藏或显示读数。新建或切换示例后可以撤销。浏览器允许时本机保留最后一张图，备课建议另存 JSON 文件。</span></li>
      <li>The DC model uses ideal meters and leads. Lamps and motors use a fixed resistance, sensors use adjustable resistance. A fuse warns on overload without opening. Diodes have a threshold and 10 Ω forward slope resistance. Individual islands have separate voltage references.
@@ -189,11 +211,13 @@ try {
 <script src="lab-background.js?v=1"></script>
 <script src="board-solver.js?v=3"></script>
 <script src="board-signals.js?v=2"></script>
-<script src="board-parts.js?v=4"></script>
+<script src="board-parts.js?v=5"></script>
 <script src="board-drawing.js?v=6"></script>
 <script src="board-scope.js?v=2"></script>
 <script src="board-advanced.js?v=1"></script>
 <script src="board-measurements.js?v=1"></script>
-<script src="board.js?v=8"></script>
+<script src="board-menus.js?v=1"></script>
+<script src="board-equations.js?v=1"></script>
+<script src="board.js?v=9"></script>
 </body>
 </html>

@@ -295,7 +295,8 @@
  }
  let wiring=false,origin=null,pan=null,center={x:420,y:280};
  let pick=null,wire=-1,first=null,drag=null,law='kcl',index=0,focus;
- let show=true,arrows=true,exam=false,background='blue',zoom=1,priorView;
+ let lawsEnabled=false,previewIndex=null,choicesForPreview=[];
+ let show=true,arrows=false,exam=false,background='blue',zoom=1,priorView;
  let signals,angle=90,playing=false,scopeView=true;
  const palette=labBackground.mount(document.querySelector('.drawTitle'),color=>{
   background=color;
@@ -342,6 +343,9 @@
   $('theme').innerHTML=themeIcon();
   $('theme').setAttribute('aria-label',root.classList.contains('dark')?'Light mode':'Dark mode');
   label('blank','New','新建');
+  label('pickTemplate','Templates','电路模板');
+  label('useTemplate','Load template','载入模板');
+  label('keepLaw','Cancel','取消');label('useLaw','Select','选定');
   label('undo','Undo','撤销',true);label('redo','Redo','重做',true);
   label('image','Diagram','导出图');label('save','Save','保存');label('load','Open','打开');
   label('project',lab.classList.contains('projecting')?'Exit':'Present',lab.classList.contains('projecting')?'退出':'投影');
@@ -428,7 +432,7 @@
   if(!msg&&modeTool)msg=modeTool==='probe'?(tips.length===1?lang('Select − terminal','点导线或端子选负端 −'):lang('Select + terminal · Esc exits','点导线或端子选正端 + · Esc 退出')):modeTool==='box'?lang('Drag a rectangle','拖出矩形选择元件'):lang('Choose reference wire','点一条导线设为零电势');
   if(wiring&&!msg)msg=origin?lang('Choose end · Esc cancels','选择终点 · Esc 取消'):lang('Tap two points or drag to draw · Esc cancels','点两处或拖动绘制 · Esc 取消');
   $('hint').textContent=msg||(first?lang('Choose a second terminal. Esc cancels.','请选择另一个端子，点空白处或按 Esc 取消。'):
-   lang('Drag blank space to pan · R rotate · Shift free','拖空白处平移 · R 旋转 · Shift 自由放置'))
+   lang('Wheel to zoom · Drag blank space to pan · R rotate','滚轮缩放 · 拖空白处平移 · R 旋转'))
  }
  function refreshScope(){
   boardScope.update(circuit,signals,show,background==='white');
@@ -443,7 +447,15 @@
  }
  function displayView(on){scopeView=on;refreshScope();inspector();draw()}
  $('showScope').onclick=()=>displayView(true);
- $('showLaws').onclick=()=>displayView(false);
+ $('showLaws').onclick=()=>{lawsEnabled=true;displayView(false);lawPanel();draw()};
+ $('lawToggle').onclick=()=>{
+  lawsEnabled=!lawsEnabled;netPick=null;
+  if(!lawsEnabled){
+   arrows=false;flow=false;
+   if(exam)priorView.arrows=false
+  }
+  lawPanel();draw()
+ };
  $('scopeReveal').onclick=()=>$('reveal').click();
  function playLabel(){
   $('cyclePlay').textContent=playing?lang('Ⅱ Pause','Ⅱ 暂停'):lang('▶ Slow','▶ 慢放');
@@ -492,11 +504,18 @@
    if(!document.activeElement?.closest('#pinned'))pinPanel()
   }
  }
+ function lawFocus(k){
+  const choice=choicesForPreview[k];
+  return choice&&law==='kvl'?boardDrawing.orient(circuit,choice,clockwise):choice
+ }
  function draw(){
-  const visible=law==='kvl'&&!$('analysis').hidden&&!exam&&focus;
-  $('loopTag').hidden=!visible;
-  $('loopTag').textContent=visible?lang('Loop ','回路 ')+(index+1):'';
-  const {cables,symbols}=render(circuit,solution,{pick,wire,first,focus:law==='kvl'&&!visible?null:focus,law,show,arrows,loopArrows:true,white:background==='white',black:background==='black',exam,lang,signals});
+  const preview=previewIndex!==null;
+  const active=lawsEnabled&&!$('analysis').hidden&&!exam?(preview?lawFocus(previewIndex):focus):null;
+  const badge=!!active&&(law==='kvl'||preview);
+  $('loopTag').hidden=!badge;
+  $('loopTag').classList.toggle('preview',preview);
+  $('loopTag').textContent=badge?(preview?lang('Preview · ','预览 · '):'')+(law==='kvl'?lang('Loop ','回路 '):lang('Node ','节点 '))+((previewIndex??index)+1):'';
+  const {cables,symbols}=render(circuit,solution,{pick:preview?null:pick,wire:preview?-1:wire,first,focus:active,law,show,arrows,loopArrows:true,white:background==='white',black:background==='black',exam,lang,signals});
   $('wires').innerHTML=cables;$('parts').innerHTML=symbols;nodeTools();
   for(const [k,v] of [['exam',exam],['direction',arrows],['lawCurrent',arrows],['reveal',show]]){
    $(k).setAttribute('aria-pressed',v)
@@ -540,26 +559,28 @@
   if(loose.length)notices.push(lang('Unwired: ','未接线端子 ')+loose.slice(0,4).join(', ')+(loose.length>4?'…':''));
   return `<p class="instruction">${info}</p>`+(notices.length?`<p class="loopWarning" role="status">${notices.join(' ')}</p>`:'')
  }
- function equation(parts,current){
-  const terms=parts.filter(t=>current||!['switch','ammeter','galvanometer','fuse'].includes(find(t.partId).type));
-  const symbol=t=>{
-   const p=find(t.partId),key=current?'I':sources.includes(p.type)&&!p.r?'ε':'U';
-   return key+'<sub>'+t.id+'</sub>'
-  };
-  if(current&&terms.every(t=>t.i!=null&&Math.abs(t.i)>1e-10)){
+ function currentEquation(terms){
+  const symbol=t=>'I<sub>'+t.id+'</sub>';
+  if(terms.every(t=>t.i!=null&&Math.abs(t.i)>1e-10)){
    const side=s=>terms.filter(t=>Math.sign(t.i)===s).map(symbol).join(' + ')||'0';
    return side(-1)+' = '+side(1)
   }
   return terms.map((t,k)=>(t.sign===1?' − ':k?' + ':'')+symbol(t)).join('')+' = 0'
  }
  function lawPanel(){
+  $('lawToggle').setAttribute('aria-checked',lawsEnabled);
+  $('lawPanel').hidden=!lawsEnabled;
+  if(!lawsEnabled){
+   focus=null;choicesForPreview=[];$('equation').replaceChildren();return
+  }
   const current=law==='kcl';
   const {choices,truncated}=current?{choices:nodes()}:boardSolver.loopChoices(solution);
   const info=current||!solution.nodes.length?'':loopInfo(choices.length,truncated);
   $('kcl').setAttribute('aria-pressed',current);$('kvl').setAttribute('aria-pressed',!current);
   if(!choices[index])index=0;
-  focus=choices[index];
-  if(focus&&!current)focus=boardDrawing.orient(circuit,focus,clockwise);
+  choicesForPreview=choices;
+  focus=lawFocus(index);
+  $('lawChoice').hidden=!focus;
   $('cw').hidden=$('ccw').hidden=current||!focus;
   $('cw').setAttribute('aria-pressed',clockwise);
   $('ccw').setAttribute('aria-pressed',!clockwise);
@@ -569,7 +590,7 @@
    box.innerHTML=info||'<p>'+lang('Connect a source and load to explore this law.','连接电源与负载，形成通路后再观察。')+'</p>';return
   }
   const title=(n,k)=>{
-   if(!current)return lang('Loop ','回路 ')+(k+1)+' · '+(index===k?focus:n).terms.map(t=>t.id).join(' → ');
+   if(!current)return lang('Loop ','回路 ')+(k+1)+' · '+(index===k?focus:lawFocus(k)).terms.map(t=>t.id).join(' → ');
    const junction=n.terminals.find(t=>t.startsWith('J'));
    return lang('Node ','节点 ')+(junction?junction.split(':')[0]:n.id)+' · '+n.terms.map(t=>t.id).join(' / ')
   };
@@ -581,19 +602,26 @@
   const rounded=terms.reduce((s,t)=>s+Math.sign(num(t))*express(t),0);
   const scale=terms.reduce((s,t)=>s+Math.abs(num(t)),0);
   const relation=show&&Math.abs(rounded)>scale*1e-12?' ≈ ':' = ';
-  const eq=parts.some(t=>num(t)==null)?'—':sum(-1)+relation+sum(1);
-  const formula=equation(parts,current);
-  const convention=current?(parts.every(t=>t.i!=null&&Math.abs(t.i)>1e-10)?lang('Branch currents · in = out','支路电流 · 流入 = 流出'):lang('Signed currents from terminal 1 to 2','有符号电流 · 元件首端到末端为正')):lang('U = first terminal minus second · ε = emf','U 为首端对末端的电压，ε 为电动势');
-  const desc=current?lang('Current in = current out','流入电流之和 = 流出电流之和'):lang('Voltage rises = voltage drops','电势升高之和 = 电势降低之和');
-  box.innerHTML=`<select id="which" aria-label="${lang('Choose node or loop','选择节点或回路')}">
-   ${choices.map((n,k)=>`<option value="${k}" ${index===k?'selected':''}>${title(n,k)}</option>`).join('')}</select>
-   ${info}<div id="formula">${formula}</div><p class="instruction">${convention}</p><div class="rows">${parts.map(t=>{
+  const {formula,numeric:eq}=current?{
+   formula:currentEquation(parts),
+   numeric:parts.some(t=>num(t)==null)?'—':sum(-1)+relation+sum(1)
+  }:boardEquations.kvl(parts,circuit.parts,solution.readings);
+  const convention=current?(parts.every(t=>t.i!=null&&Math.abs(t.i)>1e-10)?lang('Branch currents · in = out','支路电流 · 流入 = 流出'):lang('Signed currents from terminal 1 to 2','有符号电流 · 元件首端到末端为正')):lang('ε = emf · V = first terminal minus second','ε 为电动势，V 为首端对末端的电压');
+  const desc=current?lang('Current in = current out','流入电流之和 = 流出电流之和'):lang('Sources = signed drops','电源项 = 电压降代数和');
+  $('which').innerHTML=choices.map((n,k)=>`<option value="${k}" ${index===k?'selected':''}>${title(n,k)}</option>`).join('');
+  $('pickLaw').textContent=$('which').selectedOptions[0].textContent;
+  box.innerHTML=`
+   ${info}<div id="formula">${formula}</div>
+   <div class="balance" ${!show||!terms.length?'hidden':''}>${eq}</div>
+   <p class="instruction">${convention}</p>
+   ${current?'':'<p id="voltageTrail" class="instruction"></p>'}
+   <div class="rows">${parts.map(t=>{
     const v=num(t);
     const direction=v==null||v===0?'—':current?(v<0?lang('In','流入'):lang('Out','流出')):(v<0?lang('Rise','升高'):lang('Drop','降低'));
     return `<div class="line"><b>${t.id}</b><small>${direction}</small><span>${show?format(v==null?null:Math.abs(v),unit):'? '+unit}</span></div>`
-   }).join('')}</div><p class="instruction">${desc} (${unit})</p><div class="balance" ${!show||!terms.length?'hidden':''}>${eq}</div>${current?'':'<p id="voltageTrail" class="instruction"></p>'}`;
-  $('which').onchange=e=>{index=+e.target.value;lawPanel();draw();$('which').focus({preventScroll:true})}
+   }).join('')}</div><p class="instruction">${desc} (${unit})</p>`;
  }
+ $('which').onchange=e=>{index=+e.target.value;lawPanel();draw()};
  function readouts(){
   $('log').hidden=!show;
   if(!show){$('readouts').innerHTML='';return}
@@ -967,18 +995,15 @@
   circuit.wires.push(terminals);resetSelection();commit(before)
  }
  paper.onpointerdown=e=>{
-  if(e.button!==0||drag||!e.isPrimary)return;
+  if(e.button!==0||drag||pan||!e.isPrimary)return;
   if(wiring){
    e.preventDefault();paper.setPointerCapture(e.pointerId);
    drag={id:e.pointerId,start:xy(e),finish:!!origin};
    origin??=wirePoint(e);traceWire(wirePoint(e));hint();return
   }
   const hit=e.target.closest('[data-part],[data-port],[data-wire]');
-  if(startGesture(e,hit))return;
-  if(!hit){
-   choose(null);paper.setPointerCapture(e.pointerId);
-   pan={id:e.pointerId,x:e.clientX,y:e.clientY,from:center,scale:paper.getScreenCTM().a};return
-  }
+  if((hit||modeTool==='box'||e.shiftKey)&&startGesture(e,hit))return;
+  if(!hit){beginPan(e);return}
   e.preventDefault();
   const start=xy(e),item=find(hit.dataset.part||hit.dataset.port?.split(':')[0]);
   const p=hit.dataset.part||item?.type==='junction'?item:null;
@@ -1001,9 +1026,6 @@
  }
  paper.onpointermove=e=>{
   if(gesture?.id===e.pointerId){groupMove(e);return}
-  if(pan?.id===e.pointerId){
-   frame({x:pan.from.x+(pan.x-e.clientX)/pan.scale,y:pan.from.y+(pan.y-e.clientY)/pan.scale});return
-  }
   if(wiring&&origin){traceWire(wirePoint(e));return}
   if(!drag||drag.id!==e.pointerId)return;
   const end=xy(e),dx=end.x-drag.start.x,dy=end.y-drag.start.y;
@@ -1028,7 +1050,6 @@
    groupMove(e);const g=gesture;gesture=null;$('marquee').setAttribute('width',0);
    if(g.old)commit(g.old);else{draw();inspector();hint()}return
   }
-  if(pan?.id===e.pointerId){pan=null;return}
   if(!drag||drag.id!==e.pointerId)return;
   const d=drag;drag=null;
   if(wiring){
@@ -1092,12 +1113,37 @@
   if(keys.includes(type))add(type,xy(e),null,paletteHit(type,e))
  };
 
+ const viewport=$('viewport');
+ // The viewBox moves within the sheet, and above 100% the enlarged SVG
+ // also scrolls. Use both ranges to keep a world point under the pointer.
+ function anchorView(point,e){
+  const under=xy(e),goal={x:center.x+point.x-under.x,y:center.y+point.y-under.y};
+  frame(goal);
+  const scale=paper.getScreenCTM().a;
+  viewport.scrollBy((goal.x-center.x)*scale,(goal.y-center.y)*scale)
+ }
+ function beginPan(e){
+  e.preventDefault();viewport.setPointerCapture(e.pointerId);
+  pan={id:e.pointerId,x:e.clientX,y:e.clientY,point:xy(e),moved:false}
+ }
+ viewport.addEventListener('pointerdown',e=>{
+  if(e.target===viewport&&e.isPrimary&&e.button===0&&!pan&&!drag&&!gesture)beginPan(e)
+ });
+ viewport.addEventListener('pointermove',e=>{
+  if(pan?.id!==e.pointerId)return;
+  if(!pan.moved&&Math.hypot(e.clientX-pan.x,e.clientY-pan.y)<3)return;
+  pan.moved=true;anchorView(pan.point,e)
+ });
+ viewport.addEventListener('pointerup',e=>{
+  if(pan?.id!==e.pointerId)return;
+  if(!pan.moved&&!modeTool&&!wiring)choose(null);
+  pan=null
+ });
+ viewport.addEventListener('lostpointercapture',e=>{if(pan?.id===e.pointerId)pan=null});
  function centrePart(p){
-  if(Math.abs(p.x-center.x)>360||Math.abs(p.y-center.y)>220)frame(p);
-  const view=$('viewport'),box=view.getBoundingClientRect();
-  const pt=new DOMPoint(p.x,p.y).matrixTransform(paper.getScreenCTM());
-  view.scrollBy(pt.x-box.left-box.width/2,pt.y-box.top-box.height/2);
-  if(box.top<0&&matchMedia('(max-width:965px)').matches)view.scrollIntoView({block:'start',behavior:'instant'})
+  const box=viewport.getBoundingClientRect();
+  anchorView(p,{clientX:box.left+viewport.clientWidth/2,clientY:box.top+viewport.clientHeight/2});
+  if(box.top<0&&matchMedia('(max-width:965px)').matches)viewport.scrollIntoView({block:'start',behavior:'instant'})
  }
  function expanded(){
   return circuit.parts.some(p=>{
@@ -1106,36 +1152,95 @@
   })
  }
  function frame(at){
-  const scale=Math.min(zoom,1),w=420/scale,h=280/scale;
-  center={x:range(at.x,w-420,1260-w),y:range(at.y,h-280,840-h)};
+  const scale=lab.classList.contains('zoomed')?1:zoom,w=420/scale,h=280/scale;
+  // Leave panning room even at 50%. Fit always recentres the full grid.
+  const ax=Math.min(w,420),ay=Math.min(h,280);
+  center={x:range(at.x,ax-420,1260-ax),y:range(at.y,ay-280,840-ay)};
   paper.setAttribute('viewBox',[center.x-w,center.y-h,w*2,h*2].join(' '))
  }
  function fitDrawing(){
   center={x:420,y:280};adjustZoom(expanded() ? .5 : 1)
  }
- function adjustZoom(z){
+ // On small landscape screens zoom opens a side panel, while the palette
+ // still spans the original canvas width. Ease in that change before 2×
+ // so the first wheel step never makes the circuit look smaller.
+ function zoomWidth(){
+  const extra=$('partsPanel').offsetWidth-viewport.clientWidth;
+  paper.style.minWidth=lab.classList.contains('zoomed')&&zoom<2&&extra>0?'calc('+zoom*100+'% + '+extra*(2-zoom)+'px)':''
+ }
+ if(window.ResizeObserver)new ResizeObserver(zoomWidth).observe($('partsPanel'));
+ function adjustZoom(z,event){
+  const point=event&&xy(event);
   const wasZoomed=zoom>1;
   zoom=range(z,.5,3.5);
-  frame(zoom>1&&pick?find(pick)||center:center);
-  lab.classList.toggle('zoomed',zoom>1);
-  paper.style.setProperty('--magnification',Math.max(1,zoom));
-  paper.style.width=Math.max(1,zoom)*100+'%';
+  // A wheel gesture keeps the original viewport dimensions. Switching
+  // layouts mid-gesture could put the pointer outside a narrower canvas.
+  const enlarged=zoom>1&&(!event||lab.classList.contains('zoomed'));
+  lab.classList.toggle('zoomed',enlarged);
+  frame(center);
+  paper.style.setProperty('--magnification',enlarged?zoom:1);
+  paper.style.width=(enlarged?zoom:1)*100+'%';
+  zoomWidth();
   $('fit').textContent=Math.round(zoom*100)+'%';
   $('fit').title=lang('Fit to view','适应画布');
   $('zoomOut').disabled=zoom===.5;$('zoomIn').disabled=zoom===3.5;
   if(solution){
    if(wasZoomed!==(zoom>1))inspector();
-   if(zoom>1)centrePart(find(pick)||center);
-   else $('viewport').scrollTo(0,0)
+   if(event){
+    viewport.scrollTo((viewport.scrollWidth-viewport.clientWidth)/2,(viewport.scrollHeight-viewport.clientHeight)/2);
+    anchorView(point,event);
+    if(wiring&&origin)traceWire(wirePoint(event))
+   }else if(zoom>1)centrePart(find(pick)||center);
+   else viewport.scrollTo(0,0)
   }
  }
+ viewport.addEventListener('wheel',e=>{
+  if(!e.deltaY||e.ctrlKey||e.metaKey||drag||gesture||pan)return;
+  e.preventDefault();
+  const pixels=Math.abs(e.deltaY)*(e.deltaMode===1?33:e.deltaMode===2?100:1);
+  const step=range(Math.round(pixels/4),1,25);
+  const next=range(Math.round(zoom*100)-Math.sign(e.deltaY)*step,50,350)/100;
+  if(next!==zoom)adjustZoom(next,e)
+ },{passive:false});
  $('zoomOut').onclick=()=>adjustZoom(zoom-(zoom>1 ? .5 : .25));
  $('zoomIn').onclick=()=>adjustZoom(zoom+(zoom>=1 ? .5 : .25));
  $('fit').onclick=fitDrawing;
  $('blank').onclick=()=>loadDrawing(example('blank'));
+ const sheetFor=k=>k==='draft'?structuredClone(lastDraft):example(k);
  $('preset').onchange=e=>{
-  const k=e.target.value;if(k)loadDrawing(k==='draft'?structuredClone(lastDraft):example(k));e.target.value=''
+  const k=e.target.value;if(k)loadDrawing(sheetFor(k));e.target.value=''
  };
+ boardMenus.mount({
+  select:$('preset'),trigger:$('pickTemplate'),panel:$('templates'),list:$('templateList'),apply:$('useTemplate'),
+  preview(k,name){
+   const sheet=sheetFor(k);
+   $('templateName').textContent=name;
+   const count=sheet.parts.filter(p=>p.type!=='junction').length;
+   $('templateInfo').textContent=count+lang(' components',' 个元件')+' · '+sheet.wires.length+lang(' wires',' 条导线');
+   boardMenus.diagram($('templateDiagram'),render(sheet,{readings:{}},{printing:true,white:true,lang,wire:-1}))
+  }
+ });
+ boardMenus.mount({
+  select:$('which'),trigger:$('pickLaw'),panel:$('lawMenu'),list:$('lawList'),apply:$('useLaw'),
+  prepare(){
+   stopCycle();
+   const rect=$('viewport').getBoundingClientRect();
+   const small=rect.bottom<160||rect.top>innerHeight-160||innerWidth<966||zoom>1||exam;
+   $('lawDiagram').toggleAttribute('hidden',!small);
+   $('lawMenu').style.setProperty('--menuWidth',Math.max(small?370:266,$('pickLaw').offsetWidth)+'px')
+  },
+  preview(k){
+   previewIndex=+k;draw();
+   $('lawPreviewLabel').textContent=lang('Preview · ','预览 · ')+(law==='kvl'?lang('Loop ','回路 '):lang('Node ','节点 '))+(previewIndex+1);
+   const svg=$('lawDiagram');
+   if(!svg.hasAttribute('hidden')){
+    const output=render(circuit,solution,{focus:lawFocus(+k),law,lang,white:true,wire:-1,loopArrows:true});
+    boardMenus.diagram(svg,output);
+    for(const el of svg.querySelectorAll('[tabindex]'))el.removeAttribute('tabindex')
+   }
+  },
+  restore(){previewIndex=null;$('lawDiagram').replaceChildren();draw()}
+ });
  $('undo').onclick=()=>previous(history,future);$('redo').onclick=()=>previous(future,history);
  $('kcl').onclick=$('kvl').onclick=e=>{law=e.currentTarget.id;index=0;lawPanel();draw()};
  $('exam').onclick=()=>{
@@ -1185,7 +1290,7 @@
   download('diagram-'+circuit.key+'.svg',picture,'image/svg+xml')
  };
  document.addEventListener('keydown',e=>{
-  if(lab.hidden||$('guide').open||$('scopeDialog').open||e.target.closest('input,select,textarea'))return;
+  if(lab.hidden||$('guide').open||$('scopeDialog').open||e.target.closest('input,select,textarea')||lab.querySelector('[popover]:not([hidden])[data-open]'))return;
   if((gesture||drag)&&e.key!=='Escape'&&e.key.toLowerCase()!=='r')return;
   if(gesture&&e.key!=='Escape')return;
   if(group.length&&!gesture&&((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'||!e.ctrlKey&&!e.metaKey&&e.key.toLowerCase()==='r')){

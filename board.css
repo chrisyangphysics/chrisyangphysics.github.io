@@ -10,6 +10,50 @@
 .boardBar,.boardNote{flex-wrap:wrap;padding:9px 14px}
 .boardBar{border-bottom:1px solid var(--line)}
 .boardBar .spacer{flex:1}
+#localLab .boardBar #pickTemplate{grid-column:span 5;border:1px solid var(--line);border-radius:8px;min-height:43px;padding:6px 12px;justify-content:space-between;gap:24px}
+#pickTemplate::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:translateY(-2px) rotate(45deg)}
+#localLab :is(#pickTemplate,#preset)[hidden]{display:none}
+#templates{position:fixed;inset:auto;margin:0;padding:0;max-width:none;width:min(740px,100vw - 20px);height:min(490px,100dvh - 20px);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:15px;box-shadow:0 14px 48px #00192340;overflow:hidden}
+#templates:popover-open{display:grid;grid-template-columns:clamp(220px,31%,248px) minmax(0,1fr)}
+#templateList{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:7px;border-right:1px solid var(--line);outline-offset:-3px}
+#templateList [role=option]{cursor:pointer;padding:9px 10px;line-height:1.45;font-size:15px;border-radius:7px}
+#templateList [aria-selected=true]{background:var(--accent);color:var(--surface);font-weight:600}
+#templateList b{display:block;font-size:13px;color:var(--muted);padding:14px 10px 6px}
+#templatePreview{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0;padding:16px;background:var(--layer)}
+.templateTitle{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.templateTitle strong{font-size:18px}
+#localLab #closeTemplates{font-size:22px;min-height:32px;padding:0 9px;color:var(--muted)}
+#templateDiagram{width:100%;min-height:0;flex:1;display:block;background:#fff;border-radius:10px;font:600 20px var(--course-font)}
+#templateInfo{color:var(--muted);font-size:14px}
+#localLab #lawToggle{width:100%;display:flex;align-items:center;gap:6px;justify-content:flex-start;font:inherit;letter-spacing:inherit;color:var(--ink);padding:6px 0}
+#lawToggle::after{content:"";margin-left:auto;align-self:center;width:38px;height:22px;flex:none;border-radius:15px;background:radial-gradient(circle at 11px center,#fff 7px,transparent 8px),#829391}
+#lawToggle[aria-checked=true]::after{background:radial-gradient(circle at 27px center,#fff 7px,transparent 8px),var(--accent)}
+#localLab #pickLaw{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;padding:9px 10px;border-radius:8px;background:var(--layer);border:1px solid var(--line);color:var(--accent);font-size:14px;overflow-wrap:anywhere}
+#pickLaw::after{content:"";width:7px;height:7px;flex:none;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:translateY(-2px) rotate(45deg)}
+#localLab :is(#pickLaw,#which,#lawPanel,#lawChoice,#lawDiagram)[hidden]{display:none}
+#lawMenu{position:fixed;inset:auto;margin:0;padding:6px;width:min(var(--menuWidth,320px),100vw - 16px);max-height:min(480px,100dvh - 16px);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:13px;box-shadow:0 12px 42px #00192338;overflow:hidden}
+#lawMenu:popover-open{display:flex;flex-direction:column;gap:5px}
+#lawMenu .templateTitle{border-top:1px solid var(--line);padding-top:5px}
+#lawPreviewLabel{color:var(--accent);font-weight:600}
+#lawMenu:popover-open .templateTitle{flex:none}
+#lawList{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;outline-offset:-2px}
+#lawList [role=option]{cursor:pointer;padding:10px;border-radius:7px;font-size:14px;overflow-wrap:anywhere}
+#lawList [aria-selected=true]{background:var(--accent);color:var(--surface)}
+#templateList:focus:not(:focus-visible),#lawList:focus:not(:focus-visible){outline:0}
+#lawDiagram{flex:none;background:#fff;width:100%;height:min(210px,33dvh);border-radius:7px;font:600 20px var(--course-font)}
+#loopTag.preview{background:#edd0ff;color:#572881}
+#lawTools [hidden]{display:none}
+@media(max-width:640px) and (min-height:440px){
+ #templates:popover-open{grid-template-columns:1fr;grid-template-rows:1fr 53%;height:min(670px,100dvh - 20px)}
+ #templateList{border:0;border-bottom:1px solid var(--line)}
+ #templatePreview{padding:8px 12px;gap:6px}
+ .templateTitle strong{font-size:16px}
+}
+@media(max-height:439px){
+ #templates:popover-open{grid-template-columns:32% 1fr}
+ #templatePreview{padding:6px;gap:4px}
+ #templateInfo{display:none}
+}
 #localLab button{padding:6px 12px;line-height:1.3}
 .boardBar button,.boardNote button{color:var(--accent)}
 #localLab :is(button,select):enabled:hover,#modes a:not([aria-current]):hover{background:var(--layer);color:var(--accent)}
@@ -92,12 +136,12 @@
 #analysis h2{margin-bottom:12px}
 .lawModes{background:var(--wash);border:0;margin-bottom:10px}
 .lawModes button{flex:1;min-height:38px}
-#equation select{width:100%}
+#lawChoice select{width:100%}
+#localLab #analysis .lawModes button[aria-pressed=true],#localLab #analysis #lawCurrent[aria-pressed=true]{background:var(--accent);color:var(--surface)}
+#localLab #analysis :is(#cw,#ccw)[aria-pressed=true]{background:#70409d;color:white}
 #lawTools{flex-wrap:wrap;margin:8px 0}
 #localLab #lawTools button{font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:7px}
-#lawTools button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
-#lawTools :is(#cw,#ccw)[aria-pressed=true]{background:#70409d;color:white}
-#formula{margin-top:10px;font:italic 19px Georgia,serif;overflow-wrap:anywhere;color:var(--accent);line-height:1.65}
+#formula{margin-top:10px;font:italic 22px Georgia,serif;overflow-wrap:anywhere;color:var(--accent);line-height:1.65}
 #formula sub{font:13px var(--course-type)}
 #equation .loopWarning{color:var(--rust);line-height:1.5;margin-top:6px;overflow-wrap:anywhere}
 #equation .rows{margin-top:8px;max-height:200px;overflow:auto}
