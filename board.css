@@ -51,6 +51,16 @@
 #paper .quiet .socket{opacity:0}
 #paper .quiet:is(:hover,:focus-visible) .socket,#paper.wiring .quiet .socket{opacity:1}
 #paper .part,#paper .port,#paper .cable{touch-action:none;cursor:pointer;outline-offset:1px}
+#benchTools,#pinned{padding:0 14px 8px;flex-wrap:wrap;gap:6px}
+#pinned{display:flex}#pinned:empty,#pinned[hidden],#benchTools[hidden],#benchTools [hidden]{display:none}
+#pinned label{display:flex;align-items:center;gap:6px;color:#ecfffa;font-size:14px;flex-wrap:wrap}
+#pinned input{width:108px;accent-color:#79ebd2}
+#localLab #pinned button{min-height:28px;padding:2px 7px}
+#probeValue{font:600 15px monospace;color:#ffdc97}
+#paper .grouped{filter:drop-shadow(0 0 4px #00bdab)}
+#paper .grouped .symbol{color:#ffae43}
+#paper .netSelected .lead{stroke:#f09934;stroke-width:6}
+#drawing #paper #marquee{fill:#2ac5bb25;stroke:#27b4af;stroke-width:2;stroke-dasharray:6 4}
 #paper .part{cursor:grab}
 #paper .part:active{cursor:grabbing}
 #paper .port{cursor:crosshair}
@@ -104,7 +114,12 @@
 #localLab.projecting{position:fixed;inset:0;z-index:100;overflow:auto;border-radius:0;background:var(--surface)}
 #localLab.projecting .desk{grid-template-columns:minmax(0,1fr) minmax(270px,23%);min-height:calc(100dvh - 68px)}
 #localLab.projecting #partsPanel{display:none}
-@media(min-width:980px){#localLab.projecting #viewport{height:calc(100dvh - 195px);flex:none}#localLab.projecting #paper{max-height:calc((100dvh - 195px) * var(--magnification,1))}}
+@media(min-width:980px){
+ #localLab.projecting{--room:max(230px,100dvh - var(--bars,260px))}
+ #localLab.projecting #drawing #viewport{height:var(--room);flex:none}
+ #localLab.projecting #drawing #paper{max-height:calc(var(--room) * var(--magnification,1))}
+ #localLab.projecting .desk #instruments{max-height:calc(100dvh - var(--topBars,68px));overflow:auto;scrollbar-width:thin}
+}
 body:has(.projecting){overflow:hidden}
 footer a{padding:8px 0}
 @media(max-width:1150px){

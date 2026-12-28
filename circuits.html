@@ -17,7 +17,7 @@ try {
 <link rel="stylesheet" href="waves.css?v=1">
 <link rel="stylesheet" href="lab-background.css?v=1">
 
-<link rel="stylesheet" href="board.css?v=4">
+<link rel="stylesheet" href="board.css?v=5">
 <link rel="stylesheet" href="board-scope.css?v=2">
 <link rel="stylesheet" href="board-advanced.css?v=1">
 <script defer src="site-stats.js?v=12"></script>
@@ -67,6 +67,11 @@ try {
        <button id="reveal" aria-pressed="true"></button>
       </div>
      </div>
+     <div id="benchTools" class="switches">
+      <button id="boxTool"></button><button id="voltsTool"></button><button id="probeTool"></button><button id="flowTool"></button>
+      <button id="zeroTool" hidden></button><button id="swapTips" hidden></button><output id="probeValue"></output>
+     </div>
+     <div id="pinned"></div>
      <div id="viewport">
       <svg id="paper" viewBox="0 0 840 560" aria-label="Circuit drawing · 电路图" tabindex="0">
        <defs>
@@ -76,6 +81,7 @@ try {
        </defs>
        <rect x="-420" y="-280" width="1680" height="1120" fill="url(#dotGrid)"/>
        <g id="wires"></g><g id="parts"></g><path id="loose" fill="none"/>
+       <g id="overlay" pointer-events="none"></g><rect id="marquee" pointer-events="none" width="0" height="0"/>
        <g id="snapPreview" pointer-events="none"></g>
       </svg>
      </div>
@@ -138,6 +144,10 @@ try {
        <span class="zh">点器材即可添加，也可以拖到画布。选中元件或在画布上拖动时按 R 旋转 90°。选中后可旋转、复制、调参数或删除。</span></li>
      <li>Drag an unwired part onto a long wire and release at the orange preview. Hold Shift to skip snapping. Wire voltmeters, CROs and three-terminal dividers manually.
        <span class="zh">把未接线的元件拖到较长的直导线上，出现橙色预览后松手即可接入。按住 Shift 可自由放置。电压表、示波器和三端电位器需手动接线。</span></li>
+     <li>Box select or Shift-drag empty space. Drag a selected part to move the group. R rotates, Ctrl+D duplicates. Drag a wire sideways or double-click to add a bend.
+     <span class="zh">点击框选或按住 Shift 拖空白处，拖选中元件整体移动，R 旋转，Ctrl+D 复制。单击导线看整个节点，再点一次选线段。横向拖线调整走线，双击加折点。选中串联元件可移出并补线。</span></li>
+     <li>Show potentials, then choose a zero reference. Measure by clicking two wires or terminals. AC values are instantaneous. Pin a parameter from the part editor.
+     <span class="zh">打开电势后可设零点。点测压后依次点红、黑两个测量位置，交流显示瞬时值。动态电流沿约定电流方向，速度仅作示意。选中元件后可固定调参。</span></li>
      <li>Drag empty space to pan. Zoom out to 50% to see the full canvas. Choose Wire (W) and tap two points or drag between them. End on an existing wire to branch. Esc cancels.
        <span class="zh">拖动空白处平移，缩至 50% 查看整张画布。点「导线」或按 W，依次点两处或直接拖画。落在已有导线上会自动分支，Esc 取消。普通连接移上去才显示端子，实心点表示分支。</span></li>
      <li>Join two round terminals by tapping each in turn or dragging between them. Branch from a terminal or select a wire and insert a junction. Crossings alone do not connect. Esc cancels a wire.
@@ -178,6 +188,7 @@ try {
 <script src="board-drawing.js?v=5"></script>
 <script src="board-scope.js?v=2"></script>
 <script src="board-advanced.js?v=1"></script>
-<script src="board.js?v=6"></script>
+<script src="board-measurements.js?v=1"></script>
+<script src="board.js?v=7"></script>
 </body>
 </html>
