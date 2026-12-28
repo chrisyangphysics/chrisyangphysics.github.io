@@ -471,7 +471,16 @@ svg.campus{width:100%;height:100%;display:block;stroke:none;stroke-width:1;fill:
 }
 
 /* Physics keeps stage and topic controls together, above the experiment list. */
-#physicsFilters{display:flex;align-items:center;justify-content:space-between;gap:10px 20px;margin-bottom:24px}
+#physicsFilters{margin-bottom:20px}
+.physics-tools{display:flex;align-items:center;justify-content:space-between;gap:0 20px;flex-wrap:wrap;margin-top:8px}
+.paper-link{display:inline-flex;gap:6px;align-items:center;min-height:44px;font-size:15px;font-weight:600;color:var(--teal)}
+.paper-link:hover{text-decoration:underline;text-underline-offset:4px}
+#physicsTopic{display:flex;gap:6px;flex-wrap:wrap}
+#physicsTopic a{display:flex;flex:1 1 94px;gap:7px;align-items:center;justify-content:center;min-height:60px;border:1px solid transparent;border-radius:9px;font-size:14px;font-weight:600;line-height:1.35;background:var(--grid)}
+#physicsTopic a[aria-current]{background:var(--pill);color:var(--teal);border-color:var(--teal)}
+#physicsTopic a:hover{border-color:var(--teal)}
+#physicsTopic svg{width:21px;flex:none;color:var(--teal)}
+#physicsTopic .cn{display:block;font-size:13px;font-weight:400;color:var(--dim)}
 #physicsStages{display:flex;gap:clamp(14px,2vw,30px);align-items:center}
 #physicsStages a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;position:relative;font-weight:600;padding:0 4px;color:var(--dim)}
 #physicsStages .cn{font-size:14px;font-weight:400}
@@ -479,12 +488,6 @@ svg.campus{width:100%;height:100%;display:block;stroke:none;stroke-width:1;fill:
 #physicsStages a[aria-current] b{background:var(--pill)}
 #physicsStages a[aria-current],#physicsStages a:hover{color:var(--teal)}
 #physicsStages a[aria-current]::after{content:"";position:absolute;inset:auto 0 0;background:currentColor;height:3px;border-radius:2px}
-.physics-topics{display:flex;align-items:center;position:relative;color:var(--teal)}
-.physics-topics select{appearance:none;cursor:pointer;font:inherit;font-size:15px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;min-height:44px;width:100%;padding:6px 36px 6px 42px}
-.physics-topics select:hover{border-color:var(--teal)}
-.physics-topics svg{position:absolute;width:18px;pointer-events:none}
-.physics-topics svg:first-child{left:14px}
-.physics-topics svg:last-child{right:12px}
 .physics-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:28px clamp(20px,2.4vw,36px)}
 .physics-section{min-width:0}
 .physics-section h2{display:flex;align-items:center;gap:12px;min-height:62px;padding:6px 0 10px;border-top:2px solid var(--teal);font:400 clamp(23px,2vw,27px)/1.3 var(--serif);letter-spacing:-.035em}
@@ -499,13 +502,26 @@ svg.campus{width:100%;height:100%;display:block;stroke:none;stroke-width:1;fill:
 .physics-section .experiment canvas{width:44px;height:44px;background:var(--pill);border-radius:9px}
 .physics-section:only-child{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}
 .physics-section:only-child h2,.physics-section:only-child .experiment:only-of-type{grid-column:1/-1}
+@media(max-width:1050px){
+ #physicsTopic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #physicsTopic a{min-height:46px}
+ #physicsTopic .cn{display:inline-block}
+}
 @media(max-width:760px){
- #physicsFilters{display:grid;grid-template-columns:minmax(0,1fr);margin-bottom:18px}
+ #physicsFilters{margin-bottom:10px}
+ #physicsTopic a{font-size:13px;min-height:48px}
+ #physicsTopic .cn{display:block;font-size:12px}
  #physicsStages{justify-content:space-between;gap:4px}
  #physicsStages a{font-size:15px;gap:4px;padding:0 2px}
  #physicsStages .cn,#physicsStages b{font-size:12px}
- .physics-topics select{font-size:16px}
 }
+@media(max-width:550px){
+ #physicsStages{width:100%}
+ #physicsTopic svg{width:16px}
+ #physicsTopic a{gap:4px;font-size:12px}
+ .paper-link{margin-left:auto;font-size:14px}
+}
+@media(max-width:385px){#physicsTopic svg{display:none}}
 @media(max-width:680px){
  .physics-groups,.physics-section:only-child{grid-template-columns:1fr;row-gap:0}
  .physics-section+.physics-section{margin-top:22px}

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper 3 practice · 实验训练 · Chris’s Utopia</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
+<script>
+try {
+ const root=document.documentElement, key='caie.9702.22.';
+ root.classList.toggle('dark',localStorage.getItem(key+'theme')==='dark');
+ root.classList.toggle('no-zh',localStorage.getItem(key+'zh')==='0');
+} catch {}
+</script>
+<link rel="stylesheet" href="brand.css?v=1">
+<link rel="stylesheet" href="motion.css?v=9">
+<link rel="stylesheet" href="waves.css?v=1">
+<link rel="stylesheet" href="bench.css?v=1">
+<link rel="stylesheet" href="practical.css?v=1">
+<script defer src="site-stats.js?v=9"></script>
+</head>
+<body>
+<a class="skip-link" href="#bench">Skip to experiment <span class="zh">进入实验</span></a>
+<header class="course-bar" data-topic="physics-lab"></header>
+<main class="course-width">
+ <div class="mast">
+  <div><a class="back" href="index.html#labs-physics">← Physics labs <span class="zh">物理实验室</span></a>
+  <h1>Paper 3 <span class="zh">实验训练</span></h1></div>
+  <a class="crosslink" href="bench.html#spring">IG Physics <span class="zh">IG 物理实验</span> ↗</a>
+ </div>
+ <nav class="stations" aria-label="Practice tasks · 练习切换">
+  <a href="#pendulum">Q1 · Pendulum <span class="zh">单摆计时与作图</span></a>
+  <a href="#resistance">Q2 · Resistance <span class="zh">电阻测量与评价</span></a>
+ </nav>
+ <div id="bench" tabindex="-1">
+  <div class="bench">
+   <section class="instrument" aria-labelledby="sceneTitle">
+    <div class="sceneHead">
+     <h2 id="sceneTitle"></h2>
+     <div class="tools"><button id="reset">Reset rig <span class="zh">装置复位</span></button></div>
+    </div>
+    <svg id="diagram" role="img" aria-labelledby="sceneTitle" aria-describedby="task" viewBox="0 0 660 350"></svg>
+    <button id="take"></button>
+    <div id="meters" class="meters"></div>
+   </section>
+   <section class="panel card" aria-labelledby="goal">
+    <div><h2 id="goal" class="kicker">AS 9702 · Original practice <span class="zh">原创模拟</span></h2>
+     <p class="instruction" id="task"></p></div>
+    <div class="field">
+     <div class="inline"><label for="length">Length L <span class="zh">长度</span></label><output id="lengthOut" for="length"></output></div>
+     <input type="range" id="length">
+    </div>
+    <div id="timing">
+     <div class="seg">
+      <button id="quick">Auto · 8× <span class="zh">模拟计时</span></button>
+      <button id="manual">Manual · 1× <span class="zh">手动秒表</span></button>
+     </div>
+     <p id="modeHelp" class="instruction fine"></p>
+    </div>
+    <div id="prompt" role="status"></div>
+    <div class="transcribe">
+     <label class="manualEntry"><input type="checkbox" id="byHand"><span id="entryLabel"></span></label>
+     <div id="entryFields" hidden>
+      <label id="squareLabel">T² / s²<input type="number" id="studentSquare" inputmode="decimal" step="any"></label>
+      <div class="answers" id="meterInputs">
+       <label>V / V<input type="number" id="studentV" inputmode="decimal" step=".01"></label>
+       <label>I / A<input type="number" id="studentI" inputmode="decimal" step=".001"></label>
+      </div>
+      <p id="entryHint" class="fine"></p>
+     </div>
+     <p id="entryError" role="alert"></p>
+    </div>
+    <div class="capture">
+     <button class="primary" id="record">Record <span class="zh">记录</span></button>
+     <a id="jump" href="#notebook">Data <span class="zh">数据</span> <span id="counter"></span> ↓</a>
+    </div>
+   </section>
+  </div>
+  <section class="detail" id="notebook" aria-labelledby="dataTitle">
+   <div class="inline">
+    <h2 id="dataTitle">Results <span class="zh">实验数据</span></h2>
+    <div class="actions">
+     <button id="undo">Undo <span class="zh">撤销</span></button>
+     <button id="csv">CSV ↓</button>
+    </div>
+   </div>
+   <p class="fine" id="resultsHelp"></p>
+   <div class="tableWrap" tabindex="0"><table id="data"></table></div>
+  </section>
+  <section class="analysis" id="graphWork">
+   <div>
+    <h2>Line of best fit <span class="zh">拟合直线</span></h2>
+    <p class="instruction">Adjust A and B to balance the points above and below your line. Use both ends to calculate its gradient.
+     <span class="zh">调整 A、B，让数据点均匀分布在直线两侧。用两个端点计算斜率。</span></p>
+    <div id="graph"></div>
+    <div class="answers">
+     <div class="field"><label for="low">A · (0.20, <output id="ay"></output>)</label>
+      <input id="low" type="range" min="0" max="4.5" step=".01" value="1.3"></div>
+     <div class="field"><label for="high">B · (1.00, <output id="by"></output>)</label>
+      <input id="high" type="range" min="0" max="4.5" step=".01" value="3.3"></div>
+    </div>
+   </div>
+   <div class="card panel">
+    <h2>Find g <span class="zh">估算重力加速度</span></h2>
+    <p class="instruction">T² = (4π²/g)L. Use your fitted line, allowing a non-zero intercept.
+     <span class="zh">根据拟合直线求 g，允许截距不为零。</span></p>
+    <div class="answers">
+     <label>Gradient <span class="zh">斜率</span> / s² m⁻¹<input type="number" step="any" inputmode="decimal" id="slope"></label>
+     <label>g / m s⁻²<input type="number" step="any" inputmode="decimal" id="gravity"></label>
+    </div>
+    <button id="checkGraph" class="primary">Check calculations <span class="zh">核对计算</span></button>
+    <p class="feedback" id="graphMsg" role="status"></p>
+    <details id="reference"><summary>Compare with a least-squares fit <span class="zh">对照最小二乘拟合</span></summary>
+     <p id="fit"></p>
+    </details>
+    <label>Conclusion <span class="zh">结论与误差来源</span><textarea id="conclusion" rows="3" maxlength="2000"></textarea></label>
+   </div>
+  </section>
+  <section class="analysis" id="wireWork" hidden>
+   <div>
+    <h2>Test R = kL <span class="zh">检验正比关系</span></h2>
+    <p class="instruction">Calculate k = V / (IL) in Ω m⁻¹. Use the mean of the two k values as the denominator of the percentage difference.
+     <span class="zh">长度用米，求两组 k。用两个 k 之差的绝对值除以它们的平均值，换算成百分数。</span></p>
+    <div class="answers">
+     <label>k₁ / Ω m⁻¹<input id="k1" type="number" step="any" inputmode="decimal"></label>
+     <label>k₂ / Ω m⁻¹<input id="k2" type="number" step="any" inputmode="decimal"></label>
+     <label>ΔI₁ / I₁ (%) <span class="zh">相对不确定度</span><input id="uncertainty" type="number" step="any" inputmode="decimal"></label>
+     <label>Difference (%) <span class="zh">百分差</span><input id="difference" type="number" step="any" inputmode="decimal"></label>
+    </div>
+    <p class="instruction">Use ΔI = 0.001 A. Does the difference in k lie within the given 5% tolerance?
+     <span class="zh">取电流绝对不确定度为 0.001 A。按本题给定的 5% 容差，数据是否支持正比关系？</span></p>
+    <div class="seg">
+     <button id="yes" aria-pressed="false">Supports <span class="zh">支持</span></button>
+     <button id="no" aria-pressed="false">Does not support <span class="zh">不支持</span></button>
+    </div>
+    <button id="checkWire" class="primary">Check calculations <span class="zh">核对计算</span></button>
+    <p id="wireMsg" class="feedback" role="status"></p>
+    <details id="solution"><summary>Worked values <span class="zh">对照计算</span></summary><p id="wireValues"></p></details>
+   </div>
+   <div class="card panel">
+    <h2>Evaluate <span class="zh">评价方法</span></h2>
+    <p class="instruction">Identify a limitation, explain its effect on the result and propose a specific improvement.
+     <span class="zh">指出实验局限，说明它怎样影响测量，并提出有针对性的改进。</span></p>
+    <label>Limitation and effect <span class="zh">局限及影响</span><textarea id="limitation" rows="3" maxlength="2000"></textarea></label>
+    <label>Improvement <span class="zh">改进措施</span><textarea id="improvement" rows="3" maxlength="2000"></textarea></label>
+    <details><summary>Review your explanation <span class="zh">对照分析思路</span></summary>
+     <p class="instruction">The voltmeter includes the clip contacts. Their extra resistance raises apparent R/L most for short wires. Place separate voltage probes just inside the clips. Test more lengths and inspect the intercept on an R–L graph.
+      <span class="zh">测压范围包含夹子，额外接触电阻使短线的 R/L 偏大更明显。用独立电压探针在夹子内侧取样，再增加长度组数，检查 R–L 图像的截距。</span></p>
+    </details>
+   </div>
+  </section>
+  <div class="report">
+   <button id="save">Save report <span class="zh">保存本题报告</span> ↓</button>
+   <a class="crosslink" id="next"></a>
+  </div>
+  <p class="notice">This simulation helps you practise analysis. Use real apparatus to practise setup and handling. Numerical checks use practice tolerances. Written evaluations are for self-review.
+   <span class="zh">本模拟用于实验分析训练。搭建、调试和实际操作仍需使用真实器材。数值核对采用练习容差，文字评价由你自行对照。</span></p>
+ </div>
+</main>
+<footer class="course-width">
+ <a href="https://www.cambridgeinternational.org/Images/664565-2025-2027-syllabus.pdf#page=42" target="_blank" rel="noopener">Cambridge 9702 · Paper 3 <span class="zh">大纲</span> ↗</a>
+ <span>Records stay on this page until reload. <span class="zh">记录仅留在本页，刷新后清空。</span></span>
+ <a href="privacy.html">Privacy <span class="zh">隐私与统计</span></a>
+</footer>
+<script src="motion.js?v=12"></script>
+<script src="experiment-ui.js?v=1"></script>
+<script>window.benches={};</script>
+<script src="bench-electric.js?v=1"></script>
+<script src="practical-model.js?v=1"></script>
+<script src="practical-scenes.js?v=1"></script>
+<script src="practical.js?v=1"></script>
+</body>
+</html>

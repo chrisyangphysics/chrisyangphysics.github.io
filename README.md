@@ -8,7 +8,7 @@
 
 - 首页五张插画进入对应学科的概览。数学、物理、化学、生物、经济学共用三个入口。顶部的 A Level 和 IB 菜单提供按阶段查找的快捷方式。
 - 资料下载 `#downloads` 和视频 `#videos` 共用学科和阶段筛选。A Level 下有 IG、AS、A2，IB 下有 SL、HL。按学科进入时可用 `#physics-ig-files`、`#physics-ig-videos` 这样的链接。视频尚未发布。资料页保留原有 9 份 IG 物理 PDF、预览和 ZIP。
-- 实验室 `#labs` 按学科分区，模型与专题演示共用搜索。[物理实验室](https://chrisyangphysics.github.io/#labs-physics)支持按 [IG](https://chrisyangphysics.github.io/#labs-physics-ig)、[AS](https://chrisyangphysics.github.io/#labs-physics-as)、[A2](https://chrisyangphysics.github.io/#labs-physics-a2) 及主题组合筛选，例如 `#labs-physics-as-optics`。其他学科沿用 `#labs-chemistry` 等学科入口。旧的 `labs.html#all` 转到总览，`labs.html#flow` 等具体实验仍在原地址。
+- 实验室 `#labs` 按学科分区，模型与专题演示共用搜索。[物理实验室](https://chrisyangphysics.github.io/#labs-physics)先按力学、热学、光学、电学、磁学、波动、核物理和量子物理分组，再按 [IG](https://chrisyangphysics.github.io/#labs-physics-ig)、[AS](https://chrisyangphysics.github.io/#labs-physics-as)、[A2](https://chrisyangphysics.github.io/#labs-physics-a2) 及主题组合筛选，例如 `#labs-physics-as-optics`。其他学科沿用 `#labs-chemistry` 等学科入口。旧的 `labs.html#all` 转到总览，`labs.html#flow` 等具体实验仍在原地址。
 - 内容只收录负责人提供或明确指定的项目。无内容的栏目显示未发布状态。不要自行生成题目、练习册、视频示例或追加实验。课程内原有练习、复习及旧链接保留。
 - 首页和各学科目录可以直接打开明信片册。每科四款，每天每科一次，独立等概率抽取，允许重复。学习进度和星星数量不影响领取。星星册中的全站纪念卡另计。
 - 维护目录时在 `study-hub.js` 的 `records` 中登记资料或视频，用 `register` 指定学科、阶段和类型 `files` 或 `videos`。在 `physicsLabs` 中登记物理实验，每项只写一次，最后两项为 `physicsTopics` 中的主题键和适用阶段数组（如 `['ig','as']`）。课程页的三个主入口由 `motion.js` 中的 `mountCourseNav` 统一提供。
@@ -49,6 +49,7 @@
 | 波动光学 · [光强](https://chrisyangphysics.github.io/waves.html#intensity) 与 [偏振](https://chrisyangphysics.github.io/waves.html#polarisation) | `waves.html`、`waves.css`、`waves.js`、`waves-model.js`、`waves-beam.js`、`waves-polar.js`、`waves-plot.js` |
 | 物态变化 | `phase.html`、`phase.css`、`phase-model.js`、`phase-scene.js`、`phase.js` |
 | 电容与电路 | `capacitance.html`、`capacitance.js`、`capacitance.css`、`capacitor-model.js`、`circuit-model.js`、`circuit-3d.js` |
+| [IG 物理实验与 P3 试教说明](PHYSICS-LABS.md) | [六个 IG 实验](bench.html)、[P3 单摆](practical.html#pendulum)与[电阻丝](practical.html#resistance)。共用 `experiment-ui.js`、`bench.css`。数值验证用 `node --test tools/physics-practicals.test.mjs`。 |
 | 实验目录与旧物理入口 | `index.html#labs`、`study-hub.js`、`labs.html`、`labs.js` |
 | 资料下载 | `downloads.html`、`downloads.css`、`ig-*.pdf`、`ig-physics.zip` |
 

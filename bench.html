@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IG Physics · IG 物理实验 · Chris’s Utopia</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
+<script>
+try {
+ const root=document.documentElement, key='caie.9702.22.';
+ root.classList.toggle('dark',localStorage.getItem(key+'theme')==='dark');
+ root.classList.toggle('no-zh',localStorage.getItem(key+'zh')==='0');
+} catch {}
+</script>
+<link rel="stylesheet" href="brand.css?v=1">
+<link rel="stylesheet" href="motion.css?v=9">
+<link rel="stylesheet" href="waves.css?v=1">
+<link rel="stylesheet" href="bench.css?v=1">
+<script defer src="site-stats.js?v=9"></script>
+</head>
+<body>
+<a class="skip-link" href="#bench">Skip to experiment <span class="zh">进入实验</span></a>
+<header class="course-bar" data-topic="physics-lab"></header>
+<main class="course-width">
+ <div class="mast">
+  <div><a class="back" href="index.html#labs-physics">← Physics labs <span class="zh">物理实验室</span></a>
+  <h1>IG Physics <span class="zh">IG 物理实验</span></h1></div>
+  <a class="crosslink" href="practical.html#pendulum">AS Paper 3 <span class="zh">实验训练</span> ↗</a>
+ </div>
+ <nav class="stations" aria-label="Experiments · 实验切换"></nav>
+ <div class="bench" id="bench" tabindex="-1">
+  <section class="instrument" aria-labelledby="sceneTitle">
+   <div class="sceneHead">
+    <h2 id="sceneTitle"></h2>
+    <div class="tools"><button id="reset">Reset <span class="zh">复位</span></button></div>
+   </div>
+   <svg id="diagram" role="img" aria-labelledby="sceneTitle" aria-describedby="task" viewBox="0 0 660 350"></svg>
+   <div class="meters" id="meters"></div>
+  </section>
+  <section class="panel card" aria-labelledby="section">
+   <div><h2 class="kicker" id="section"></h2><p class="instruction" id="task"></p></div>
+   <div id="controls"></div>
+   <div id="law"></div>
+   <div class="capture">
+    <button class="primary" id="record">Record <span class="zh">记录读数</span></button>
+    <a id="jump" href="#notebook">Notes <span class="zh">记录本</span> <span id="counter" aria-live="polite"></span> ↓</a>
+   </div>
+  </section>
+ </div>
+ <section class="detail" id="notebook" aria-labelledby="notesTitle">
+  <div class="inline">
+   <h2 id="notesTitle">Lab notebook <span class="zh">实验记录</span></h2>
+   <div class="actions">
+    <button id="undo">Undo <span class="zh">撤销</span></button>
+    <button id="csv">CSV ↓</button>
+   </div>
+  </div>
+  <p id="empty">Change one variable and record two readings to compare. <span class="zh">只改变一个变量，记录两组读数进行比较。</span></p>
+  <div class="tableWrap" tabindex="0"><table id="data"></table></div>
+  <a class="crosslink" id="related"></a>
+ </section>
+</main>
+<footer class="course-width">
+ <a href="https://www.cambridgeinternational.org/Images/697209-2026-2028-syllabus.pdf#page=43" target="_blank" rel="noopener">Cambridge IGCSE Physics 0625 <span class="zh">大纲</span> ↗</a>
+ <span>Records stay on this page until reload. <span class="zh">记录仅留在本页，刷新后清空。</span></span>
+ <a href="privacy.html">Privacy <span class="zh">隐私与统计</span></a>
+</footer>
+<script src="motion.js?v=12"></script>
+<script src="experiment-ui.js?v=1"></script>
+<script>window.benches={};</script>
+<script src="bench-mechanics.js?v=1"></script>
+<script src="bench-heat-light.js?v=1"></script>
+<script src="bench-electric.js?v=1"></script>
+<script src="bench.js?v=1"></script>
+</body>
+</html>

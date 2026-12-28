@@ -83,7 +83,7 @@ function mountCourseNav(subject,contents){
 const courseUI=(()=>{
  const topic=document.querySelector('header').dataset.topic;
  if(topic==='chemistry')return;
- if(topic==='waves'){mountCourseNav('physics',null);return}
+ if(topic==='waves'||topic==='physics-lab'){mountCourseNav('physics',null);return}
  const zh=s=>'<span class="zh" lang="zh">'+s+'</span>';
  const pair=(a,b)=>a+' '+zh(b);
  const quantum=[

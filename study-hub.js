@@ -42,12 +42,14 @@ const register=(i,stage='',levels=[])=>(type,en,zh,path,tag='',keywords='',hidde
 // A lab can support several levels. Files and videos still belong to a single stage.
 const physicsLevels=['ig','as','a2'];
 const physicsTopics={
- waves:['Waves','波动','','wave sound 声学 机械波','M2 12Q5 0 9 12T16 12T23 12M3 21h17l-3-3'],
+ mechanics:['Mechanics','力学','','forces motion 力 运动','M3 3h18M12 3v3l6 11M12 6v11M5 16Q11 21 18 17M21 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z'],
+ thermal:['Thermal physics','热学','','heat 热物理','M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0M12 10v8m6-13h3m-3 4h2'],
  optics:['Optics','光学','','waves 波动 光 波动光学','M2 19 12 3l10 16ZM2 9l8 3 12-1M10 12l12 4M10 12l12-7'],
- electricity:['Electricity','电学','capacitance.html#capacitance','electricity 电磁学 capacitance capacitor 电容器 电路 电子 电流','M2 12h7M9 4v16m6-16v16m0-8h7'],
+ electricity:['Electricity','电学','capacitance.html#capacitance','electricity 电磁学 电路 电流','M2 12h7M9 4v16m6-16v16m0-8h7'],
+ magnetism:['Magnetism','磁学','','magnet magnetic field 电磁学 磁场 磁铁','M3 4h6v9a3 3 0 0 0 6 0V4h6v9a9 9 0 0 1-18 0ZM3 9h6m6 0h6'],
+ waves:['Waves','波动','','wave sound 声学 机械波','M2 12Q5 0 9 12T16 12T23 12M3 21h17l-3-3'],
  nuclear:['Nuclear physics','核物理','nuclear.html#nuclear','nucleus 原子核 放射性 衰变','M12 12h.01M20.5 3.5c-4-4-21 13-17 17s21-13 17-17ZM3.5 3.5c4-4 21 13 17 17s-21-13-17-17Z'],
- quantum:['Quantum physics','量子物理','quantum.html#home','photon 光子 频率','M3 3h18M3 8h18M3 21h18M12 5v13m-4-4 4 4 4-4'],
- thermal:['Thermal physics','热学','','heat 热物理','M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0M12 10v8m6-13h3m-3 4h2']
+ quantum:['Quantum physics','量子物理','quantum.html#home','photon 光子 频率','M3 3h18M3 8h18M3 21h18M12 5v13m-4-4 4 4 4-4']
 };
 const topics={
  ...physicsTopics,
@@ -62,6 +64,14 @@ for(const [key,[en,zh,url,tags]] of Object.entries(physicsTopics)){
 }
 register(1)('lessons','Photon energy & momentum','光子能量与动量','quantum.html#photon','','photon planck 普朗克',true);
 const physicsLabs=[
+ ['Spring extension','弹簧伸长与胡克定律','bench.html#spring','1.5.1 load force constant Hooke elastic limit proportionality 载荷 伸长量 比例限度 劲度系数','mechanics',['ig','as']],
+ ['Balancing moments','杠杆与力矩平衡','bench.html#moments','1.5.2 lever equilibrium pivot turning effect torque balance 支点 力臂 平衡','mechanics',['ig','as']],
+ ['Pendulum timing · P3 Q1','单摆计时与作图','practical.html#pendulum','1.1 stopwatch gravity period oscillation time gradient graph paper 3 practical P3 实验训练 摆长 周期 秒表 重力加速度 斜率','mechanics',['ig','as']],
+ ['Specific heat capacity','电加热测比热容','bench.html#heat','2.2.2 electrical heating calorimetry temperature energy loss 热量 温升 热损失','thermal',['ig']],
+ ['Converging lens','凸透镜成像','bench.html#lens','3.2.3 thin convex ray diagram image focal length magnification real virtual 焦距 光路图 像距 物距 实像 虚像 放大率','optics',['ig']],
+ ['Resistance of a wire','金属丝长度与电阻','bench.html#wire','4.2.4 wire area resistance ohm ammeter voltmeter 电阻丝 欧姆定律 电压表 电流表 横截面积','electricity',['ig','as']],
+ ['Testing resistance · P3 Q2','电阻丝的测量与评价','practical.html#resistance','paper 3 practical P3 resistivity wire uncertainty percentage difference evaluation improvements 实验训练 电阻率 不确定度 百分差 局限 改进','electricity',['as']],
+ ['Electromagnetic induction','电磁感应','bench.html#induction','4.5.1 solenoid galvanometer magnet Faraday Lenz emf coil 法拉第 线圈 电流计 电动势 楞次定律','magnetism',['ig','a2']],
  ['Progressive waves','行波与质点振动','studio.html#progressive','Wave Studio 波动实验室 travelling wave transverse longitudinal displacement wavelength frequency period IG AS 9702 7.1 7.2 横波 纵波 位移 频率 周期 波长 波速','waves',['ig','as']],
  ['Ripple tank','水波槽与折射','studio.html#ripple','Wave Studio 波动实验室 water refraction wavefront boundary ripple tank IG 0625 3.1 水波 波前 波速 深水 浅水 入射角 折射角','waves',['ig']],
  ['Single-slit diffraction','单缝衍射','studio.html#diffraction','Wave Studio 波动实验室 gap width wavelength Huygens water waves IG AS 9702 8.2 缝宽 波长 惠更斯 水波','waves',['ig','as']],
@@ -90,7 +100,8 @@ const physicsLabs=[
 ];
 for(const [en,zh,url,alias,key,levels] of physicsLabs){
  const [topic,name,,tags]=physicsTopics[key];
- register(1,'',levels)('labs',en,zh,url,key,[alias,topic,name,tags].join(' '))
+ const extra=key==='electricity'&&levels.includes('a2')?'capacitance capacitor 电容器 电子':'';
+ register(1,'',levels)('labs',en,zh,url,key,[alias,topic,name,tags,extra].join(' '))
 }
 const coreBonds=[
  ['Electron transfer','离子键与电子转移','ionic','ionic dot cross shell charge ions NaCl MgCl2 KCl MgO Al2O3 离子 电荷 点叉图 价电子'],
@@ -160,7 +171,6 @@ function options(){
 $('pick').onchange=()=>{location.hash=courseNav.path(+$('pick').value,currentStage,currentType)};
 $('lang').addEventListener('click',()=>{
  options();
- if(!labBox.hidden&&current===1)physicsOptions();
  $('labQuery').placeholder=root.classList.contains('en')?'Search labs':'Search labs · 搜索实验和模型'
 });
 if(root.classList.contains('en'))$('labQuery').placeholder='Search labs';
@@ -249,17 +259,16 @@ function labFilters(i){
    '<span>'+label+'</span><b>'+count+'</b></a>'
  }).join('')
 }
-const topicSelect=$('physicsTopic');
 let activeTopic='';
 function physicsOptions(){
- const english=root.classList.contains('en');
- const all=english?'All topics':'All topics · 全部主题';
- topicSelect.replaceChildren(new Option(all,''));
- for(const [key,[en,zh]] of Object.entries(physicsTopics)){
-  const count=physicsEntries.filter(r=>physicsKey(r)===key&&supportsLevel(r,currentStage)).length;
-  if(count)topicSelect.add(new Option((english?en:en+' · '+zh)+'  ('+count+')',key))
- }
- topicSelect.value=activeTopic
+ const options=$('physicsTopic'),focused=options.contains(document.activeElement);
+ const choices=[['',['All topics','全部分类','','','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z']],...Object.entries(physicsTopics)];
+ options.innerHTML=choices.map(([key,[en,zh,,,icon]])=>{
+  if(key&&!physicsEntries.some(r=>physicsKey(r)===key&&supportsLevel(r,currentStage)))return '';
+  return '<a href="'+labPath(1,currentStage,key)+'"'+(activeTopic===key?' aria-current="page"':'')+'>'+
+   graphic(icon)+'<span>'+en.replace(/ physics$/,'')+' '+cn(zh)+'</span></a>'
+ }).join('');
+ if(focused)options.querySelector('[aria-current]').focus({preventScroll:true})
 }
 function physicsFilters(topic){
  activeTopic=Object.hasOwn(physicsTopics,topic)&&physicsEntries.some(r=>
@@ -274,7 +283,6 @@ function physicsFilters(topic){
  if(focused)$('physicsStages').querySelector('[aria-current]').focus({preventScroll:true});
  physicsOptions()
 }
-topicSelect.onchange=()=>{location.hash=labPath(1,currentStage,topicSelect.value)};
 function physicsSection(rows){
  const key=physicsKey(rows[0]),[en,zh,url,,icon]=physicsTopics[key];
  const title=en+' '+cn(zh);
