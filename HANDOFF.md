@@ -159,3 +159,10 @@ python3 -m http.server 8000 --bind 127.0.0.1
 - task/material-sort 基于 c5383b8。操作见 LIBRARY.md。下载页按学科和阶段排列，管理员保存后学生刷新生效。搜索和统计排名保持原逻辑。
 - library-api.js 在现有 chapter 末尾编码可选的 ⟦cu:1⟧ 等序号，读取时去除。含标记超过 60 字符会在写入前提示。后台编辑保留同组序号，跨组移动清除。维护其他客户端时注意保留标记。
 - 沿用现有管理员接口及版本检查，逐条更新，非原子操作。中断时刷新核对并重新排序。无需部署数据库或修改权限。一次性测试库验证了默认排序、取消、保存、分组、学生视图、口令与次数。
+
+## 2026-12-28 · IG 物理实验与 AS Paper 3 试用
+
+- 本地分支 `task/ig-physics-practicals`，`0f6e310` 保留目录筛选 `9e4859c` 并合入正式分支 `a733fef` 的资料排序和 PDF 预览。实验实现 `2f95a35`。本地试教，未推送或上线。
+- [物理 Lab](index.html#labs-physics) 先按力、热、光、电、磁等八类浏览。之前的 IG、AS、A2 和组合链接继续可用。共 32 项（含一个模型），IG 15 项。目录和路由见 `study-hub.js`、`study-hub.css`、`index.html`，新实验页以 `motion.js` 的 physics-lab 模式复用导航，`site-stats.js` 只增加固定路由。
+- [六项 IG 实验](bench.html)、[单摆](practical.html#pendulum)和[电阻丝](practical.html#resistance)为本地 SVG 与 JS。器材、模型假设、手动与自动计时、CSV 和报告说明见 [PHYSICS-LABS.md](PHYSICS-LABS.md)。Q1 的图轴和描点由系统提供，Q2 文字题自评，数据仅留本页。未接入第三方仿真。
+- `node --test tools/physics-practicals.test.mjs` 8 组通过。Chrome 已核对目录、双语、深色、不同实验独立记录、撤销、复位、导出、放大、P3 输入与反馈、手动和快速计时。IG 模拟 320、375、768、1366 px，P3 追加 900、1024 px。下一步可用手机真机复核触控和下载，按课堂反馈决定发布范围。
