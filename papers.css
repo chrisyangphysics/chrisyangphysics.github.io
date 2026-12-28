@@ -2,13 +2,13 @@
 :root.dark{--bg:#0c2226;--paper:#143034;--ink:#f9f6e9;--dim:#b1c9c6;--line:#395154;--teal:#72ded0;--accent:#ff966e;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:auto;width:min(1060px,92%);background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;padding-bottom:60px}
-.en span{display:none}
+:root.en span{display:none}
 header,.summary,.heading,.row,.courses,.links{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header{border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:42px}
+header{border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:30px}
 a{color:var(--teal);text-decoration:none;font-weight:600}
 a:hover{text-decoration:underline}
 .kicker,.num{font:bold 13px Consolas,monospace;letter-spacing:.09em;color:var(--accent)}
-h1,h2{font:normal clamp(32px,5vw,54px)/1.2 Georgia,serif;margin:12px 0 28px;letter-spacing:-.03em}
+h1,h2{font:normal clamp(30px,4vw,46px)/1.2 Georgia,serif;margin:8px 0 0;letter-spacing:-.03em}
 h1 span{font:600 .55em system-ui;letter-spacing:.04em;white-space:nowrap}
 .courses{justify-content:start;gap:6px}
 button,input,select,.download{min-height:44px;border-radius:9px;font:inherit;border:1px solid var(--line);color:inherit;background:var(--paper);padding:8px 12px}
@@ -45,20 +45,60 @@ h2{font-size:26px;margin:0}
 #events button,#stageLinks button{border-radius:22px;font-size:14px}
 #stageLinks{margin-top:16px}
 #stageLinks[hidden]{display:none}
+
+.mast,.ident{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.mast{justify-content:space-between;margin-bottom:24px}
+.subject select{min-width:178px}
+.ident a,.missing{font-size:13px;color:var(--dim)}
+#groupLabel{font-weight:400}
+#title{margin-bottom:5px}
+#title span{font:500 16px system-ui;color:var(--dim);display:inline-block;letter-spacing:0}
 .contest .row:first-child{border:0}
+.contest .row{flex-wrap:nowrap;padding:15px 0;gap:18px}
+.documents{justify-content:flex-end}
 .documents .download{flex:auto;font-size:14px}
 .documents small{color:var(--dim);min-width:110px;text-align:center}
-@media(max-width:640px){
- .courses a{flex:auto;font-size:14px;padding:8px 5px}
- #events{display:grid;grid-template-columns:repeat(12,1fr)}
- #events button,#stageLinks button{padding:6px;font-size:13px}
- #events button{grid-column:span 4}
- #events button:nth-child(4){grid-column:span 3}
- #events button:nth-child(5){grid-column:span 3}
- #events button:last-child{grid-column:span 6}
- .contest .row{align-items:start;flex-wrap:nowrap;padding:14px 0}
+a.download:hover{background:var(--ink);color:var(--paper);text-decoration:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(max-width:850px){
+ .mast{align-items:start;gap:10px}
+ #title{font-size:23px}
+ .summary>div{flex:1;min-width:200px}
+ .contest .row{align-items:flex-start}
  .contest .num{padding-top:12px}
- .documents{display:grid;grid-template-columns:1fr 1fr;flex:1;gap:5px}
- .documents .download{font-size:13px;padding:10px 2px}
+ .documents{display:grid;grid-template-columns:repeat(2,1fr);flex:1;gap:6px}
  .documents small{min-width:0}
+}
+@media(max-width:640px){
+ header{gap:4px;font-size:12px;margin-bottom:12px;padding-block:8px}
+ .mast .kicker{display:none}
+ .mast h1{font-size:26px;margin:0}
+ .mast h1 span{display:inline-block;margin:0;font-size:15px}
+ form{margin:14px 0}
+ .summary>strong{font-size:13px}
+ #official{font-size:12px}
+ #stageLinks{margin-top:10px}
+ p{margin-bottom:12px}
+ .heading{padding-block:12px}
+ h2{font-size:23px}
+ a.utopia-home{width:144px}
+ .mast{flex-direction:column;margin-bottom:14px}
+ .mast .subject{display:flex;align-items:center;gap:5px;width:100%}
+ .subject select{margin:0 0 0 auto;font-size:15px;min-width:0;width:65%}
+ .courses{display:grid;grid-template-columns:1fr 1.2fr}
+ .courses a{font-size:14px;padding:8px 4px}
+ .courses a:last-child{grid-column:1/-1}
+ #events,#stageLinks{gap:6px}
+ #events{margin:16px 0;padding-top:14px}
+ #events button,#stageLinks button{padding:6px 9px;font-size:13px;flex:auto}
+ .contest .row{gap:8px;flex-wrap:wrap;padding:12px 0}
+ .contest .num{padding:0;width:100%}
+ .documents{flex-basis:100%}
+ .documents .download{font-size:13px;padding:10px 3px}
+ .documents .download:only-child{grid-column:1/-1}
+ .ident{width:100%;justify-content:space-between}
+ .ident a{padding:5px}
+ #title{font-size:22px}
+ #title span{display:block;font-size:14px}
+ .summary{gap:8px}
 }

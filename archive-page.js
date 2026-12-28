@@ -1,0 +1,33 @@
+'use strict';
+const byId=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+try{
+ const pref=k=>localStorage.getItem('caie.9702.22.'+k);
+ document.documentElement.classList.toggle('dark',pref('theme')==='dark');
+ document.documentElement.classList.toggle('en',pref('zh')==='0');
+}catch{}
+const english=document.documentElement.classList.contains('en');
+const dual=(en,zh)=>en+(english?'':' · '+zh);
+const subjectPicker=byId('subject');
+for(const s of paperCatalog)subjectPicker.add(new Option(dual(s.en,s.zh),s.key));
+
+function showArchive(s,area){
+ const contest=area==='competitions';
+ const title=s.en+(contest?' competitions':' past papers');
+ const chinese=s.zh+(contest?'竞赛试卷':'历年真题');
+ document.title=dual(title,chinese)+' | Chris’s Utopia';
+ byId('heading').innerHTML=title+' <span>'+chinese+'</span>';
+ subjectPicker.value=s.key;
+ byId('back').href='index.html#'+s.key+'-files';
+ const tabs=[
+  ['ig',paperUrl(s,'ig'),'IGCSE · '+s.ig],
+  ['al',paperUrl(s),'AS &amp; A Level · '+s.al],
+  ['competitions',contestUrl(s),'Competitions <span>竞赛</span>']
+ ];
+ document.querySelector('.courses').innerHTML=tabs.map(([key,url,label])=>
+  '<a href="'+url+'"'+(key===area?' aria-current="page"':'')+'>'+label+'</a>'
+ ).join('');
+}
+function saveFilters(values){
+ if(location.protocol!=='file:')history.replaceState(null,'','?'+new URLSearchParams(values));
+}

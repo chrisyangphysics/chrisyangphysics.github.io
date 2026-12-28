@@ -15,6 +15,13 @@
 - 维护目录时在 `study-hub.js` 的 `records` 中登记资料或视频，用 `register` 指定学科、阶段和类型 `files` 或 `videos`。在 `physicsLabs` 中登记物理实验，每项只写一次，最后两项为 `physicsTopics` 中的主题键和适用阶段数组（如 `['ig','as']`）。课程页的三个主入口由 `motion.js` 中的 `mountCourseNav` 统一提供。
 - 物理与化学的双语和主题沿用同一组偏好。不要把搜索词或答题内容加入统计。根路径下的历史物理锚点必须继续可用。
 
+## 试卷目录
+
+- 在 [资料下载](https://chrisyangphysics.github.io/#downloads) 选择 CIE 或竞赛。试卷入口按学科和阶段生成，原有学习资料、权限和下载限额仍由资料库管理。试卷 PDF 留在来源站，目录只存链接和文件名。
+- `paper-catalog.js` 定义学科、大纲代码、AS 与 A2 卷别、赛事名称。`archive-page.js` 在两个页面共用。`papers.html?code=9708&paper=a2` 可附加 `year=2024&series=s&variant=32`。`competitions.html?event=UKChO&year=2025` 可指定竞赛和年份。原物理链接保留参数后跳转。
+- 新增常规试卷时核对 PapaCambridge 来源目录中的科目、考季、卷号和文件名。物理存于 `physics-data.js`，其余科目存于 `cie-data.js`。仅收录实际列出或核验过的链接。合卷评分标准用 `ms`，附页用 `in卷号`。9700 的 2020 年 3 月目录原先误列化学卷，改用 Qualified Quest 的独立来源。
+- 竞赛只链接主办方公开材料。物理存于 `competition-data.js`，其余科目存于 `contest-archives.js`。题型标签见 `competitions.js`，NEC 样题按组别展示。更新后运行 `node --test tools/papers.test.mjs`，另用浏览器核对来源文件和预览下载。
+
 ## 默认修改与发布规则
 
 **收到站点负责人明确的修改任务后，除非负责人另有说明，日常修改默认直接完成、验证并发布到正式网站，无需逐次询问是否上传。较大变动先说明方案和影响，等负责人确认后再实施。**

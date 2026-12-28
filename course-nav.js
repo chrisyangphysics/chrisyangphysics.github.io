@@ -9,7 +9,7 @@ function createCourseNav(){
   hl:['HL','Higher Level','高水平课程']
  };
  const programmes={cambridge:['ig','as','a2'],ib:['sl','hl']};
- const codes=[['0580','9709'],['0625','9702'],['0620','9701'],['0610','9700'],['0455','9708']];
+ const codes=[['0580','9709'],...paperCatalog.map(s=>[s.ig,s.al])];
  const isIB=s=>programmes.ib.includes(s);
  const code=(i,s)=>codes[i][s==='ig'?0:1];
  const path=(i,s='',type='')=>'#'+(i<0?(type==='videos'?'videos':'downloads'):keys[i])+
@@ -39,7 +39,7 @@ function createCourseNav(){
   'M3 7c0-4 14-4 14 0S3 11 3 7Zm0 0v5c0 2 4 3 7 3M3 12v4c0 2 3 3 6 3M17 7v3M21 16a5 5 0 1 1-10 0 5 5 0 1 1 10 0Z'
  ];
  function panelBody(programme,i){
-  const ib=programme==='ib';
+  const ib=programme==='ib',subject=!ib&&paperCatalog.find(s=>s.i===i);
   const stagesHTML=programmes[programme].map(s=>{
    const [key,title]=stages[s],target=path(i,s);
    const links=['files','videos'].map(kind=>{
@@ -55,9 +55,10 @@ function createCourseNav(){
   return '<div class="directory-title"><h2>'+models[i][0]+' '+cn(models[i][1])+'</h2>'+
    '<a href="'+path(i)+'">Overview '+cn('学科概览')+arrow+'</a></div>'+
    '<div class="level-grid">'+stagesHTML+'</div>'+
-   '<div class="common-links">'+(i===1&&!ib?
-    '<a href="physics-papers.html?code=9702">A Level 9702 '+cn('历年真题')+arrow+'</a>'+
-    '<a href="physics-competitions.html">Competitions '+cn('物理竞赛')+arrow+'</a>':'')+
+   '<div class="common-links">'+(subject?
+    '<a href="'+paperUrl(subject,'ig')+'">IG '+subject.ig+' '+cn('真题')+arrow+'</a>'+
+    '<a href="'+paperUrl(subject)+'">A Level '+subject.al+' '+cn('真题')+arrow+'</a>'+
+    '<a href="'+contestUrl(subject)+'">Competitions '+cn('竞赛')+arrow+'</a>':'')+
    '<a href="#labs-'+keys[i]+'">'+graphic(groups.labs[2])+models[i][0]+' labs '+cn(models[i][1]+'实验室')+arrow+'</a></div>'
  }
  function overview(i,s){
