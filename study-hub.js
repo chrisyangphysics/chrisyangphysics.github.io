@@ -211,8 +211,11 @@ function renderDirectory(i,type,stage){
   sets.get(key).push(row)
  }
  $('resources').innerHTML=[...sets.values()].map(items=>{
+  if(type==='files')items.sort(window.utopiaLibrary.compareFiles);
   const first=items[0],label=subjectLabel(first.i)+' · '+courseNav.stageName(first.i,first.stage);
-  return '<section class="collection"><div class="row"><h3>'+label+'</h3></div>'+
+  const order=type==='files'&&window.utopiaLibrary.manager&&items.filter(r=>r.fileId).length>1?
+   '<button class="setAccess orderOpen" data-order="'+first.i+'-'+first.stage+'">'+graphic('M4 6h16M4 12h16M4 18h16')+'Reorder '+cn('调整排序')+'</button>':'';
+  return '<section class="collection"><div class="row"><h3>'+label+'</h3>'+order+'</div>'+
    items.map(r=>{
     const link=rowItem(r);
     if(type!=='files')return link;

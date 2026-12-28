@@ -153,3 +153,9 @@ python3 -m http.server 8000 --bind 127.0.0.1
 - `study-hub.js`、`study-hub.css`、`index.html` 为物理增加 IG、AS、A2 筛选和六个主题，阶段页、资料和视频入口带入物理阶段。原子模型列入核物理。点击筛选会更新地址，例如 `#labs-physics-ig` 和 `#labs-physics-as-optics`。`site-stats.js` 将这些筛选地址合并到原物理实验室路径，不上传搜索内容。
 - 按实验适用范围对照 [IGCSE Physics 0625](https://www.cambridgeinternational.org/Images/697209-2026-2028-syllabus.pdf) 和 [AS & A Level Physics 9702](https://www.cambridgeinternational.org/Images/664565-2025-2027-syllabus.pdf)。行波、单缝衍射和原子模型可用于 IG 与 AS。物态变化、随机衰变与半衰期可用于 IG 与 A2。电荷流动使用 RC 充放电模型，归入 A2。23 个实验及 1 个模型去重后共 24 项。
 - 本地 Chrome 模拟 320 至 1440 像素的 11 种宽度，检查四个阶段选项、双语、明暗模式、筛选组合、搜索、刷新、回退、模型弹窗、23 个实验和 3 个专题入口。手机尚未真机测试。
+
+## 2026-12-27 · 管理员资料排序
+
+- task/material-sort 基于 c5383b8。操作见 LIBRARY.md。下载页按学科和阶段排列，管理员保存后学生刷新生效。搜索和统计排名保持原逻辑。
+- library-api.js 在现有 chapter 末尾编码可选的 ⟦cu:1⟧ 等序号，读取时去除。含标记超过 60 字符会在写入前提示。后台编辑保留同组序号，跨组移动清除。维护其他客户端时注意保留标记。
+- 沿用现有管理员接口及版本检查，逐条更新，非原子操作。中断时刷新核对并重新排序。无需部署数据库或修改权限。一次性测试库验证了默认排序、取消、保存、分组、学生视图、口令与次数。
