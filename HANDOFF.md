@@ -173,3 +173,9 @@ python3 -m http.server 8000 --bind 127.0.0.1
 - [直流工作台](circuits.html) 为本站 SVG 加直流稳态求解器。20 种器材及接点、8 张可编辑图、基尔霍夫节点与回路、投影、试卷图及 SVG、JSON 导出。图纸以 `utopia.circuit.v1` 保存在本机。器材模型假设与课堂操作见 [PHYSICS-LABS.md](PHYSICS-LABS.md)。
 - [CircuitJS](circuits.html#circuitjs) 和 [Ray Optics](ray-lab.html) 跨域联网加载，各自管理文件。课堂前建议在实际校园网络上试开。Falstad 默认开启欧标电阻，部分符号与本站仍不同。本站直流、六个 IG 和两项 P3 共用 `lab-background.js` 选择深蓝、黑或白，写入 `utopia.lab.background`。这项偏好与网站主题独立。
 - `node --test tools/*.test.mjs` 27 组通过。Chrome 实测从空白接线、改参、断路、短路、撤销、文件往返、投影、切换底色、在线载入与菜单。直流页 320 至 1536 px，触摸用浏览器模拟。第三方编辑器和手机真机的持续可用性需在授课环境复核。
+
+## 2026-12-28 · 交流电源和 CRO
+
+- 本地分支 `task/classroom-circuit-lab` 继续提交 `10b5e78`。未推送或发布。物理实验目录共 36 项，新增[交流电与双通道示波器](circuits.html#ac)。本轮继续二维基础实验。已有直流图可接着用，点电源可切换交直流，不改变接线。
+- 24 种器材及接点、12 张示例。交流电源、CRO、电容、电感与四张新图在 `board-parts.js`。求解与读数在 `board-solver.js`、`board-signals.js`，示波器在 `board-scope.js` 和同名 CSS。交流电表按总有效值，箭头及 KCL/KVL 取同一瞬时值。正弦稳态共用单一频率，电阻负载整流按周期采样，整流滤波、暂态另用 CircuitJS。CRO 按理想隔离输入，时基、量程与光标暂留本页。详见 [试教指南](PHYSICS-LABS.md)。
+- `node --test tools/*.test.mjs` 共 34 项通过。Chrome 验证从直流旧图换交流源、CRO 探头接线、时基、量程、光标数格、隐藏读数、慢放、文件往返、双语、投影、320 至 1440 px 视口。手机使用模拟触控。
