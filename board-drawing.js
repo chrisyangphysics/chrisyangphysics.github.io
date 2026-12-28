@@ -39,6 +39,61 @@ const boardDrawing=(()=>{
   return +(n/k).toPrecision(4)+' '+prefix+unit
  }
  const title=(s,x,y,colour,anchor='middle',size=19)=>`<text class="caption" x="${x}" y="${y}" fill="${colour}" text-anchor="${anchor}" font-size="${size}">${s}</text>`;
+ // A node can contain several branches. Follow only the actual wires
+ // joining consecutive component terminals, including shared leads.
+ function loopWires(wires,terms){
+  const neighbors=new Map(),used=new Set();
+  function link(a,b,i){
+   if(!neighbors.has(a))neighbors.set(a,[]);
+   neighbors.get(a).push({b,i})
+  }
+  wires.forEach(([a,b],i)=>{link(a,b,i);link(b,a,i)});
+  function port(t,exit){
+   const end=exit===(t.sign===1)?1:0;
+   const tap=t.id!==t.partId&&t.id.endsWith(end?'a':'b');
+   return t.partId+':'+(tap?2:end)
+  }
+  terms.forEach((t,k)=>{
+   const from=port(t,true),to=port(terms[(k+1)%terms.length],false);
+   const prev=new Map([[from,null]]);
+   for(const a of prev.keys()){
+    if(prev.has(to))break;
+    for(const {b,i} of neighbors.get(a)||[])if(!prev.has(b))prev.set(b,{a,i})
+   }
+   for(let step=prev.get(to);step;step=prev.get(step.a))used.add(step.i)
+  });
+  return used
+ }
+ function snapWire({parts,wires},p,at){
+  if(wires.length>=240||['voltmeter','cro','potentiometer'].includes(p.type))return null;
+  if(p.id&&wires.some(w=>w.some(t=>t.startsWith(p.id+':'))))return null;
+  const junction=p.type==='junction',margin=junction?16:76;
+  const hits=[];
+  wires.forEach(([a,b],i)=>{
+   const points=route(forPort(parts,a),forPort(parts,b));
+   for(let j=1;j<points.length;j++){
+    const s=points[j-1],t=points[j],vertical=s.x===t.x;
+    const u=vertical?'y':'x',v=vertical?'x':'y';
+    const lo=Math.min(s[u],t[u])+margin,hi=Math.max(s[u],t[u])-margin;
+    if(lo>hi||Math.abs(at[v]-s[v])>22)continue;
+    const pos=Math.max(lo,Math.min(hi,at[u]));
+    const distance=Math.hypot(at[u]-pos,at[v]-s[v]);
+    if(distance>22)continue;
+    const turn=(p.turn>=2?2:0)+Number(vertical);
+    const reverse=(s[u]>t[u])!==(turn>=2);
+    hits.push({i,[u]:Math.max(lo,Math.min(hi,Math.round(pos/10)*10)),[v]:s[v],turn,reverse,distance})
+   }
+  });
+  hits.sort((a,b)=>a.distance-b.distance);
+  if(!hits.length||hits[1]&&hits[1].distance-hits[0].distance<5)return null;
+  return hits[0]
+ }
+ function insertOnWire(sheet,p,hit){
+  const [a,b]=sheet.wires[hit.i];
+  Object.assign(p,{x:hit.x,y:hit.y,turn:hit.turn});
+  const left=p.id+':0',right=p.type==='junction'?left:p.id+':1';
+  sheet.wires.splice(hit.i,1,[a,hit.reverse?right:left],[hit.reverse?left:right,b])
+ }
  function render({parts,wires},solved,opts){
   const {pick,wire,first,focus,law,show,arrows,white,printing,lang}=opts;
   const mono=printing||opts.exam;
@@ -47,22 +102,20 @@ const boardDrawing=(()=>{
   const selected=white?'#17528b':'#ffcd80';
   const emphasis=new Set(focus?.terms.map(t=>t.partId));
   const net=new Set(law==='kcl'?focus?.terminals:[]);
-  const branchHighlights=new Set();
-  if(law==='kvl'&&focus)for(const n of solved.nodes){
-   if(n.terms.filter(t=>emphasis.has(t.partId)).length>=2)for(const port of n.terminals)branchHighlights.add(port)
-  }
+  const loop=law==='kvl'&&focus&&!mono;
+  const branchHighlights=loop?loopWires(wires,focus.terms):new Set();
+  const accent=white?'#194bc2':'#59ffe0';
   const counts=new Map();
   for(const k of wires.flat())counts.set(k,(counts.get(k)||0)+1);
   const badges=[],symbols=[],contacts=[];
   const cables=wires.map(([a,b],i)=>{
    const d=path(route(forPort(parts,a),forPort(parts,b)));
-   const active=law==='kcl'?net.has(a):branchHighlights.has(a)&&[a,b].every(k=>{
-    const id=k.split(':')[0];return emphasis.has(id)||id.startsWith('J')
-   });
-   const color=wire===i?selected:active?mint:lead;
+   const active=law==='kcl'?net.has(a):branchHighlights.has(i);
+   const color=wire===i?selected:active?(loop?accent:mint):lead;
    if(printing)return `<path d="${d}" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>`;
    return `<g class="cable" data-wire="${i}" role="button" tabindex="0" aria-label="${lang('Wire','导线')} ${a} — ${b}">
-    <path class="lead" d="${d}" fill="none" stroke="${color}" stroke-width="${wire===i?6:white?2.4:3.3}" stroke-linejoin="round"/>
+    ${loop&&active?`<path class="loopTrace" d="${d}" fill="none" stroke="${accent}" opacity=".27" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>`:''}
+    <path class="lead" d="${d}" fill="none" stroke="${color}" stroke-width="${wire===i||active&&loop?6:white?2.4:3.3}" stroke-linejoin="round"/>
     <path d="${d}" fill="none" stroke="transparent" stroke-width="18"/></g>`
   }).join('');
   const relevant=p=>emphasis.has(p.id)||net.has(p.id+':0');
@@ -70,7 +123,8 @@ const boardDrawing=(()=>{
    const {x,y,id,type,turn}=p,r=solved.readings[id]||{};
    const [en,zh,,,unit]=spec[type],vertical=turn%2===1,isMeter=meters.includes(type),junction=type==='junction';
    const lit=show&&(type==='lamp'||type==='led')&&Math.abs(r.i)>1e-8;
-   const colour=lit||r.overload?gold:relevant(p)?mint:ink;
+   const marked=loop&&emphasis.has(id);
+   const colour=lit||r.overload?gold:marked?accent:relevant(p)?mint:ink;
    const extra=['potentiometer','ldr','led'].includes(type);
    const nextToRight=parts.some(q=>q!==p&&q.x>x&&q.x-x<240&&Math.abs(q.y-y)<58);
    const left=x>670||x>=178&&type!=='cro'&&(extra?turn===1:nextToRight);
@@ -102,6 +156,7 @@ const boardDrawing=(()=>{
    const polarity=!mono&&(isMeter||type==='cro')?sign('+',turn)+(type==='cro'?sign('−',(turn+2)%4):''):'';
    symbols.push(`<g transform="translate(${x} ${y})">
     <g ${printing?'':`class="part" data-part="${id}" role="button" tabindex="0" aria-label="${id} ${lang(en,zh)}"`} transform="rotate(${90*turn})">
+     ${marked?`<rect class="loopPart" x="-60" y="-31" width="120" height="62" rx="16" fill="${accent}" fill-opacity=".14" stroke="${accent}" stroke-width="2"/>`:''}
      ${printing?'':hit+halo}
      ${lit&&!white?'<circle r="31" fill="#ffbc50" opacity=".24"/>':''}
      <g class="symbol" color="${colour}" fill="none" stroke="currentColor" stroke-width="${white?2.4:3}" stroke-linecap="round" stroke-linejoin="round">${shape(p)}</g>
@@ -129,5 +184,5 @@ const boardDrawing=(()=>{
   }
   return {cables,symbols:symbols.join('')+badges.join('')+contacts.join('')}
  }
- return {format,forPort,route,path,render}
+ return {format,forPort,route,path,render,snapWire,insertOnWire}
 })();

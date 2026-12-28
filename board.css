@@ -39,6 +39,10 @@
 #localLab .switches button:hover,#localLab .switches button[aria-pressed=true]{background:#1f525b;border-color:#8adfd3a6;color:#acfff1}
 #drawFoot{font-size:13px;line-height:1.55;color:#bed7dc;background:#06141f55}
 #hint{flex:1;min-width:125px;overflow-wrap:anywhere}
+#loopTag{color:#082f39;background:#59ffe0;border-radius:6px;padding:5px 9px;font-size:15px}
+#drawing.white #loopTag{color:white;background:#194bc2}
+#snapPreview{color:#ffce69}
+#drawing.white #snapPreview{color:#aa4500}
 #viewport{overflow:auto;flex:1;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;scrollbar-width:thin;overscroll-behavior:contain}
 #paper{width:100%;display:block;min-width:0;user-select:none;-webkit-user-select:none;color:#ecf9f8;font:500 19px var(--course-font);overflow:hidden;outline-offset:-4px}
 #paper .part,#paper .port,#paper .cable{touch-action:none;cursor:pointer;outline-offset:1px}
@@ -74,6 +78,7 @@
 .lawModes{background:var(--wash);border:0;margin-bottom:10px}
 .lawModes button{flex:1;min-height:38px}
 #equation select{width:100%}
+#equation .loopWarning{color:var(--rust);line-height:1.5;margin-top:6px;overflow-wrap:anywhere}
 #equation .rows{margin-top:8px;max-height:200px;overflow:auto}
 #equation .line{display:flex;gap:8px;justify-content:space-between;align-items:center;font:15px var(--course-type);padding:5px 0;border-bottom:1px solid var(--line)}
 #equation .line b{font-weight:600;color:var(--accent)}

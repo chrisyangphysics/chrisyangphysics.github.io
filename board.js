@@ -3,7 +3,7 @@
  const $=id=>document.getElementById(id),root=document.documentElement;
  const lang=(en,zh)=>root.classList.contains('no-zh')?en:zh;
  const {spec,keys,ports,make,shape,examples,example,sources}=boardParts;
- const {render,format,forPort,route,path}=boardDrawing;
+ const {render,format,forPort,route,path,snapWire,insertOnWire}=boardDrawing;
  const storage='utopia.circuit.v1',paper=$('paper'),lab=$('localLab');
  const history=[],future=[];
  const icons={
@@ -175,7 +175,7 @@
  }
  function hint(msg){
   $('hint').textContent=msg||(first?lang('Choose a second terminal. Esc cancels.','请选择另一个端子，点空白处或按 Esc 取消。'):
-   lang('Join two dots to wire. Drag parts to move.','点两个端子接线，拖动元件调整位置。'))
+   lang('Drag a part onto a wire to insert it. Shift skips snapping.','拖到导线上自动接入，按住 Shift 自由放置。'))
  }
  function refreshScope(){
   boardScope.update(circuit,signals,show,background==='white');
@@ -188,7 +188,7 @@
   lab.classList.toggle('hasScope',available);
   lab.classList.toggle('scopeActive',available&&scopeView)
  }
- function displayView(on){scopeView=on;refreshScope();inspector()}
+ function displayView(on){scopeView=on;refreshScope();inspector();draw()}
  $('showScope').onclick=()=>displayView(true);
  $('showLaws').onclick=()=>displayView(false);
  $('scopeReveal').onclick=()=>$('reveal').click();
@@ -237,7 +237,10 @@
   if(refresh)inspector();else selectionReadings()
  }
  function draw(){
-  const {cables,symbols}=render(circuit,solution,{pick,wire,first,focus,law,show,arrows,white:background==='white',black:background==='black',exam,lang,signals});
+  const visible=law==='kvl'&&!$('analysis').hidden&&!exam&&focus;
+  $('loopTag').hidden=!visible;
+  $('loopTag').textContent=visible?lang('Loop ','回路 ')+(index+1):'';
+  const {cables,symbols}=render(circuit,solution,{pick,wire,first,focus:law==='kvl'&&!visible?null:focus,law,show,arrows,white:background==='white',black:background==='black',exam,lang,signals});
   $('wires').innerHTML=cables;$('parts').innerHTML=symbols;
   for(const [k,v] of [['exam',exam],['direction',arrows],['reveal',show]]){
    $(k).setAttribute('aria-pressed',v)
@@ -257,14 +260,40 @@
    return rank(b)-rank(a)
   })
  }
+ function loopInfo(count,truncated){
+  const independent=solution.loops.length;
+  const summary=truncated?lang('Showing first '+count,'仅显示前 '+count+' 个回路'):lang(count+' loops',count+' 个回路');
+  const info=summary+lang(' · '+independent+' independent',' · 其中 '+independent+' 个独立');
+  const members=new Set(solution.loops.flatMap(l=>l.terms.map(t=>t.partId)));
+  const outside=circuit.parts.filter(p=>!members.has(p.id)&&!['junction','voltmeter','cro'].includes(p.type));
+  const connected=new Set(circuit.wires.flat()),loose=[];
+  for(const p of outside){
+   for(let i=0;i<ports(p);i++){
+    const id=p.id+':'+i;
+    if(connected.has(id))continue;
+    const {x,y}=forPort(circuit.parts,id);
+    const side=x<p.x?lang(' left',' 左端'):x>p.x?lang(' right',' 右端'):y<p.y?lang(' top',' 上端'):lang(' bottom',' 下端');
+    loose.push(p.id+side)
+   }
+  }
+  const power=outside.filter(p=>sources.includes(p.type)||p.type==='current').map(p=>p.id);
+  const open=outside.filter(p=>p.type==='switch'&&!p.closed).map(p=>p.id);
+  const notices=[];
+  if(power.length)notices.push(power.join(', ')+lang(' has no return path.',' 未形成供电回路。'));
+  if(open.length)notices.push(open.join(', ')+lang(' is open.',' 已断开。'));
+  if(loose.length)notices.push(lang('Unwired: ','未接线端子 ')+loose.slice(0,4).join(', ')+(loose.length>4?'…':''));
+  return `<p class="instruction">${info}</p>`+(notices.length?`<p class="loopWarning" role="status">${notices.join(' ')}</p>`:'')
+ }
  function lawPanel(){
-  const current=law==='kcl',choices=current?nodes():solution.loops;
+  const current=law==='kcl';
+  const {choices,truncated}=current?{choices:nodes()}:boardSolver.loopChoices(solution);
+  const info=current||!solution.nodes.length?'':loopInfo(choices.length,truncated);
   $('kcl').setAttribute('aria-pressed',current);$('kvl').setAttribute('aria-pressed',!current);
   if(!choices[index])index=0;
   focus=choices[index];
   const box=$('equation');
   if(!focus){
-   box.innerHTML='<p>'+lang('Connect a source and load to explore this law.','连接电源与负载，形成通路后再观察。')+'</p>';return
+   box.innerHTML=info||'<p>'+lang('Connect a source and load to explore this law.','连接电源与负载，形成通路后再观察。')+'</p>';return
   }
   const title=(n,k)=>{
    if(!current)return lang('Loop ','回路 ')+(k+1)+' · '+n.terms.map(t=>t.id).join(' → ');
@@ -283,7 +312,7 @@
   const desc=current?lang('Current in = current out','流入电流之和 = 流出电流之和'):lang('Voltage rises = voltage drops','电势升高之和 = 电势降低之和');
   box.innerHTML=`<select id="which" aria-label="${lang('Choose node or loop','选择节点或回路')}">
    ${choices.map((n,k)=>`<option value="${k}" ${index===k?'selected':''}>${title(n,k)}</option>`).join('')}</select>
-   <div class="rows">${parts.map(t=>{
+   ${info}<div class="rows">${parts.map(t=>{
     const v=num(t);
     const direction=v==null||v===0?'—':current?(v<0?lang('In','流入'):lang('Out','流出')):(v<0?lang('Rise','升高'):lang('Drop','降低'));
     return `<div class="line"><b>${t.id}</b><small>${direction}</small><span>${show?format(v==null?null:Math.abs(v),unit):'? '+unit}</span></div>`
@@ -504,7 +533,23 @@
   while(find(prefix+n))n++;
   return prefix+n
  }
- function add(type,at,original){
+ let paletteType=null;
+ function previewSnap(hit,type){
+  const el=$('snapPreview');
+  if(!hit){
+   if(el.childElementCount){el.replaceChildren();hint()}
+   return
+  }
+  const [a,b]=circuit.wires[hit.i];
+  const d=path(route(forPort(circuit.parts,a),forPort(circuit.parts,b)));
+  const joint=type==='junction';
+  el.innerHTML=`<path stroke="currentColor" stroke-width="12" opacity=".55" fill="none" d="${d}"/>
+   <g transform="translate(${hit.x} ${hit.y}) rotate(${90*hit.turn})" stroke="currentColor" stroke-width="3" fill="none">
+   ${joint?'<circle r="11" fill="currentColor"/>':`<rect x="-60" y="-29" width="120" height="58" rx="12" fill="${background==='white'?'white':'#0b2836'}" stroke-dasharray="6 4"/>
+   ${shape(make(type,'',0,0))}<circle cx="-60" r="6" fill="currentColor"/><circle cx="60" r="6" fill="currentColor"/>`}</g>`;
+  hint(lang('Release to insert · Shift to skip','松手接入导线 · 按住 Shift 自由放置'))
+ }
+ function add(type,at,original,hit){
   if(!keys.includes(type)||circuit.parts.length>=80){hint(lang('80 parts maximum.','最多放置 80 个器材。'));return}
   const old=snapshot(),id=newId(type),p=original?{...original,id}:make(type,id,0,0);
   if(type==='ac')p.frequency=frequency();
@@ -524,6 +569,7 @@
     }
    }
   }
+  if(hit)insertOnWire(circuit,p,hit);
   resetSelection();circuit.parts.push(p);pick=id;commit(old);
   if(type==='cro'){
    const probes=circuit.parts.filter(part=>part.type==='cro');
@@ -548,7 +594,7 @@
   if(!first){
    resetSelection();first=t;
    const p=find(t.split(':')[0]);
-   if(p.type==='junction'){pick=p.id;law='kcl';index=nodes().findIndex(n=>n.terminals.includes(t));lawPanel()}
+   if(p.type==='junction'&&law==='kcl'){pick=p.id;index=nodes().findIndex(n=>n.terminals.includes(t));lawPanel()}
    draw();inspector();hint();return
   }
   const a=first;resetSelection();
@@ -584,7 +630,10 @@
   if(!drag.moved&&Math.hypot(dx,dy)<7)return;
   drag.moved=true;
   if(drag.p){
-   place(drag.p,drag.x+dx,drag.y+dy);first=null;pick=drag.p.id;wire=-1;draw()
+   const at={x:drag.x+dx,y:drag.y+dy};
+   drag.snap=e.shiftKey?null:snapWire(circuit,drag.p,at);
+   place(drag.p,at.x,at.y);first=null;pick=drag.p.id;wire=-1;draw();
+   previewSnap(drag.snap,drag.p.type)
   }else if(drag.port){
    const start=forPort(circuit.parts,drag.port);
    $('loose').setAttribute('d',path(route(start,end)))
@@ -594,13 +643,18 @@
   if(!drag||drag.id!==e.pointerId)return;
   const d=drag;drag=null;
   $('loose').removeAttribute('d');
-  if(d.p&&d.moved)commit(d.old);
+  if(d.p&&d.moved){
+   previewSnap(null);
+   if(d.snap&&!e.shiftKey)insertOnWire(circuit,d.p,d.snap);
+   commit(d.old)
+  }
   else if(d.port&&d.moved){
    const end=locate(e);resetSelection();first=d.port;
    if(end&&end!==first)connect(end);else{draw();hint()}
   }else activate(d.hit)
  };
  function cancel(){
+  previewSnap(null);
   if(drag?.p){drag.p.x=drag.x;drag.p.y=drag.y}
   choose(null)
  }
@@ -616,13 +670,21 @@
  $('palette').onclick=e=>{const el=e.target.closest('[data-add]');if(el)add(el.dataset.add)};
  $('palette').ondragstart=e=>{
   const el=e.target.closest('[data-add]');if(!el)return;
+  paletteType=el.dataset.add;
   e.dataTransfer.setData('application/x-utopia-part',el.dataset.add);
   e.dataTransfer.effectAllowed='copy'
  };
- paper.ondragover=e=>{if(e.dataTransfer.types.includes('application/x-utopia-part'))e.preventDefault()};
+ $('palette').ondragend=()=>{paletteType=null;previewSnap(null)};
+ paper.ondragleave=e=>{if(!paper.contains(e.relatedTarget))previewSnap(null)};
+ const paletteHit=(type,e)=>e.shiftKey?null:snapWire(circuit,{type,turn:0},xy(e));
+ paper.ondragover=e=>{
+  if(!paletteType)return;
+  e.preventDefault();previewSnap(paletteHit(paletteType,e),paletteType)
+ };
  paper.ondrop=e=>{
   e.preventDefault();const type=e.dataTransfer.getData('application/x-utopia-part');
-  if(keys.includes(type))add(type,xy(e))
+  previewSnap(null);
+  if(keys.includes(type))add(type,xy(e),null,paletteHit(type,e))
  };
 
  function centrePart(p){

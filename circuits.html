@@ -17,7 +17,7 @@ try {
 <link rel="stylesheet" href="waves.css?v=1">
 <link rel="stylesheet" href="lab-background.css?v=1">
 
-<link rel="stylesheet" href="board.css?v=2">
+<link rel="stylesheet" href="board.css?v=3">
 <link rel="stylesheet" href="board-scope.css?v=2">
 <link rel="stylesheet" href="board-advanced.css?v=1">
 <script defer src="site-stats.js?v=12"></script>
@@ -75,9 +75,11 @@ try {
        </defs>
        <rect width="840" height="560" fill="url(#dotGrid)"/>
        <g id="wires"></g><g id="parts"></g><path id="loose" fill="none"/>
+       <g id="snapPreview" pointer-events="none"></g>
       </svg>
      </div>
      <div id="drawFoot">
+      <strong id="loopTag" hidden></strong>
       <p id="hint" role="status"></p>
       <div class="switches"><button id="zoomOut"></button><button id="fit"></button><button id="zoomIn"></button></div>
      </div>
@@ -133,6 +135,8 @@ try {
        <span class="zh">投影或放大电路、示波器时，用「调参」选择器材。即使元件在画面外，也可以直接调整参数。</span></li>
      <li>Click a part to add it or drag it onto the grid. Move a part by its body. Select it to rotate, duplicate, adjust or delete.
        <span class="zh">点器材即可添加，也可以拖到画布。拖动元件本体调整位置，选中后可旋转、复制、调参数或删除。</span></li>
+     <li>Drag an unwired part onto a long wire and release at the orange preview. Hold Shift to skip snapping. Wire voltmeters, CROs and three-terminal dividers manually.
+       <span class="zh">把未接线的元件拖到较长的直导线上，出现橙色预览后松手即可接入。按住 Shift 可自由放置。电压表、示波器和三端电位器需手动接线。</span></li>
      <li>Join two round terminals by tapping each in turn or dragging between them. Branch from a terminal or select a wire and insert a junction. Crossings alone do not connect. Esc cancels a wire.
        <span class="zh">依次点两个圆形端子或从元件端子拖线。同一端子可分支，也可选中导线再插入接点。单击接点可接线，拖动可调整位置。交叉处没有接点就不导通。按 Esc 取消接线。</span></li>
      <li>Tap a switch to toggle it. Place an ammeter in series and a voltmeter in parallel. A positive reading follows the marked polarity. Select a junction or loop to highlight its branches.
@@ -165,12 +169,12 @@ try {
 </footer>
 <script src="motion.js?v=12"></script>
 <script src="lab-background.js?v=1"></script>
-<script src="board-solver.js?v=2"></script>
+<script src="board-solver.js?v=3"></script>
 <script src="board-signals.js?v=2"></script>
 <script src="board-parts.js?v=3"></script>
-<script src="board-drawing.js?v=2"></script>
+<script src="board-drawing.js?v=3"></script>
 <script src="board-scope.js?v=2"></script>
 <script src="board-advanced.js?v=1"></script>
-<script src="board.js?v=3"></script>
+<script src="board.js?v=4"></script>
 </body>
 </html>

@@ -15,6 +15,31 @@ function draw(key,options={}){
  return symbols+cables
 }
 
+test('dropping a lamp splits the return wire and lights the complete selected loop',()=>{
+ const sheet=parts.example('parallel'),lamp=parts.make('lamp','L1',300,320);
+ const hit=drawing.snapWire(sheet,lamp,{x:300,y:455});
+ assert.ok(hit?.reverse);
+ drawing.insertOnWire(sheet,lamp,hit);
+ sheet.parts.push(lamp);
+ assert.deepEqual([lamp.x,lamp.y,lamp.turn],[300,460,0]);
+ assert.equal(drawing.snapWire(sheet,lamp,{x:120,y:180}),null);
+ const result=solver.solve(sheet.parts,sheet.wires);
+ assert.ok(Math.abs(result.readings.B1.i+.15)<1e-8);
+ const focus=result.loops.find(l=>l.terms.some(t=>t.id==='L1'));
+ const svg=drawing.render(sheet,result,{law:'kvl',focus,wire:-1,show:true,lang:en=>en});
+ assert.equal(svg.symbols.match(/loopPart/g).length,6);
+ assert.equal(svg.cables.match(/loopTrace/g).length,8)
+});
+
+test('vertical drops rotate components and leave probes and ambiguous crossings alone',()=>{
+ const sheet=parts.example('parallel'),at={x:121,y:180};
+ sheet.parts.find(p=>p.id==='B1').y+=80;
+ assert.equal(drawing.snapWire(sheet,{type:'resistor',turn:0},at).turn,1);
+ for(const type of ['cro','voltmeter','potentiometer'])assert.equal(drawing.snapWire(sheet,{type},at),null);
+ sheet.wires.push(sheet.wires[0]);
+ assert.equal(drawing.snapWire(sheet,{type:'lamp'},at),null)
+});
+
 test('changing the canvas colour keeps the circuit and readings intact',()=>{
  for(const options of [{},{white:true},{black:true}]){
   const svg=draw('parallel',options);

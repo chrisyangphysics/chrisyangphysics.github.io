@@ -77,6 +77,37 @@ test('junctions, duplicate links, two loops and signs at a split',()=>{
  assert.equal(result.nodes[0].terms.length,3)
 });
 
+test('KVL menu follows lamp rewiring and includes non-basis paths exactly once',()=>{
+ const {parts,wires}=board.example('parallel');
+ parts.push(board.make('lamp','L1',300,420),board.make('lamp','L2',300,200));
+ wires.splice(wires.findIndex(w=>w.includes('B1:1')),1);
+ wires.push(['A1:1','L2:1'],['L2:0','L1:1'],['J2:0','L1:1']);
+ function verify(rank,count){
+  const result=solve(parts,wires);
+  check(result,rank);
+  const {choices}=solver.loopChoices(result);
+  assert.equal(choices.length,count);
+  const keys=new Set(choices.map(({terms})=>{
+   close(terms.reduce((s,t)=>s+t.v,0),0);
+   return terms.map(t=>t.id).sort().join(' ')
+  }));
+  assert.equal(keys.size,count);
+  return keys
+ }
+ assert.ok(verify(2,3).has('A3 L2 R2'));
+ wires.push(['L1:0','B1:1']);
+ const closed=verify(3,6);
+ for(const path of ['A1 B1 L1 L2 S1','A1 A2 B1 L1 R1 S1','A1 A3 B1 L1 R2 S1'])assert.ok(closed.has(path));
+ parts.find(p=>p.id==='S1').closed=false;
+ verify(2,3)
+});
+test('parallel multigraph bounds display while retaining independent loops',()=>{
+ const loads=Array.from({length:18},(_,i)=>resistor('R'+(i+1),20));
+ const result=solve([source,...loads],loads.flatMap(p=>parallel(source.id,p.id)));
+ const menu=solver.loopChoices(result);
+ assert.equal(menu.choices.length,128);assert.ok(menu.truncated);
+ assert.deepEqual(menu.choices.slice(0,18),result.loops)
+});
 test('balanced Wheatstone bridge has three independent loops',()=>{
  const parts=[source,...[10,20,30,60].map((v,j)=>resistor('R'+(j+1),v)),part('G1','galvanometer')];
  const r=check(solve(parts,[...series('V1','R1','R2'),...series('V1','R3','R4'),

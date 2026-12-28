@@ -316,6 +316,56 @@ const boardSolver=(()=>{
   }));
   return {error,readings,nodes,loops}
  }
- return {solve}
+ // Keep the independent basis for solving. Only expand it for the KVL menu,
+ // never for each of the waveform samples. Every simple loop has a unique
+ // last chord, so trace paths back through previously inserted edges only.
+ function loopChoices({nodes,loops}){
+  const choices=loops.slice(),limit=Math.max(128,loops.length);
+  if(loops.length<2)return {choices};
+  const ends=new Map(),adj=nodes.map(()=>[]),added=new Set();
+  nodes.forEach((node,i)=>{
+   for(const t of node.terms){
+    if(!ends.has(t.id))ends.set(t.id,[]);
+    ends.get(t.id)[t.sign===1?0:1]=i
+   }
+  });
+  function insert(t){
+   if(added.has(t.id))return;
+   added.add(t.id);
+   const [a,b]=ends.get(t.id);
+   if(a===b)return;
+   const reverse={...t,sign:-t.sign,v:-t.v||0};
+   adj[a].push({to:b,term:t.sign===1?t:reverse});
+   adj[b].push({to:a,term:t.sign===1?reverse:t})
+  }
+  for(const {terms} of loops)terms.slice(1).forEach(insert);
+  for(const {terms} of loops){
+   const [chord]=terms,[a,b]=ends.get(chord.id);
+   if(a===b)continue;
+   const path=[chord],visited=new Set(),basis=new Set(terms.map(t=>t.id));
+   function visit(u){
+    if(u===a){
+     if(path.every(t=>basis.has(t.id)))return;
+     if(choices.length===limit)return true;
+     choices.push({terms:path.slice()});return
+    }
+    visited.add(u);
+    // Prune dead ends before branching, including large disconnected meshes.
+    const reachable=new Set([a]);
+    for(const v of reachable)for(const {to} of adj[v])if(!visited.has(to))reachable.add(to);
+    for(const {to,term} of adj[u]){
+     if(!reachable.has(to))continue;
+     path.push(term);
+     if(visit(to))return true;
+     path.pop()
+    }
+    visited.delete(u)
+   }
+   if(visit(b))return {choices,truncated:true};
+   insert(chord)
+  }
+  return {choices}
+ }
+ return {solve,loopChoices}
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=boardSolver;
