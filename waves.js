@@ -229,29 +229,29 @@ canvas.addEventListener('lostpointercapture',()=>{drag=null});
 // Two controlled setups per investigation. Each one updates the apparatus and its graph.
 const trials={
  area:{
-  question:['Same power, twice the area. What changes?','功率不变，截面积加倍，光强怎么变？'],
+  title:['Beam area at constant power','功率相同时的光束截面积'],
   labels:['2 m²','4 m²'],setups:[{area:2},{area:4}],
   finding:['At 40 W, spreading the beam over twice the area halves the intensity from 20 to 10 W m⁻².','保持 40 W，光束截面积加倍，光强从 20 降至 10 W m⁻²。']
  },
  amplitude:{
-  question:['What if the amplitude doubles?','振幅加倍，强度也加倍吗？'],
+  title:['Amplitude and intensity','振幅与强度'],
   labels:['A₀','2 A₀'],setups:[{amplitude:1},{amplitude:2}],
   finding:['The intensity rises from 10 to 40 W m⁻². Switch the graph to (A / A₀)² to see a straight line through the origin.','强度从 10 增至 40 W m⁻²。把横轴切换到振幅比的平方，图像就变成过原点的直线。']
  },
  distance:{
-  question:['Twice as far from the same point source?','离同一点光源的距离加倍，会怎样？'],
+  title:['Distance from the source','到点光源的距离'],
   labels:['1 m','2 m'],setups:[{distance:1},{distance:2}],
   finding:['Four times the spherical area shares the same 40 W. Each square metre now receives a quarter of the original power.','球面积变为原来的 4 倍，而总功率仍为 40 W，单位面积接收的功率降为原来的四分之一。']
  },
  polarisation:{
-  question:['Can an extra filter let light through?','加一片偏振片，反而有光通过？'],
+  title:['Two and three polarisers','两片与三片偏振片'],
   labels:['0° → 90°','0° → 45° → 90°'],setups:[{filters:[0,90]},{filters:[0,45,90]}],
   finding:['Start with vertically polarised light. Crossed axes block it. Insert a 45° filter between them and the last two filters each pass half of what reaches them.','竖直偏振光遇到正交的两片时完全消光。中间插入 45° 偏振片后，后两片各透过到达该片光强的一半。']
  }
 };
 function investigation(){
  const trial=trials[mode];
- $('question').innerHTML=pair(...trial.question);
+ $('comparisonTitle').innerHTML=pair(...trial.title);
  $('compare').innerHTML=trial.labels.map((v,i)=>'<button data-case="'+i+'">'+v+'</button>').join('');
  $('finding').innerHTML=pair(...trial.finding);
 }

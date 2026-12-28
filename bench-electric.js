@@ -21,7 +21,7 @@
    ${label(-65,7,symbol,20)}${label(22,9,value,26,mint)}
   </g>`
  }
- // Paper 3 supplies its own rounded readings and a switch in series with the cell.
+ // The measurement bench supplies its own rounded readings and a switch in series with the cell.
  function drawWire(s,meters){
   const {i,v}=meters||circuit(s),x=70+5.2*s.length,width=40*Math.sqrt(s.area);
   const contact=meters?`<path d="M180 52L${meters.closed?'218 52':'212 27'}" stroke="${mint}" stroke-width="4" stroke-linecap="round"/>
@@ -140,8 +140,7 @@
  Object.assign(window.benches,{
   wire:{
    short:['Wire','电阻丝'],title:['Resistance of a wire','金属丝长度与电阻'],section:'4.2.4',
-   task:['Set the contact to 20, 40 and 80 cm. Keep the area and material fixed. Does doubling the length double V / I?',
-    '把触点依次移到 20、40、80 cm，保持截面积和材料不变。长度加倍时，V / I 也加倍吗？'],
+   description:['Move the contact on the wire or use the slider to change its effective length.','点按导线或拖动滑杆，可改变接入电路的长度。'],
    formula:'R = V / I   ·   R ∝ L / A',
    note:['Measure across the gold section at 20 °C. The 5 Ω resistor limits current. R uses unrounded readings.',
     '电压表测金色线段两端的电压，温度保持在 20 °C。5 Ω 电阻用于限流。R 由未取整的读数计算。'],
@@ -161,8 +160,7 @@
   },
   induction:{
    short:['Induction','电磁感应'],title:['Electromagnetic induction','电磁感应'],section:'4.5.1',
-   task:['At x = −3 cm, reverse the velocity, then stop. Compare the needle readings. What happens if you reverse the poles instead?',
-    '在 x = −3 cm 处反向运动，再让磁铁静止。比较指针偏转。如果只对调磁极会怎样？'],
+   description:['The galvanometer shows the current at the selected magnet position and velocity.','检流计显示磁铁在当前位置和速度下的感应电流。'],
    formula:'ε = −N ΔΦ / Δt',
    note:['Extension beyond IG. The induced field opposes the change in flux. This snapshot uses a 200 Ω circuit and an approximate flux profile. Rightwards is positive.',
     '公式为 IG 拓展。感应磁场阻碍磁通量的变化。图示为瞬时状态，回路总电阻为 200 Ω，磁通量分布采用近似模型，向右为正方向。'],

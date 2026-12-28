@@ -159,7 +159,7 @@
  Object.assign(window.benches,{
   heat:{
    short:['Heating','电加热'], title:['Specific heat capacity','测量比热容'], section:'2.2.2',
-   task:['Heat equal masses for the same time at the same power. How does heat loss affect the estimate?','取相同质量，用相同功率加热相同时间。散热会让测得的比热容偏大还是偏小？'],
+   description:['The heater, sample and thermometer share an insulated or exposed container.','容器内装有加热器、样品和温度计，可切换绝热与散热条件。'],
    formula:'c ≈ Pt / (m Δθ)',
    note:['Start at 20 °C. Use the displayed temperature rise. The exposed sample loses 1.5 W per °C above room temperature. Container heat capacity is ignored.','初温为 20 °C，用显示的温升计算。未保温时，样品每高于室温 1 °C 就多散失 1.5 W。忽略容器的热容量。'],
    controls:[
@@ -181,7 +181,7 @@
   },
   lens:{
    short:['Lens','凸透镜'], title:['Converging lens','凸透镜成像'], section:'3.2.3',
-   task:['Keep f at 12 cm. Try u = 24, 18, 12 and 8 cm. Which images could you project onto a screen?','保持焦距为 12 cm，把物距依次调到 24、18、12 和 8 cm。哪些像能用光屏接收？'],
+   description:['The ray diagram updates with object distance and focal length.','调节物距和焦距，光路与像的位置会同步变化。'],
    formula:'1/f = 1/u + 1/v   ·   m = −v/u',
    note:['IG focuses on ray diagrams. The equation is an extension. Negative v means a virtual image. Dashed rays are backward extensions. Both axes rescale to fit.','IG 以光线作图为主，公式为拓展。负像距表示虚像，虚线光路为反向延长线。横纵比例随画面调整。'],
    controls:[

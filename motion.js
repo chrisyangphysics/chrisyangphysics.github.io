@@ -113,10 +113,11 @@ const courseUI=(()=>{
  const topicColumn=t=>`<div><a class="topic-link" href="${overview(t)}"><b>${t}</b> ${names[t]}</a>
  ${t===22?`<a href="${path(22)}#photon">Photon energy ${zh("光子能量与动量")}</a>`:""}
  ${courses[t].map(([slug,en,cn])=>`<a href="${path(t)}#${slug}">${pair(en,cn)}</a>`).join('')}</div>`;
- const contents=document.querySelector('header').dataset.topic==='downloads'
+ const labOnly=topic==='lab'||new URLSearchParams(location.search).get('view')==='lab';
+ const contents=topic==='downloads'
   ? `<div><a href="#notes">${pair('Topic notes','知识点总结')}</a><a href="#definitions">${pair('Definitions','必背定义与默写')}</a></div>`
   : [19,22,23].map(topicColumn).join('');
- const navigation=mountCourseNav('physics',contents);
+ const navigation=mountCourseNav('physics',labOnly?null:contents)||(()=>{});
  function tiles(t,art){
    const others=[19,22,23].filter(n=>n!==t);
    return `<div class="lab-heading"><h2>${pair('Interactive labs','互动实验')}</h2>
@@ -142,19 +143,25 @@ const courseUI=(()=>{
  };
  function lessonHead(t,i){
    const [slug,en,cn,q,question]=courses[t][i], [eq,idea,translation]=keyIdeas[slug];
+   if(labOnly)return `<div class="lesson-head"><div class="lesson-meta"><a href="index.html#labs-physics">← ${pair('Physics labs','物理实验室')}</a><span>${code(t,i)}</span></div>
+   <h1>${pair(en,cn)}</h1></div>`;
    return `<div class="lesson-head"><div class="lesson-meta"><a href="${overview(t)}">← ${names[t]}</a><span>${code(t,i)} / 04</span></div>
    <h1>${pair(en,cn)}</h1><p>${pair(q,question)}</p>
    <details class="key-idea"><summary>${pair('Key idea','核心知识')} <strong>${eq}</strong></summary><p>${pair(idea,translation)}</p></details></div>`;
  }
  function lessonFoot(t,i,[en,cn,ans,explain]){
    const prev=courses[t][i-1],next=courses[t][i+1];
+   if(labOnly)return `<div class="lesson-next">
+   ${prev?' <a href="#'+prev[0]+'">← '+pair(prev[1],prev[2])+'</a>':''}
+   <a href="index.html#labs-physics">${pair('Physics labs','物理实验室')}</a>
+   ${next?'<a href="#'+next[0]+'">'+pair(next[1],next[2])+' →</a>':''}</div>`;
    return `<section class="self-check"><h3>${pair('Check your understanding','随堂思考')}</h3>
    <p>${pair(en,cn)}</p><details><summary>${pair('Worked answer','查看解析')}</summary><p>${pair(ans,explain)}</p></details></section>
    <div class="lesson-next"><a href="${prev?'#'+prev[0]:overview(t)}">← ${prev?prev[1]:'Overview'}</a>
    <a href="${study('cards',t)}">${pair('Flashcards','知识卡片')}</a>
    <a href="${next?'#'+next[0]:study('workbook',t)}">${next?next[1]:'Workbook'} →</a></div>`;
  }
- return {navigation,tiles,lessonHead,lessonFoot,nuclear,quantum,capacitance};
+ return {labOnly,navigation,tiles,lessonHead,lessonFoot,nuclear,quantum,capacitance};
 })();
 
 const observePage=(()=>{

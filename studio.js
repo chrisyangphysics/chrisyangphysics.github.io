@@ -26,11 +26,9 @@ const configs={
   meters:s=>[['Wavelength','波长',s.lambda,'m'],['Period','周期',s.T,'s'],['Speed','波速',s.v,'m/s']],
   desc:['Drag the amber probe to follow one particle.','拖动橙色探针，追踪一个质点。'],
   law:'v = fλ',note:['At fixed speed, double the frequency and watch the wavelength halve.','固定波速，把频率加倍，观察波长减半。'],
-  concept:['Following a particle','质点怎样运动？','The pattern travels to the right. Each particle oscillates about its own equilibrium position, across the direction of travel in a transverse wave and along it in a longitudinal wave.','波形向右传播，质点在自己的平衡位置附近振动。横波的振动垂直于传播方向，纵波的振动平行于传播方向。'],
+  concept:['Following a particle','质点的运动','The pattern travels to the right. Each particle oscillates about its own equilibrium position, across the direction of travel in a transverse wave and along it in a longitudinal wave.','波形向右传播，质点在自己的平衡位置附近振动。横波的振动垂直于传播方向，纵波的振动平行于传播方向。'],
   try:['Space and time','区分两张图','Pause to measure the distance between two crests on the ruler. On the trace, measure the time between peaks at one position. Particle displacements are magnified. x marks the equilibrium position.','暂停后用尺量相邻波峰之间的距离，再从下图读出同一质点两次到达波峰的时间间隔。位移已放大，x 表示平衡位置。'],
-  graph:['Probe trace','探针振动'],foot:['Two periods at the selected position. The dot marks the current phase.','显示所选质点两个周期的振动，圆点标出当前相位。'],
-  task:['Set v to 6 m/s. Tune f for a 3 m wavelength. What is the period?','把波速设为 6 m/s，调出波长 3 m 的行波。周期是多少？','s',.5,
-   s=>s.v===6&&s.f===2,'Use f = v / λ, then T = 1 / f.','先用 f = v / λ 调频，再算 T = 1 / f。']
+  graph:['Probe trace','探针振动'],foot:['Two periods at the selected position. The dot marks the current phase.','显示所选质点两个周期的振动，圆点标出当前相位。']
  },
  standing:{
   name:['Stationary','驻波'],title:['Fixed string','两端固定的弦'],tag:'8.1',draw:drawStrings,
@@ -39,11 +37,9 @@ const configs={
   meters:s=>[['Wavelength','波长',s.lambda,'m'],['Frequency','频率',s.f,'Hz'],['Nodes','波节数',s.n+1,'']],
   desc:['Drag the probe from a node to an antinode.','从波节向波腹拖动探针。'],
   law:'L = nλ / 2',note:['The ends are fixed 8 m apart. Each loop is half a wavelength.','弦长固定为 8 m，每个波腹所在的弦段长半个波长。'],
-  concept:['Where do the waves cancel?','哪里始终相消？','Two waves of equal amplitude and frequency travel in opposite directions. Each contributes half the maximum standing-wave amplitude. Adjacent nodes are λ/2 apart.','两列等振幅、同频率的波相向传播。每列分波的振幅是波腹振幅的一半，相邻波节间距为 λ/2。'],
+  concept:['Nodes and antinodes','波节与波腹','Two waves of equal amplitude and frequency travel in opposite directions. Each contributes half the maximum standing-wave amplitude. Adjacent nodes are λ/2 apart.','两列等振幅、同频率的波相向传播。每列分波的振幅是波腹振幅的一半，相邻波节间距为 λ/2。'],
   try:['Freeze a straight string','暂停在弦拉直的瞬间','At a node the particle stays still. When the whole string passes through equilibrium, particles at the antinodes move fastest. Switch off the component waves to compare.','波节处的质点始终静止。整根弦同时通过平衡位置时，波腹处的质点速率最大。可关闭分波观察。'],
-  graph:['Probe trace','探针振动'],foot:['Compare the motion on opposite sides of a node. Adjacent loops oscillate in antiphase.','把探针放在同一波节的两侧比较。相邻两段的质点反相振动。'],
-  task:['Make four loops on the 8 m string at 6 m/s. How far apart are adjacent nodes?','在 8 m 长的弦上调出 4 个波腹，波速设为 6 m/s。相邻波节相距多少？','m',2,
-   s=>s.n===4&&s.v===6,'Count the loops, then divide L by that number.','先数波腹，再用弦长除以波腹数。']
+  graph:['Probe trace','探针振动'],foot:['Compare the motion on opposite sides of a node. Adjacent loops oscillate in antiphase.','把探针放在同一波节的两侧比较。相邻两段的质点反相振动。']
  },
  ripple:{
   name:['Ripple tank','水波槽'],title:['Water refraction','水波折射'],tag:'IG 3.1',draw:drawWater,
@@ -54,9 +50,7 @@ const configs={
   law:'sin r = (v₂ / v₁) sin i',note:['The incident speed is 12 cm/s. Frequency is unchanged at the boundary.','入射波速为 12 cm/s，穿过分界线时频率不变。'],
   concept:['From deep to shallow','从深水到浅水','Wavefronts meet at the boundary. For oblique incidence a lower speed leads to a shorter wavelength and a smaller angle to the normal.','分界面两侧的波前连续。水波斜入射到波速较低的一侧时，波长变短，传播方向靠近法线。'],
   try:['Change one variable','一次改变一个量','Set normal incidence and lower the speed ratio. The direction stays the same even as wavelength changes. This model ignores reflection and dispersion.','把入射角调到 0°，再减小波速比。波长会变，方向保持不变。模型忽略反射和色散。'],
-  graph:['Refraction angle','折射角'],foot:['Refracted angle r against incidence i for the selected speed ratio.','在当前波速比下，观察折射角随入射角的变化。'],
-  task:['Set i to 30°, the speed ratio to 0.5 and f to 2 Hz. Find the shallow-water wave speed.','设置入射角 30°、波速比 0.5、频率 2 Hz。浅水区波速是多少？','cm/s',6,
-   s=>s.angle===30&&s.slow===.5&&s.f===2,'Multiply 12 cm/s by the speed ratio.','将深水区波速乘以波速比。']
+  graph:['Refraction angle','折射角'],foot:['Refracted angle r against incidence i for the selected speed ratio.','在当前波速比下，观察折射角随入射角的变化。']
  },
  critical:{
   name:['Critical angle','临界角'],title:['Critical angle','临界角与全反射'],tag:'IG 3.2.2',draw:drawCritical,
@@ -65,11 +59,9 @@ const configs={
   meters:s=>[['Incidence i','入射角',s.angle,'°'],['Critical c','临界角',s.critical,'°'],['Refraction r','折射角',s.r,'°']],
   desc:['Drag the laser. Measure angles from the normal.','拖动光源。角度均从法线量起。'],
   law:'sin c = n₂ / n₁',note:['Set i = c, then increase i slightly.','对准临界角后，稍微增大入射角。'],
-  concept:['Where does the ray go?','折射光去了哪里？','Snell’s law gives n₁ sin i = n₂ sin r. When n₁ > n₂, the refracted ray reaches 90° at i = c and runs along the boundary. Only for i > c is there total internal reflection. The angle of reflection still equals i.','由折射定律 n₁ sin i = n₂ sin r，当 n₁ > n₂ 且 i = c 时，折射角为 90°，折射光沿界面传播。只有 i > c 时才发生全反射，反射角仍等于入射角。'],
+  concept:['Refraction and reflection','折射与反射','Snell’s law gives n₁ sin i = n₂ sin r. When n₁ > n₂, the refracted ray reaches 90° at i = c and runs along the boundary. Only for i > c is there total internal reflection. The angle of reflection still equals i.','由折射定律 n₁ sin i = n₂ sin r，当 n₁ > n₂ 且 i = c 时，折射角为 90°，折射光沿界面传播。只有 i > c 时才发生全反射，反射角仍等于入射角。'],
   try:['Reverse the path','交换介质试一试','Compare glass, water and diamond with air. For air we use n₂ = 1, so n₁ = 1 / sin c. Swap the media and try to recover total internal reflection. The moving marks show direction only. Beam brightness is illustrative.','比较玻璃、水和钻石射向空气时的临界角。取空气折射率 n₂ = 1，得到 n₁ = 1 / sin c。交换两侧介质，再试试能否发生全反射。动标只表示传播方向，亮度为示意。'],
-  graph:['Refraction vs incidence','折射角与入射角'],foot:['The curve ends at 90° when a critical angle exists. The shaded region indicates total internal reflection.','存在临界角时，曲线在折射角 90° 处终止。阴影区表示全反射。'],
-  task:['For glass (1.50) to air (1.00), set i = c. What is c to one decimal place?','从玻璃（1.50）射向空气（1.00），将入射角调至临界角。临界角是多少？保留一位小数。','°',41.8,
-   s=>s.n1===1.5&&s.n2===1&&s.atCritical,'Use c = sin⁻¹(1 / 1.50) in degree mode.','用角度制计算 c = sin⁻¹(1 / 1.50)。']
+  graph:['Refraction vs incidence','折射角与入射角'],foot:['The curve ends at 90° when a critical angle exists. The shaded region indicates total internal reflection.','存在临界角时，曲线在折射角 90° 处终止。阴影区表示全反射。']
  },
  diffraction:{
   name:['Diffraction','衍射'],title:['Single gap','单缝衍射'],tag:'8.2',draw:drawWater,
@@ -77,12 +69,10 @@ const configs={
   freq:['Frequency','频率',1,3,.05,'Hz'],
   meters:s=>[['Wavelength','波长',s.lambda,'cm'],['Gap b','缝宽',s.gap,'cm'],['b / λ','缝宽比',s.ratio,'']],
   desc:['Compare the outgoing wavefronts. Ticks are 1 cm apart.','观察出射波前的形状。短刻度间距为 1 cm。'],
-  law:'b / λ = bf / v',note:['At 12 cm/s try b = λ, then widen the gap to 3λ.','波速为 12 cm/s。先令缝宽等于波长，再加宽到三倍波长。'],
+  law:'b / λ = bf / v',note:['The wave speed is 12 cm/s. The gap width b and wavelength λ share the same scale.','波速为 12 cm/s。缝宽 b 和波长 λ 使用相同的长度刻度。'],
   concept:['Spreading at a gap','波通过狭缝后的扩散','At a fixed wavelength the wave spreads more widely as the gap narrows towards one wavelength. With a wide gap the central wavefront stays nearly straight.','波长固定时，缝宽从远大于波长缩小到与波长相近，扩散更明显。缝很宽时，中央波前近似平直。'],
   try:['A model of wavefronts','波前模型','The slit is represented by a row of coherent secondary sources. Weak wavefronts are enhanced. Compare the shapes of the fronts. Their brightness is qualitative.','狭缝用一列相干次波源近似，画面增强了弱波的对比度。此模型适合比较波前形状，亮度不能用于测量强度。'],
-  graph:['Gap in wavelengths','缝宽与波长之比'],foot:['At fixed b, increasing frequency decreases λ. The dashed line marks b = λ.','固定缝宽时，频率增大，波长减小。虚线标出 b = λ。'],
-  task:['Set f to 2 Hz. Adjust the gap until b = λ. What gap is needed?','把频率设为 2 Hz，调节到缝宽等于波长。此时缝宽是多少？','cm',6,
-   s=>s.f===2&&s.gap===6,'Calculate λ from v / f. Check for a ratio of 1.','用 v / f 求波长，核对缝宽比是否为 1。']
+  graph:['Gap in wavelengths','缝宽与波长之比'],foot:['At fixed b, increasing frequency decreases λ. The dashed line marks b = λ.','固定缝宽时，频率增大，波长减小。虚线标出 b = λ。']
  },
  interference:{
   name:['Interference','干涉'],title:['Young’s double slit','杨氏双缝'],tag:'8.3',draw:drawYoung,
@@ -92,10 +82,8 @@ const configs={
   desc:['Drag the screen probe vertically. The paths are schematic.','上下拖动光屏探针。光路为示意。'],
   law:'Δy ≈ λD / a',note:['Try blocking S₂ at a dark fringe. Compare the reading with both slits open.','在暗纹处遮住第二缝，与双缝都开放时的读数比较。'],
   concept:['Path difference','光程差与相位差','Two narrow slits have the same amplitude and phase at the source. For small angles, Δ ≈ ay/D. A half-integer number of wavelengths gives destructive interference.','两条理想窄缝同相、等振幅。在小角度近似下，光程差 Δ ≈ ay/D。相差半整数倍波长时，两束光相消。'],
-  try:['One slit or two?','遮住一缝会怎样？','The rotating vectors represent the two fields and their sum in slow motion. The scale uses the two-slit maximum as 100%. One slit gives 25% everywhere in this model, which neglects the single-slit envelope.','旋转矢量慢放两束光的电场与合成电场。双缝最亮处记为 100%，单独开一缝时为 25%。模型忽略单缝衍射包络。'],
-  graph:['Screen intensity','光屏强度'],foot:['y is measured from the centre of the screen. Positive y points upwards.','y 从光屏中心量起，向上为正。'],
-  task:['Open both slits at 550 nm, a = 0.5 mm, D = 2 m. Find the first dark fringe above the centre. Enter y.','开放双缝，设波长 550 nm、缝距 0.5 mm、屏距 2 m。把探针移至中心上方首条暗纹，填入 y。','mm',1.1,
-   s=>s.open===2&&s.nm===550&&s.a===.5&&s.D===2&&Math.abs(s.y-1.1)<.025,'The first minimum is half a fringe spacing from the centre.','第一条暗纹距离中心半个条纹间距。']
+  try:['One and two slits','单缝与双缝','The rotating vectors represent the two fields and their sum in slow motion. The scale uses the two-slit maximum as 100%. One slit gives 25% everywhere in this model, which neglects the single-slit envelope.','旋转矢量慢放两束光的电场与合成电场。双缝最亮处记为 100%，单独开一缝时为 25%。模型忽略单缝衍射包络。'],
+  graph:['Screen intensity','光屏强度'],foot:['y is measured from the centre of the screen. Positive y points upwards.','y 从光屏中心量起，向上为正。']
  },
  doppler:{
   name:['Doppler','多普勒'],title:['Moving sound source','移动声源'],tag:'7.3',draw:drawDoppler,
@@ -106,9 +94,7 @@ const configs={
   law:'f′ = fv / (v ∓ u)',note:['Sound travels at 340 m/s. Use − for approach and + for recession.','声速为 340 m/s。靠近时分母取减号，远离时取加号。'],
   concept:['Crests on the move','移动声源的波峰','Each crest expands from the source position at the moment of emission. A stationary receiver ahead encounters closer crests and hears a higher frequency.','每个波峰从发射瞬间的声源位置向外传播。前方的静止接收器遇到更密集的波峰，听到的频率更高。'],
   try:['Compare equal time intervals','比较同一段时间内的振动','The pass repeats to keep the microphones on opposite sides. Icons are schematic. Compare the number of cycles in each 10 ms trace. All three start at the same phase for comparison.','画面循环演示声源在两台固定接收器之间经过，图标尺寸为示意。三条声压曲线均取 10 ms，从相同相位开始，方便比较振动次数。'],
-  graph:['Received frequency','接收频率'],foot:['Upper curve for the observer ahead, lower curve for the one behind.','上方曲线对应前方接收器，下方曲线对应后方接收器。'],
-  task:['Set the source to 400 Hz. Tune the speed for 500 Hz ahead. What is the source speed?','把声源设为 400 Hz，调到前方听见 500 Hz。声源速度是多少？','m/s',68,
-   s=>s.f===400&&s.u===68,'For approach, solve 500 = 400 × 340 / (340 − u).','声源靠近，解方程 500 = 400 × 340 / (340 − u)。']
+  graph:['Received frequency','接收频率'],foot:['Upper curve for the observer ahead, lower curve for the one behind.','上方曲线对应前方接收器，下方曲线对应后方接收器。']
  }
 };
 
@@ -118,7 +104,6 @@ const station=()=>Object.hasOwn(configs,location.hash.slice(1))?location.hash.sl
 let mode=station(),cfg,s,t=0,drag=null,hit=null;
 let playing=!quietMotion.matches,frame=0,last=0,onStage=true,onPlot=true;
 let records=[],undo=null;
-const completed=new Set();
 const scene=$('scene'),graph=$('graph'),rate=$('rate');
 const isString=()=>mode==='progressive'||mode==='standing';
 const palette={};
@@ -320,7 +305,7 @@ function criticalPanel(){
 }
 function setOptics(values){
  Object.assign(states.critical,values);
- $('feedback').textContent='';update();
+ update();
 }
 $('mediaBar').onclick=e=>{
  const b=e.target.closest('button');
@@ -336,14 +321,13 @@ function field(key){
 function change(key,v){
  const [,,min,max,step]=meta(key);
  states[mode][key]=Number(clamp(Math.round(v/step)*step,min,max).toFixed(4));
- $('feedback').textContent='';
  update();
 }
 $('controls').oninput=e=>change(e.target.id,e.target.valueAsNumber);
 $('optionsBar').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
  states[mode][cfg.options[0]]=Number(b.dataset.value);
- $('feedback').textContent='';update();
+ update();
 };
 function update(){
  s=measure(states[mode]);s.guides=$('guides').checked;
@@ -378,16 +362,6 @@ scene.onpointerdown=e=>{
 };
 scene.onpointermove=moveProbe;
 scene.onlostpointercapture=()=>{drag=null};
-function showScore(){$('score').textContent=completed.size+' / '+modes.length}
-$('check').onsubmit=e=>{
- e.preventDefault();
- const task=cfg.task,match=task[4](s),correct=Math.abs($('answer').valueAsNumber-task[3])<.0001,ok=match&&correct;
- const result=ok?['Correct. Your settings and answer agree.','正确，实验条件与答案都符合要求。']:
-  !match?['Adjust the apparatus to match the task, then check again.','先按题目调整实验参数，再检查答案。']:[task[5],task[6]];
- if(ok)completed.add(mode);
- showScore();$('feedback').classList.toggle('good',ok);$('feedback').innerHTML=pair(...result);
-};
-$('answer').oninput=()=>{$('feedback').textContent=''};
 function build(){
  cfg=configs[mode];t=0;drag=null;hit=null;
  document.title=cfg.title[0]+' · Wave Studio · Chris’s Utopia';
@@ -409,10 +383,6 @@ function build(){
  $('graphTitle').innerHTML=pair(...cfg.graph);$('graphFoot').innerHTML=pair(...cfg.foot);
  graph.setAttribute('aria-label',cfg.graph[0]+' · '+cfg.foot[0]);
  $('notes').innerHTML=[cfg.concept,cfg.try].map(([en,cn,a,b])=>'<div><h2>'+pair(en,cn)+'</h2><p>'+pair(a,b)+'</p></div>').join('');
- $('question').innerHTML=pair(cfg.task[0],cfg.task[1]);
- $('answer').value='';$('answerUnit').textContent=cfg.task[2];
- $('feedback').textContent='';$('hint').open=false;
- $('hint').querySelector('p').innerHTML=pair(cfg.task[5],cfg.task[6]);showScore();
  update();playback();
 }
 $('stations').innerHTML=modes.map(k=>'<a href="#'+k+'">'+svg(configs[k].icon)+'<span>'+pair(...configs[k].name)+'</span></a>').join('');
@@ -420,7 +390,7 @@ window.addEventListener('hashchange',()=>{mode=station();build()});
 $('reset').onclick=()=>{states[mode]=setup(mode);rate.value='1';$('guides').checked=true;build()};
 function jump(el){el.focus({preventScroll:true});el.scrollIntoView({block:'start'})}
 document.querySelector('.skip-link').onclick=e=>{e.preventDefault();jump($('bench'))};
-$('goTask').onclick=e=>{e.preventDefault();jump($('challenge'))};
+
 
 // Notebook values are snapshots. They do not leave this document.
 function row(r,i){
@@ -446,7 +416,7 @@ function notebook(){
  $('log').tBodies[0].innerHTML=records.map(row).join('');
  $('total').textContent=count;
  $('empty').hidden=!!count;
- $('export').disabled=$('clear').disabled=$('log').hidden=$('goLog').hidden=!count;
+ $('export').disabled=$('clear').disabled=$('log').hidden=!count;
  $('undo').hidden=!undo;
  $('notice').textContent=plain(count+' measurements',count+' 条实验记录');
 }

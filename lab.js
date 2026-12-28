@@ -112,7 +112,7 @@ function render(){
  if(study)studyPage(study[1],study[2]);
  else cleanup=i>=0?lesson(i):landing();
  if(key==='nuclear'||!key) $('app').setAttribute('data-home','');else $('app').removeAttribute('data-home');
- if(key==='chapters'){$('chapters').click();history.replaceState(null,'','#nuclear')}
+ if(key==='chapters'&&!courseUI.labOnly){$('chapters').click();history.replaceState(null,'','#nuclear')}
  window.scrollTo(0,0);
  observePage($('app'));
 }
@@ -128,7 +128,7 @@ function massLab(){
  <canvas width="980" height="388" class="plot" id="bind" aria-label="Protons and neutrons before and after binding"></canvas>
  <div class="row"><span id="composition"></span><button class="pill primary" id="assemble"></button></div>
  <div id="masses"></div><div id="energy"></div></div>
- <div class="panel"><h3>Where did the mass go? ${z('质量去哪了？')}</h3>
+ <div class="panel"><h3>Mass defect ${z('质量亏损')}</h3>
  <span class="formula">E = mc²</span>
  <p>${bi('Mass is a measure of rest energy. A nucleus has less rest energy than its free protons and neutrons. Their mass difference is the <b>mass defect</b>.','静止质量对应静能。原子核的静能低于各自由核子的静能之和，两种状态的质量之差称为质量亏损。')}</p>
  <span class="formula">B = Δm c²</span>
@@ -203,7 +203,7 @@ function curveLab(){
  <div id="curveMode" class="controls" role="group" aria-label="Graph view"></div>
  <div id="examPlot">${bindingSketch()}
  <p>${bi('Rise steeply, reach one peak near Fe (A ≈ 56), then fall gently.','左侧陡升，在铁（Fe，A ≈ 56）附近形成一个峰，右侧缓降。')}</p>
- <p class="note">${bi('For a sketch, omit the small fluctuations. Add any points requested in the question.','画趋势图时省略轻核区的小起伏。若题目指定了核素，再标出相应位置。')}</p></div>
+ <p class="note">${bi('The smooth curve omits small fluctuations for light nuclei.','简图省略了轻核区的小起伏。')}</p></div>
  <div id="samplePlot" hidden><div id="bindingPlot"></div>
  <label for="point">Select a nucleus ${z('选择核素')}</label>
  <input id="point" type="range" min="0" max="${points.length-1}" value="10">
@@ -213,7 +213,7 @@ function curveLab(){
  <span class="formula">Q = ΣB<sub>final</sub> − ΣB<sub>initial</sub></span>
  <p>${bi('A higher average binding energy per nucleon means tighter binding. With the total nucleon number fixed, a gain in total binding energy is released. Count free nucleons with zero binding energy.','平均结合能越高，核子结合越紧。总核子数守恒时，总结合能增加多少，就释放多少能量。游离核子的结合能按零计算。')}</p>
  </div></div>
- <div class="panel strip"><h3>Balance the equation ${z('配平核反应方程')}</h3>
+ ${courseUI.labOnly?'':`<div class="panel strip"><h3>Balance the equation ${z('配平核反应方程')}</h3>
  <p>${bi('The upper number A counts nucleons. The lower number Z gives charge in units of e. Each sum must balance separately.','上标 A 是核子数，下标 Z 是以元电荷为单位的电荷数。反应前后两项分别守恒。')}</p>
  <div class="formula">²₁H + ³₁H → ⁴₂He + <span id="unknown">?</span></div>
  <div class="controls" id="balance"><button class="chip">¹₁H</button><button class="chip">¹₀n</button><button class="chip">⁰₀γ</button></div>
@@ -221,14 +221,14 @@ function curveLab(){
  <details><summary>Calculate the energy released ${z('计算这次反应的释能')}</summary>
  <p>${bi('Subtract the final rest mass from the initial rest mass. The atomic masses include two electrons on each side.','用反应物总静质量减去生成物总静质量。采用原子质量时，两侧均计入两个电子。')}</p>
  <p>Δm = (2.014102 + 3.016049 − 4.002603 − 1.008665) u = 0.018883 u</p>
- <span class="formula">Q = Δm c² ≈ 17.6 MeV ≈ 2.82 × 10⁻¹² J</span></details></div>`;
+ <span class="formula">Q = Δm c² ≈ 17.6 MeV ≈ 2.82 × 10⁻¹² J</span></details></div>`}`;
  function update(){
    const p=points[+$('point').value];
    $('bindingPlot').innerHTML=graph(240,10,[0,40,80,120,160,200,240],[0,2,4,6,8,10],points,p,'Nucleon number A','B / A  (MeV per nucleon)','var(--green)','<text x="158" y="56">Fe · Ni</text><text x="451" y="125">²³⁸U</text>');
    $('pointValue').innerHTML=readings([['Nuclide',p[2]],['A',p[0]],['B / A',p[1]+' MeV']]);
  }
  $('point').oninput=update;
- chips('curveMode',['Exam sketch '+z('考试简图'),'Data '+z('核素数据')],i=>{
+ chips('curveMode',['Trend '+z('趋势图'),'Data '+z('核素数据')],i=>{
    $('examPlot').hidden=i!==0;
    $('samplePlot').hidden=i===0;
  });
@@ -240,7 +240,7 @@ function curveLab(){
      '<p>'+bi('Start on the right. When a heavy nucleus splits, its medium-mass fragments lie further left and higher on the curve.','从右侧的重核出发。裂变产生的中等质量原子核在图上更靠左，平均结合能更高。')+'</p>':
      '<p>'+bi('Start on the left. When deuterium and tritium fuse, the helium nucleus lies further right and higher on the curve.','从左侧的轻核出发。氘和氚聚变生成的氦核在图上更靠右，平均结合能更高。')+'</p>';
  });
- [...$('balance').children].forEach((b,i)=>b.onclick=()=>{
+ if(!courseUI.labOnly)[...$('balance').children].forEach((b,i)=>b.onclick=()=>{
    $('unknown').textContent=b.textContent;
    $('check').innerHTML=[
      bi('A balances, but charge would be 2 → 3. Try a neutral particle.','核子数守恒，但电荷数从 2 变成了 3。试试中性粒子。'),
@@ -268,7 +268,7 @@ function randomLab(){
  <div class="panel strip"><h3>Activity and probability ${z('活度与概率')}</h3>
  <span class="formula">A = λN　　λ = ln 2 / 10 s ≈ 0.0693 s⁻¹</span>
  <p>${bi('Activity A is the expected decay rate, measured in becquerels (1 Bq = 1 decay per second). The decay constant λ is the probability per unit time for each surviving nucleus to decay. N is the number still undecayed.','活度是单位时间内衰变的平均核数，单位为贝可勒尔。衰变常量 λ 表示每个未衰变核在单位时间内发生衰变的概率，N 为剩余未衰变核数。')}</p>
- <p>${bi('Over a full second the probability is 1 − exp(−λ × 1 s) ≈ 6.70%. After 10 s, expect about 200 nuclei to remain. Try three runs. Do you always get exactly 200?','在完整的 1 秒内，衰变概率约为 6.70%。10 秒后预计剩余约 200 个核。重复三次，是否每次都恰好剩 200 个？')}</p>
+ <p>${bi('Over a full second the probability is 1 − exp(−λ × 1 s) ≈ 6.70%. After 10 s, expect about 200 nuclei to remain. Individual runs vary.','在完整的 1 秒内，衰变概率约为 6.70%。10 秒后预计剩余约 200 个核。每次运行的结果会有波动。')}</p>
  </div>`;
  const rate=Math.LN2/10,prob=-Math.expm1(-rate);
  let timer=null,counts=[],atoms=Array(400).fill(0),previous;

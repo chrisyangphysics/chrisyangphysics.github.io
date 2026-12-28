@@ -563,7 +563,7 @@ footer{margin-top:clamp(48px,7.2vw,108px);font-size:13px}
 
 <a class="skip-link" href="#overview" onclick="event.preventDefault();document.querySelector('#overview:not([hidden]), #frameWrap:not([hidden])')?.focus()">Skip to content</a>
 <header class="course-bar bar" data-topic="22"></header>
-<script src="motion.js?v=11"></script>
+<script src="motion.js?v=13"></script>
 <main tabindex="-1" id="overview" hidden>
   <section class="hero" aria-labelledby="chapter" id="hero">
     <div class="hero-copy">
@@ -845,7 +845,7 @@ function openSheet(id){
   $('sheet').showModal();document.querySelector('.sheet-scroll').scrollTop=0;
   if(id==='dictionary'&&!matchMedia('(pointer:coarse)').matches)$('query').focus();
 }
-function closeMenu(){ $('options').hidden=true;$('chapters').setAttribute('aria-expanded','false') }
+function closeMenu(){ if(!$('options'))return; $('options').hidden=true;$('chapters').setAttribute('aria-expanded','false') }
 document.addEventListener('click',e=>{
   const option=e.target.closest('[data-sheet]');
   if(option)openSheet(option.dataset.sheet);
@@ -912,8 +912,8 @@ function route(){
   courseUI.navigation(22,key==='photon'?key:k);
   const n=courseUI.quantum.findIndex(l=>l[0]===k);
   $('q-head').innerHTML=n<0?'':courseUI.lessonHead(22,n);
-  $('q-foot').innerHTML=n<0?'':courseUI.lessonFoot(22,n,qChecks[n])+
-    '<div class="q-resources"><button data-sheet="guide">Study guide <span class="zh">学习指南</span></button><button data-sheet="dictionary">Glossary <span class="zh">术语表</span></button><button data-sheet="equations">Equations <span class="zh">公式</span></button></div>';
+  $('q-foot').innerHTML=n<0?'':courseUI.lessonFoot(22,n,qChecks[n])+(courseUI.labOnly?'':
+    '<div class="q-resources"><button data-sheet="guide">Study guide <span class="zh">学习指南</span></button><button data-sheet="dictionary">Glossary <span class="zh">术语表</span></button><button data-sheet="equations">Equations <span class="zh">公式</span></button></div>');
   $('overview').hidden=k!=='home';$('frameWrap').hidden=k==='home';
   allFrames.forEach((f,key)=>{f.hidden=k!==key;applyFrame(f,key===k)});
   if(k==='home'){document.title=originalTitle;replot()}
@@ -924,6 +924,7 @@ function route(){
       f.title=pageNames[k];f.dataset.slug=k;f.style.height='950px';
       f.onload=()=>{
         if(!f.contentDocument?.querySelector('main'))return;
+        if(courseUI.labOnly)f.contentDocument.querySelectorAll('section.tasks').forEach(el=>el.remove());
         applyFrame(f,current===k);addTips(f.contentDocument,f);
         const fit=()=>{
           if(f.hidden||!f.isConnected)return;

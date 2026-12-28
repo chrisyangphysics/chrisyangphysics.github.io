@@ -70,11 +70,11 @@ const physicsLabs=[
  ['Ray Optics','自由光路实验 · 联网','ray-lab.html','geometric optics simulation PhyDemo ray lab lens refraction reflection mirror prism glass 自由搭建 光路 光具座 光线 光学 全反射 折射 透镜 潜望镜 仿真','optics',['ig','as']],
  ['Spring extension','弹簧伸长与胡克定律','bench.html#spring','1.5.1 load force constant Hooke elastic limit proportionality 载荷 伸长量 比例限度 劲度系数','mechanics',['ig','as']],
  ['Balancing moments','杠杆与力矩平衡','bench.html#moments','1.5.2 lever equilibrium pivot turning effect torque balance 支点 力臂 平衡','mechanics',['ig','as']],
- ['Pendulum timing · P3 Q1','单摆计时与作图','practical.html#pendulum','1.1 stopwatch gravity period oscillation time gradient graph paper 3 practical P3 实验训练 摆长 周期 秒表 重力加速度 斜率','mechanics',['ig','as']],
+ ['Pendulum timing','单摆计时与作图','practical.html#pendulum','1.1 stopwatch gravity period oscillation time gradient graph paper 3 practical P3 测量实验 摆长 周期 秒表 重力加速度 斜率','mechanics',['ig','as']],
  ['Specific heat capacity','电加热测比热容','bench.html#heat','2.2.2 electrical heating calorimetry temperature energy loss 热量 温升 热损失','thermal',['ig']],
  ['Converging lens','凸透镜成像','bench.html#lens','3.2.3 thin convex ray diagram image focal length magnification real virtual 焦距 光路图 像距 物距 实像 虚像 放大率','optics',['ig']],
  ['Resistance of a wire','金属丝长度与电阻','bench.html#wire','4.2.4 wire area resistance ohm ammeter voltmeter 电阻丝 欧姆定律 电压表 电流表 横截面积','electricity',['ig','as']],
- ['Testing resistance · P3 Q2','电阻丝的测量与评价','practical.html#resistance','paper 3 practical P3 resistivity wire uncertainty percentage difference evaluation improvements 实验训练 电阻率 不确定度 百分差 局限 改进','electricity',['as']],
+ ['Wire resistance with contacts','电阻丝与接触电阻','practical.html#resistance','paper 3 practical P3 wire resistance contact voltmeter ammeter 测量实验 电阻丝 接触电阻 电流表 电压表','electricity',['as']],
  ['Electromagnetic induction','电磁感应','bench.html#induction','4.5.1 solenoid galvanometer magnet Faraday Lenz emf coil 法拉第 线圈 电流计 电动势 楞次定律','magnetism',['ig','a2']],
  ['Progressive waves','行波与质点振动','studio.html#progressive','Wave Studio 波动实验室 travelling wave transverse longitudinal displacement wavelength frequency period IG AS 9702 7.1 7.2 横波 纵波 位移 频率 周期 波长 波速','waves',['ig','as']],
  ['Ripple tank','水波槽与折射','studio.html#ripple','Wave Studio 波动实验室 water refraction wavefront boundary ripple tank IG 0625 3.1 水波 波前 波速 深水 浅水 入射角 折射角','waves',['ig']],
@@ -105,7 +105,9 @@ const physicsLabs=[
 for(const [en,zh,url,alias,key,levels] of physicsLabs){
  const [topic,name,,tags]=physicsTopics[key];
  const extra=key==='electricity'&&levels.length===1&&levels[0]==='a2'?'capacitance capacitor 电容器 电子':'';
- register(1,'',levels)('labs',en,zh,url,key,[alias,topic,name,tags,extra].join(' '))
+ // Shared course modules have an apparatus-only view in the lab catalogue.
+ const labUrl=/^(capacitance|quantum|nuclear)\.html#/.test(url)?url.replace('#','?view=lab#'):url;
+ register(1,'',levels)('labs',en,zh,labUrl,key,[alias,topic,name,tags,extra].join(' '))
 }
 const coreBonds=[
  ['Electron transfer','离子键与电子转移','ionic','ionic dot cross shell charge ions NaCl MgCl2 KCl MgO Al2O3 离子 电荷 点叉图 价电子'],

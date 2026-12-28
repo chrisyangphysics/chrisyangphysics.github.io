@@ -1,5 +1,5 @@
 'use strict';
-// Shared by the IG demonstrations and the two original Paper 3 practice tasks.
+// Shared by the IG demonstrations and the measurement benches.
 const experimentUI=(()=>{
  const $=id=>document.getElementById(id), root=document.documentElement;
  const pair=([en,zh])=>`${en} <span class="zh" lang="zh">${zh}</span>`;

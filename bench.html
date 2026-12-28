@@ -26,7 +26,7 @@ try {
  <div class="mast">
   <div><a class="back" href="index.html#labs-physics">← Physics labs <span class="zh">物理实验室</span></a>
   <h1>IG Physics <span class="zh">IG 物理实验</span></h1></div>
-  <a class="crosslink" href="practical.html#pendulum">AS Paper 3 <span class="zh">实验训练</span> ↗</a>
+  <a class="crosslink" href="practical.html#pendulum">AS Physics <span class="zh">测量实验</span> ↗</a>
  </div>
  <nav class="stations" aria-label="Experiments · 实验切换"></nav>
  <div class="bench" id="bench" tabindex="-1">
@@ -35,11 +35,11 @@ try {
     <h2 id="sceneTitle"></h2>
     <div class="tools"><button id="reset">Reset <span class="zh">复位</span></button></div>
    </div>
-   <svg id="diagram" role="img" aria-labelledby="sceneTitle" aria-describedby="task" viewBox="0 0 660 350"></svg>
+   <svg id="diagram" role="img" aria-labelledby="sceneTitle" aria-describedby="description" viewBox="0 0 660 350"></svg>
    <div class="meters" id="meters"></div>
   </section>
   <section class="panel card" aria-labelledby="section">
-   <div><h2 class="kicker" id="section"></h2><p class="instruction" id="task"></p></div>
+   <div><h2 class="kicker" id="section"></h2><p class="instruction" id="description"></p></div>
    <div id="controls"></div>
    <div id="law"></div>
    <div class="capture">
@@ -56,7 +56,7 @@ try {
     <button id="csv">CSV ↓</button>
    </div>
   </div>
-  <p id="empty">Change one variable and record two readings to compare. <span class="zh">只改变一个变量，记录两组读数进行比较。</span></p>
+  <p id="empty">Select Record to save the current settings and readings. <span class="zh">点击「记录读数」保存当前设置和读数。</span></p>
   <div class="tableWrap" tabindex="0"><table id="data"></table></div>
   <div class="linksRow">
    <a class="crosslink" id="related"></a>
@@ -73,9 +73,9 @@ try {
 <script src="lab-background.js?v=1"></script>
 <script src="experiment-ui.js?v=3"></script>
 <script>window.benches={};</script>
-<script src="bench-mechanics.js?v=2"></script>
-<script src="bench-heat-light.js?v=2"></script>
-<script src="bench-electric.js?v=2"></script>
-<script src="bench.js?v=2"></script>
+<script src="bench-mechanics.js?v=3"></script>
+<script src="bench-heat-light.js?v=3"></script>
+<script src="bench-electric.js?v=3"></script>
+<script src="bench.js?v=3"></script>
 </body>
 </html>

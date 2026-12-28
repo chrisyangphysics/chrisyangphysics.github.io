@@ -1,78 +1,36 @@
 'use strict';
 (()=>{
  const {$,pair,fill,csv,download,table}=experimentUI;
- const M=practicalModel, scene=practicalScenes;
- const titles=[['Pendulum timing','单摆计时'],['Resistance of a wire','电阻丝测量']];
- const tasks=[
-  ['Choose at least six lengths across the range 0.20–1.00 m. Time 10 oscillations twice at each length.',
-   '选择至少 6 个不同摆长，尽量覆盖 0.20 至 1.00 m。每个摆长测两次，每次计 10 个周期。'],
-  ['Measure V and I at two well-separated lengths. Open the switch before moving the clip.',
-   '选两个相距较远的夹子位置，闭合开关，读出电压和电流。移动夹子前先断开开关。']
- ];
- const pend={cm:60,rows:[],times:[],manual:false};
- const wire={cm:25,rows:[],sample:null,choice:null};
- const fields=[['slope','gravity','conclusion'],['k1','k2','uncertainty','difference','limitation','improvement']];
- let q,state,animation=0,startTime=0,target=0;
+ const M=practicalModel,scene=practicalScenes;
+ const pend={title:['Pendulum timing','单摆计时'],cm:60,n:10,manual:false,rows:[],sample:null};
+ const wire={title:['Wire resistance','电阻丝测量'],cm:25,rows:[],sample:null};
+ let state,animation=0,startTime=0,target=0;
  const length=()=>state.cm/100;
- const rows=()=>state.rows;
- const G=m=>4*Math.PI**2/m;
- const verdict=()=>wire.choice===null?'—':wire.choice?'Supports':'Does not support';
- const value=id=>$(id).valueAsNumber;
- const sameLength=()=>rows().some(r=>r.L===length());
+ const isWire=()=>state===wire;
+ const ordinate=()=>isWire()?'resistance':'square';
+ const file=()=>isWire()?'resistance':'pendulum';
  function stop(){
   cancelAnimationFrame(animation);animation=0
  }
- function ready(){
-  return q?!!wire.sample:pend.times.length===2
- }
- function prompt(en,zh){
-  $('prompt').innerHTML=pair([en,zh])
- }
- function syncEntry(){
-  $('byHand').checked=!!state.byHand;
-  $('entryLabel').innerHTML=pair(q?['Enter meter readings','手填电表读数']:['Calculate T² myself','自己计算 T²']);
-  $('entryFields').hidden=!state.byHand;
-  $('squareLabel').hidden=!!q;$('meterInputs').hidden=!q;
-  $('entryHint').innerHTML=pair(q?
-   ['Keep all displayed decimal places.','按电表精度填写，保留末尾的零。']:
-   ['Square the mean period. Use at least 3 significant figures.','先求平均周期，再平方。至少保留 3 位有效数字。']);
-  $('entryError').textContent=''
- }
- $('byHand').onchange=()=>{state.byHand=$('byHand').checked;syncEntry()};
- function clearEntry(){
-  for(const id of q?['studentV','studentI']:['studentSquare'])$(id).value='';
-  $('entryError').textContent=''
- }
- function verifyEntry(sample){
-  if(!state.byHand)return true;
-  if(q){
-   if($('studentV').value===sample.v.toFixed(2)&&$('studentI').value===sample.i.toFixed(3))return true;
-   $('entryError').innerHTML=pair(['Read V to 0.01 V and I to 0.001 A. Check the units and trailing zeros.','请对照电表，电压保留两位小数，电流保留三位，包括末尾的零。'])
-  }else{
-   const x=value('studentSquare');
-   const figures=$('studentSquare').value.split(/e/i)[0].replace('.','').replace(/^0+/,'').length;
-   if(figures>=3&&Math.abs(x-sample.square)<=.005*sample.square)return true;
-   $('entryError').innerHTML=pair(['Use [(t₁ + t₂) / 20]². Give at least 3 significant figures.','请用 [(t₁ + t₂) / 20]²，至少写出 3 位有效数字。'])
-  }
-  return false
- }
  function apparatus(){
-  const L=length();
-  if(!q){
-   $('diagram').innerHTML=scene.pendulum(L);
-   scene.tick(L,pend.times.at(-1)||0)
-  }else{
-   const s=wire.sample;
+  const L=length(),s=state.sample;
+  if(isWire()){
    $('diagram').innerHTML=benches.wire.draw({length:wire.cm,area:.05},{
     closed:!!s,i:s?s.i.toFixed(3):'0.000',v:s?s.v.toFixed(2):'0.00'
    })
+  }else{
+   $('diagram').innerHTML=scene.pendulum(L,pend.n);
+   scene.tick(L,s?.t||0)
   }
   const meters=[
    [['Length L','长度'],L.toFixed(2),'m'],
-   ...(q?[
-    [['Voltage','电压'],wire.sample?.v.toFixed(2)??'—','V'],
-    [['Current','电流'],wire.sample?.i.toFixed(3)??'—','A']
-   ]:[0,1].map(i=>[[i?'Time t₂':'Time t₁',i?'第二次':'第一次'],pend.times[i]?.toFixed(2)??'—','s']))
+   ...(isWire()?[
+    [['Voltage','电压'],s?.v.toFixed(2)??'—','V'],
+    [['Current','电流'],s?.i.toFixed(3)??'—','A']
+   ]:[
+    [['Time t','总时间'],s?.t.toFixed(2)??'—','s'],
+    [['Period T','周期'],s?.T.toPrecision(4)??'—','s']
+   ])
   ];
   $('meters').innerHTML=meters.map(([name,num,unit],i)=>
    `<div><span>${pair(name)}</span><div${i===0?' id="reading"':''}>${num} <small>${unit}</small></div></div>`).join('')
@@ -80,205 +38,159 @@
  function controls(){
   const busy=!!animation;
   $('length').value=state.cm;fill($('length'));
-  $('length').disabled=busy||!!(q&&wire.sample);
+  $('length').disabled=busy;
   $('lengthOut').textContent=length().toFixed(2)+' m';
-  $('record').disabled=busy||!ready()||sameLength()||(q&&rows().length>=2);
-  $('counter').textContent=rows().length>=6&&!q?rows().length:rows().length+'/'+(q?2:6);
-  if(q){
-   $('take').disabled=!wire.sample&&(sameLength()||rows().length>=2);
+  $('record').disabled=busy||!state.sample;
+  $('counter').textContent=state.rows.length;
+  if(isWire()){
    $('take').innerHTML=pair(wire.sample?['Open switch','断开开关']:['Close switch','闭合开关']);
-   if(rows().length===2)prompt('Now test the relationship below.','已收集两组数据，下滑检验关系。');
-   else if(sameLength())prompt('Choose a different clip position.','请改变夹子位置。');
-   else if(wire.sample)prompt('Record both readings before opening the switch.','先记录两表读数，再断开开关。');
-   else prompt('The voltmeter spans the wire and its contacts.','电压表跨接在导线和夹子两端。');
+   $('prompt').innerHTML=pair(wire.sample?
+    ['Switch closed · readings include the clip contacts.','开关已闭合，电压表的测量范围包含夹子。']:
+    ['Switch open · no current.','开关已断开，电路中没有电流。']);
+   $('law').innerHTML='<b>R = V / I</b><p>'+pair(['Supply 1.50 V · series resistor 5.0 Ω','电源 1.50 V，限流电阻 5.0 Ω。'])+'</p>';
    return
   }
+  $('cycles').value=pend.n;$('cycles').disabled=busy;fill($('cycles'));
+  $('countOut').textContent=pend.n;
   for(const id of ['quick','manual']){
    $(id).disabled=busy;
    $(id).setAttribute('aria-pressed',(id==='manual')===pend.manual)
   }
   $('modeHelp').innerHTML=pair(pend.manual?
-   ['Start at release. Stop on the 10th return to the rightmost point.','从右端释放时开始，第 10 次回到最右端时停止。']:
-   ['Simulated reaction error up to ±0.20 s. You can skip the animation.','模拟反应误差最大为 ±0.20 s，可跳过动画。']);
-  $('take').disabled=sameLength();
+   ['The stopwatch runs in real time. N is the number of oscillations being timed.','秒表按实际时间运行，N 为本次计时的周期数。']:
+   ['Automatic timing includes simulated reaction error up to ±0.20 s.','自动计时包含最大 ±0.20 s 的模拟反应误差。']);
   const action=busy?(pend.manual?['Stop watch','停止计时']:['Skip animation','跳过动画']):
-   ready()?['Retime this length','重测此摆长']:pend.times.length?['Repeat 10 swings','再测 10 个周期']:['Time 10 swings','计时 10 个周期'];
+   pend.manual?['Start watch','开始计时']:['Time '+pend.n+' cycles','计时 '+pend.n+' 个周期'];
   $('take').innerHTML=pair(action);
-  if(busy)prompt('Timing in progress…','正在计时…');
-  else if(sameLength())prompt('Recorded. Change L for the next row or undo to repeat.','已记录。请改变摆长，或撤销后重测。');
-  else if(ready())prompt('Record the pair before changing L.','请先记录两次计时，再改变摆长。');
-  else if(pend.times.length)prompt('Keep L fixed and repeat.','保持摆长不变，再测一次。');
-  else prompt('Measure L from the pivot to the centre of the bob.','摆长从悬点量到摆球中心。')
+  $('prompt').innerHTML=busy?pair(['Timing in progress…','计时中…']):'';
+  $('law').innerHTML='<b>T = t / N</b><p>'+pair(['Length is measured from the pivot to the centre of the bob.','摆长从悬点量到摆球中心。'])+'</p>'
  }
- function clearReading(){
-  stop();clearEntry();
-  if(q)wire.sample=null;
-  else pend.times=[];
-  apparatus();controls()
+ function refresh(){
+  apparatus();controls();repeatStats()
  }
  function finish(t){
-  stop();
-  const expected=10*M.period(length());
-  if(pend.manual&&Math.abs(t-expected)>.45*M.period(length())){
-   apparatus();controls();
-   prompt('Check the count. Time 10 full oscillations and try again.','请核对摆动次数，重新计时 10 个完整周期。');return
-  }
-  pend.times.push(+t.toFixed(2));apparatus();controls()
+  stop();pend.sample=M.timing(length(),+t.toFixed(2),pend.n);refresh()
  }
  function frame(){
   const sec=(performance.now()-startTime)/1000*(pend.manual?1:8);
   if(!pend.manual&&sec>=target){finish(target);return}
-  if(pend.manual&&sec>30){finish(sec);return}
   scene.tick(length(),sec);
   animation=requestAnimationFrame(frame)
  }
  $('take').onclick=()=>{
-  if(q){
-   if(wire.sample)clearEntry();
+  if(isWire()){
    wire.sample=wire.sample?null:M.wire(length());
-   apparatus();controls();return
+   refresh();return
   }
   if(animation){finish(pend.manual?(performance.now()-startTime)/1000:target);return}
-  if(ready())clearReading();
+  pend.sample=null;
   startTime=performance.now();
-  target=M.timeTen(length());
+  target=M.time(length(),pend.n);
   if(!pend.manual&&quietMotion.matches){finish(target);return}
-  animation=requestAnimationFrame(frame);controls()
+  animation=requestAnimationFrame(frame);refresh()
  };
  for(const id of ['quick','manual'])$(id).onclick=()=>{
-  if(pend.manual===(id==='manual'))return;
-  pend.manual=id==='manual';clearReading()
+  pend.manual=id==='manual';controls()
  };
- $('length').oninput=()=>{state.cm=+$('length').value;clearReading()};
+ $('cycles').oninput=()=>{
+  pend.n=+$('cycles').value;pend.sample=null;refresh()
+ };
+ function setLength(cm){
+  if(cm===state.cm)return;
+  state.cm=cm;
+  state.sample=isWire()&&wire.sample?M.wire(length()):null;
+  refresh()
+ }
+ $('length').oninput=()=>setLength(+$('length').value);
  $('diagram').onclick=e=>{
-  if(!q)return;
+  if(!isWire())return;
   const {x,y}=new DOMPoint(e.clientX,e.clientY).matrixTransform($('diagram').getScreenCTM().inverse());
   if(y<90&&x>155&&x<235){$('take').click();return}
-  if(!wire.sample&&y>=118&&y<=235){
-   wire.cm=Math.max(20,Math.min(90,5*Math.round((x-70)/26)));
-   clearReading()
-  }
+  if(y>=118&&y<=235)setLength(Math.max(20,Math.min(90,Math.round((x-70)/5.2))))
  };
- $('reset').onclick=()=>{state.cm=q?25:60;clearReading()};
+ $('reset').onclick=()=>{
+  stop();state.cm=isWire()?25:60;state.sample=null;
+  if(!isWire()){pend.n=10;pend.manual=false}
+  refresh()
+ };
  function sheet(){
-  const headings=q?['L / m','V / V','I / A']:['L / m','t₁ / s','t₂ / s','Mean t / s','Δt / s','T / s','T² / s²'];
-  const values=rows().map(r=>q?[r.L.toFixed(2),r.v.toFixed(2),r.i.toFixed(3)]:
-   [r.L.toFixed(2),r.t1.toFixed(2),r.t2.toFixed(2),((r.t1+r.t2)/2).toFixed(3),r.halfRange.toFixed(3),r.T.toPrecision(4),r.square.toPrecision(4)]);
-  return [headings,...values]
+  const headings=isWire()?['L / m','V / V','I / A','R / Ω','R/L / Ω m⁻¹']:['L / m','N','t / s','T / s','T² / s²'];
+  const rows=state.rows.map(r=>isWire()?
+   [r.L.toFixed(2),r.v.toFixed(2),r.i.toFixed(3),r.resistance.toPrecision(4),(r.resistance/r.L).toPrecision(4)]:
+   [r.L.toFixed(2),r.n,r.t.toFixed(2),r.T.toPrecision(4),r.square.toPrecision(4)]);
+  return [headings,...rows]
+ }
+ function repeatStats(){
+  const stats=M.repeats(state.rows,length(),isWire()?'resistance':'T');
+  const unit=isWire()?' Ω':' s';
+  $('repeats').innerHTML=stats?pair(['Mean and half-range at this length','当前长度下的均值和半极差'])+
+   ' · '+stats.mean.toPrecision(4)+unit+' ± '+(+stats.halfRange.toPrecision(3))+unit:''
  }
  function notebook(){
-  const [head,...values]=sheet();
-  table($('data'),head,values);
-  $('undo').disabled=$('csv').disabled=!values.length;
-  $('resultsHelp').innerHTML=pair(q?
-   ['Use the displayed readings, including the meter resolution. Calculate k below.','按电表显示的精度记录，再用表中读数计算 k。']:
-   ['T = (t₁ + t₂) / 20. Here Δt is half the range of the times for ten oscillations.','T 为两次计时的平均值除以 10。Δt 为两次总时间的半极差，仅反映重复读数的离散。']);
-  if(q)wireReference();else graph()
- }
- function updateRecord(){
-  $(q?'wireMsg':'graphMsg').textContent='';
-  $(q?'solution':'reference').open=false;
-  if(q){
-   wire.choice=null;
-   for(const id of ['yes','no'])$(id).setAttribute('aria-pressed',false);
-   for(const id of fields[1].slice(0,4))$(id).value=''
-  }
-  clearReading();notebook()
+  const [head,...rows]=sheet();
+  table($('data'),head,rows);
+  $('undo').disabled=$('csv').disabled=$('save').disabled=!rows.length;
+  $('resultsHelp').innerHTML=pair(isWire()?
+   ['Resistance uses the displayed voltage and current.','电阻由电表显示的电压、电流计算。']:
+   ['Each row contains one timing and the period calculated from it.','每行记录一次计时及其对应的周期。']);
+  $('counter').textContent=rows.length;
+  repeatStats();graph()
  }
  $('record').onclick=()=>{
-  if($('record').disabled)return;
-  const sample=q?wire.sample:M.timing(length(),...pend.times);
-  if(!verifyEntry(sample))return;
-  rows().push(sample);
-  updateRecord()
+  if(!state.sample||animation)return;
+  state.rows.push(state.sample);
+  notebook()
  };
- $('undo').onclick=()=>{rows().pop();updateRecord()};
- const file=()=>q?'9702-q2-resistance':'9702-q1-pendulum';
+ $('undo').onclick=()=>{state.rows.pop();notebook()};
  $('csv').onclick=()=>csv(file(),sheet());
-
- const mySlope=()=>(value('high')-value('low'))/.80;
+ function lineLabel({m,c}){
+  const unit=isWire()?'Ω':'s²';
+  const g=!isWire()&&m>0?' · g ≈ '+(4*Math.PI**2/m).toPrecision(4)+' m s⁻²':'';
+  return `m = ${m.toPrecision(4)} ${unit} m⁻¹\nc = ${c.toPrecision(4)} ${unit}${g}`
+ }
+ function manualLine(){
+  const a=+$('low').value,b=+$('high').value,m=(b-a)/.8;
+  return {m,c:a-.2*m}
+ }
  function graph(){
-  const a=value('low'),b=value('high'),fit=M.fit(pend.rows);
+  const fit=M.fit(state.rows,ordinate()),manual=!isWire()&&$('manualLine').open;
+  const a=+$('low').value,b=+$('high').value;
   fill($('low'));fill($('high'));
   $('ay').textContent=a.toFixed(2);$('by').textContent=b.toFixed(2);
-  $('graph').innerHTML=scene.graph(pend.rows,a,b,$('reference').open?fit:null);
-  $('fit').innerHTML=fit&&fit.m>0?
-   pair(['Dashed line for your readings','虚线为当前数据的拟合结果'])+
-    `<br>m = ${fit.m.toPrecision(4)} s² m⁻¹<br>c = ${fit.c.toFixed(3)} s²<br>g = ${G(fit.m).toPrecision(3)} m s⁻²`:
-   pair(['Take readings over a range of lengths to obtain a positive gradient.','请扩大摆长范围，检查能否得到正斜率。'])
+  $('graph').innerHTML=scene.graph(state.rows,ordinate(),fit,manual?[a,b]:null);
+  $('fit').innerHTML='<strong>'+(isWire()?'R = mL + c':'T² = mL + c')+'</strong><br>'+
+   (fit?pair(['Least-squares fit · dashed line','虚线为最小二乘拟合'])+'<br>'+lineLabel(fit).replace('\n','<br>'):
+    pair(['A fit is available for readings at different lengths.','包含不同长度的记录时，图中会显示拟合直线。']));
+  $('lineValues').textContent=lineLabel(manualLine())
  }
- $('reference').ontoggle=graph;
- $('low').oninput=$('high').oninput=()=>{$('graphMsg').textContent='';graph()};
- const near=(a,b,tol)=>Number.isFinite(a)&&Math.abs(a-b)<=tol;
- $('checkGraph').onclick=()=>{
-  const m=mySlope(),c=value('low')-.2*m;
-  const spread=pend.rows.map(r=>r.L);
-  const fit=M.fit(pend.rows);
-  const residual=x=>Math.abs((fit.m-m)*x+fit.c-c);
-  const response=pend.rows.length<6?['Collect six distinct lengths before checking the line.','请先记录 6 组不同摆长的数据。']:
-   Math.round(100*(Math.max(...spread)-Math.min(...spread)))<50?['Try a wider length range, at least 0.50 m for this exercise.','本练习请把最长与最短摆长之差扩大到至少 0.50 m。']:
-   m<=0||Math.max(residual(.2),residual(1))>.15?['Adjust A and B to follow the overall trend of your crosses.','请调整 A、B，让直线更贴近所有数据点的整体趋势。']:
-   !near(value('slope'),m,.02*m)?['Use (yB − yA) / (1.00 − 0.20) for your line.','请用自己直线的两端读数计算斜率 (yB − yA) / 0.80。']:
-   !near(value('gravity'),G(m),.02*G(m))?['The gradient agrees. Use g = 4π² / gradient.','斜率正确。请用 4π² 除以斜率求 g。']:
-   ['Both values agree with your line within 2%. Explain one source of scatter.','两项计算与所画直线相符，偏差在 2% 内。请解释一个数据离散的原因。'];
-  $('graphMsg').innerHTML=pair(response)
- };
- function wireReference(){
-  if(wire.rows.length!==2){
-   $('wireValues').innerHTML=pair(['Take readings at two different lengths first.','请先记录两个不同长度的读数。']);return
-  }
-  const r=M.compare(...wire.rows);
-  $('wireValues').innerHTML=`k₁ = ${r.k1.toPrecision(4)} Ω m⁻¹ · k₂ = ${r.k2.toPrecision(4)} Ω m⁻¹<br>
-   100 × ΔI / I₁ = ${r.uncertainty.toFixed(2)}%<br>100 × |k₁ − k₂| / k̄ = ${r.diff.toFixed(2)}% ${r.supports?'≤':'>'} 5%<br>`+
-   pair(r.supports?['Supported within this tolerance.','在给定容差内支持。']:['Not supported within this tolerance.','在给定容差内不支持。'])
- }
- for(const id of ['yes','no'])$(id).onclick=()=>{
-  wire.choice=id==='yes';
-  $('yes').setAttribute('aria-pressed',wire.choice);$('no').setAttribute('aria-pressed',!wire.choice);
-  $('wireMsg').textContent=''
- };
- $('checkWire').onclick=()=>{
-  const say=(en,zh)=>$('wireMsg').innerHTML=pair([en,zh]);
-  if(wire.rows.length<2)return say('Record two different lengths first.','请先记录两个不同长度的读数。');
-  const r=M.compare(...wire.rows);
-  if(!near(value('k1'),r.k1,.01*r.k1)||!near(value('k2'),r.k2,.01*r.k2))
-   return say('Recheck both k values using L in metres and I in amperes.','请核对两个 k 值，摆放夹子的位置用米，电流用安培。');
-  if(!near(value('uncertainty'),r.uncertainty,.03))
-   return say('For the first row, divide 0.001 A by I₁ and multiply by 100.','用 0.001 A 除以第一行电流，再乘以 100。');
-  if(!near(value('difference'),r.diff,.2))
-   return say('Use the unrounded values of k. Divide the absolute difference by their mean and multiply by 100.','保留 k 的未舍入值，用绝对差除以平均值，再乘以 100。');
-  if(wire.choice!==r.supports)return say('Compare the unrounded percentage difference with 5%, then select a conclusion.','将未舍入的百分差与 5% 比较，再选择结论。');
-  if(Math.round(100*Math.abs(wire.rows[0].L-wire.rows[1].L))<30)
-   return say('The calculation is consistent. Try two positions further apart to strengthen the test.','计算和判断一致。建议再试两个相距更远的位置。');
-  say('Calculation and conclusion agree. Explain how the clip contacts could affect the result.','计算与判断一致。请解释夹子的接触情况怎样影响结果。')
- };
- document.querySelectorAll('.analysis input[type="number"]').forEach(el=>el.oninput=()=>{
-  $(q?'wireMsg':'graphMsg').textContent=''
- });
+ $('manualLine').ontoggle=graph;
+ $('low').oninput=$('high').oninput=graph;
  $('save').onclick=()=>{
-  const lines=['Chris’s Utopia · 9702 Paper 3 · Original simulation',titles[q].join(' / '),'',
-   ...sheet().map(row=>row.join('\t')),''];
-  if(!q)lines.push('A (0.20, '+value('low')+')    B (1.00, '+value('high')+')');
-  for(const id of fields[q])lines.push($(id).labels[0].innerText.trim()+'   '+($(id).value||'—'));
-  if(q)lines.push('R = kL (5% tolerance)   '+verdict());
-  download(file()+'.txt',lines.join('\r\n'),'text/plain')
+  const lines=['Chris’s Utopia · Measurement lab',state.title.join(' / '),'',...sheet().map(row=>row.join('\t')),''];
+  const fit=M.fit(state.rows,ordinate());
+  if(fit)lines.push('Least squares / 最小二乘拟合',lineLabel(fit));
+  if(!isWire()&&$('manualLine').open)lines.push('Manual line / 手动直线',lineLabel(manualLine()));
+  download(file()+'.txt',lines.join('\n'),'text/plain')
  };
  function open(){
   stop();
-  q=location.hash==='#resistance'?1:0;
-  state=q?wire:pend;
-  document.title='P3 Q'+(q+1)+' · '+titles[q].join(' · ')+' · Chris’s Utopia';
-  document.querySelectorAll('.stations a').forEach((a,i)=>{
-   if(i===q)a.setAttribute('aria-current','page');
+  state=location.hash==='#resistance'?wire:pend;
+  document.title=state.title.join(' · ')+' · Chris’s Utopia';
+  document.querySelectorAll('.stations a').forEach(a=>{
+   if(a.hash==='#'+file())a.setAttribute('aria-current','page');
    else a.removeAttribute('aria-current')
   });
-  $('next').href=q?'#pendulum':'#resistance';
-  $('next').innerHTML='Q'+(2-q)+' · '+pair(titles[1-q])+' →';
-  $('timing').hidden=$('graphWork').hidden=!!q;
-  $('wireWork').hidden=!q;
-  $('sceneTitle').innerHTML=pair(titles[q]);$('task').innerHTML=pair(tasks[q]);
-  Object.assign($('length'),{min:20,max:q?90:100,step:q?5:1});
-  syncEntry();apparatus();controls();notebook()
+  const other=isWire()?pend:wire;
+  $('next').href=isWire()?'#pendulum':'#resistance';
+  $('next').innerHTML=pair(other.title)+' →';
+  $('timing').hidden=$('manualLine').hidden=isWire();
+  $('sceneTitle').innerHTML=pair(state.title);
+  $('description').innerHTML=pair(isWire()?
+   ['The clip moves along a 1 m wire. Tap the ruler or drag the slider.','夹子可沿 1 m 电阻丝移动，支持点按刻度尺或拖动滑杆。']:
+   ['A pendulum with an 8° release angle and a stopwatch.','单摆的释放角为 8°，可自动或手动计时。']);
+  $('graphTitle').innerHTML=pair(isWire()?['Resistance vs length','电阻与长度']:['Period squared vs length','周期平方与摆长']);
+  Object.assign($('length'),{min:20,max:isWire()?90:100,step:1});
+  refresh();notebook()
  }
  addEventListener('hashchange',()=>{open();scrollTo({top:0,behavior:'instant'})});
  open()

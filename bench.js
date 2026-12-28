@@ -3,11 +3,11 @@
  const {$,pair,fill,csv,table}=experimentUI;
  const ids=['spring','moments','heat','lens','wire','induction'];
  const follow={
-  spring:['practical.html#pendulum','Pendulum timing · P3 Q1','单摆计时与作图'],
+  spring:['practical.html#pendulum','Pendulum timing','单摆计时与作图'],
   moments:['bench.html#spring','Spring extension','弹簧伸长'],
   heat:['phase.html','Phase changes','物态变化'],
   lens:['studio.html#critical','Critical angle & total internal reflection','临界角与全反射'],
-  wire:['practical.html#resistance','Testing resistance · P3 Q2','电阻丝的测量与评价'],
+  wire:['practical.html#resistance','Wire resistance','电阻丝测量'],
   induction:['bench.html#wire','Resistance of a wire','金属丝长度与电阻']
  };
  const nav=document.querySelector('.stations');
@@ -65,7 +65,7 @@
   document.title=lab.title.join(' · ')+' · Chris’s Utopia';
   $('sceneTitle').innerHTML=pair(lab.title);
   $('section').textContent='IGCSE 0625   /   '+lab.section;
-  $('task').innerHTML=pair(lab.task);
+  $('description').innerHTML=pair(lab.description);
   $('controls').innerHTML=lab.controls.map(control).join('');
   $('law').innerHTML=`<b>${lab.formula}</b><p>${pair(lab.note)}</p>`;
   const [url,...text]=follow[key];

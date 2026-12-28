@@ -56,25 +56,25 @@ test('induction vanishes at rest and changes sign under reversal',()=>{
  assert.equal(emf({pole:1}),-emf({}));
  assert.ok(Math.abs(emf({turns:200})-2*emf({}))<.02);
 });
-test('P3 timing uses two raw measurements, preserving precision and half-range',()=>{
- const r=M.timing(.20,9.00,9.01);
- assert.ok(Math.abs(r.halfRange-.005)<1e-10);
- assert.ok(Math.abs(r.square-.9005**2)<1e-10);
- assert.equal(M.fit([r,r]),null);
- const rows=[.2,.35,.5,.65,.8,1].map(L=>{
-  const t=M.timeTen(L,()=>.5);
-  return M.timing(L,t,t)
- });
- const fit=M.fit(rows);
+test('pendulum records single timings, arbitrary lengths and repeated measurements',()=>{
+ const a=M.timing(.20,9,10),b=M.timing(.20,4.51,5);
+ assert.equal(a.T,.9);assert.equal(b.square,(4.51/5)**2);
+ const stats=M.repeats([a,b],.20,'T');
+ assert.ok(Math.abs(stats.mean-.901)<1e-10);
+ assert.ok(Math.abs(stats.halfRange-.001)<1e-10);
+ assert.equal(M.fit([a,b],'square'),null);
+ const rows=[.2,.35,.5,.65,.8,1].map(L=>M.timing(L,M.time(L,10,()=>.5),10));
+ const fit=M.fit(rows,'square');
  assert.ok(Math.abs(4*Math.PI**2/fit.m-9.81)<.02);
  assert.ok(Math.abs(fit.c)<.005)
 });
-test('P3 checks k against the displayed instrument values, with 5% tolerance',()=>{
- const a=M.wire(.25,()=>.5),b=M.wire(.75,()=>.5);
- assert.deepEqual(a,{L:.25,v:.54,i:.191});
- assert.deepEqual(b,{L:.75,v:.91,i:.118});
- const r=M.compare(a,b);
- assert.ok(Math.abs(r.uncertainty-.1/.191)<1e-8);
- assert.equal(r.supports,false);
- assert.equal(M.compare(a,M.wire(.30,()=>.5)).supports,true)
+test('wire readings use instrument resolution and include contact resistance',()=>{
+ const rows=[.25,.37,.37,.75].map(L=>M.wire(L,()=>.5));
+ const [a,,,b]=rows;
+ assert.deepEqual(a,{L:.25,v:.54,i:.191,resistance:.54/.191});
+ assert.deepEqual(b,{L:.75,v:.91,i:.118,resistance:.91/.118});
+ const fit=M.fit(rows,'resistance');
+ assert.ok(Math.abs(fit.m-9.8)<.1);
+ assert.ok(Math.abs(fit.c-.40)<.05);
+ assert.equal(M.repeats(rows,.37,'resistance').halfRange,0)
 });

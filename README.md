@@ -10,6 +10,7 @@
 - 资料下载 `#downloads` 和视频 `#videos` 共用学科和阶段筛选。A Level 下有 IG、AS、A2，IB 下有 SL、HL。按学科进入时可用 `#physics-ig-files`、`#physics-ig-videos` 这样的链接。视频尚未发布。资料页保留原有 9 份 IG 物理 PDF、预览和 ZIP。
 - 实验室 `#labs` 按学科分区，模型与专题演示共用搜索。[物理实验室](https://chrisyangphysics.github.io/#labs-physics)先按力学、热学、光学、电学、磁学、波动、核物理和量子物理分组，再按 [IG](https://chrisyangphysics.github.io/#labs-physics-ig)、[AS](https://chrisyangphysics.github.io/#labs-physics-as)、[A2](https://chrisyangphysics.github.io/#labs-physics-a2) 及主题组合筛选，例如 `#labs-physics-as-optics`。其他学科沿用 `#labs-chemistry` 等学科入口。旧的 `labs.html#all` 转到总览，`labs.html#flow` 等具体实验仍在原地址。
 - 内容只收录负责人提供或明确指定的项目。无内容的栏目显示未发布状态。不要自行生成题目、练习册、视频示例或追加实验。课程内原有练习、复习及旧链接保留。
+- 物理实验室只提供实验装置、操作说明、读数、记录与数据分析。不要主动添加题目、测验、判分或通关条件。与课程共用的电容、量子和核物理页面从实验目录进入时使用 `?view=lab`，保留独立的课程入口。
 - 首页和各学科目录可以直接打开明信片册。每科四款，每天每科一次，独立等概率抽取，允许重复。学习进度和星星数量不影响领取。星星册中的全站纪念卡另计。
 - 维护目录时在 `study-hub.js` 的 `records` 中登记资料或视频，用 `register` 指定学科、阶段和类型 `files` 或 `videos`。在 `physicsLabs` 中登记物理实验，每项只写一次，最后两项为 `physicsTopics` 中的主题键和适用阶段数组（如 `['ig','as']`）。课程页的三个主入口由 `motion.js` 中的 `mountCourseNav` 统一提供。
 - 物理与化学的双语和主题沿用同一组偏好。不要把搜索词或答题内容加入统计。根路径下的历史物理锚点必须继续可用。
@@ -50,7 +51,7 @@
 | 物态变化 | `phase.html`、`phase.css`、`phase-model.js`、`phase-scene.js`、`phase.js` |
 | 电容与电路 | `capacitance.html`、`capacitance.js`、`capacitance.css`、`capacitor-model.js`、`circuit-model.js`、`circuit-3d.js` |
 | [电路实验室](circuits.html)与[自由光路](ray-lab.html) | 交直流搭建、[CRO](circuits.html#ac) 与基尔霍夫分析见 `board*.js`，通过 `node --test tools/board-*.test.mjs` 验证。画布底色由 `lab-background.js` 与 `lab-background.css` 管理。CircuitJS 和 Ray Optics 在页内联网运行，使用方式见[试教指南](PHYSICS-LABS.md)。 |
-| [IG 物理实验与 P3 试教说明](PHYSICS-LABS.md) | [六个 IG 实验](bench.html)、[P3 单摆](practical.html#pendulum)与[电阻丝](practical.html#resistance)。共用 `experiment-ui.js`、`bench.css`。数值验证用 `node --test tools/physics-practicals.test.mjs`。 |
+| [物理实验操作说明](PHYSICS-LABS.md) | [六个 IG 实验](bench.html)、[单摆计时](practical.html#pendulum)与[电阻丝](practical.html#resistance)。共用 `experiment-ui.js`、`bench.css`。数值验证用 `node --test tools/physics-practicals.test.mjs`。 |
 | 实验目录与旧物理入口 | `index.html#labs`、`study-hub.js`、`labs.html`、`labs.js` |
 | 资料下载 | `downloads.html`、`downloads.css`、`ig-*.pdf`、`ig-physics.zip` |
 

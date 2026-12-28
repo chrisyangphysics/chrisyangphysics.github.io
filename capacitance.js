@@ -106,7 +106,7 @@ function plates(){
  <div id="roundControls" hidden>${slider('radius','Radius r','半径','cm',2,20,10)}</div>
  ${slider('voltage','Potential V','电压','V',0,12,6,.5)}
  <label class="lock"><input id="isolated" type="checkbox"> ${pair('Disconnect · fix Q','断开电源，保持 Q')}</label>`,
- explainer('What does one farad mean?','法拉的定义','1 F = 1 C V⁻¹',
+ explainer('The farad','法拉的定义','1 F = 1 C V⁻¹',
  'A capacitance of 1 F means that 1 C of charge corresponds to a potential difference of 1 V. Use μF = 10⁻⁶ F, nF = 10⁻⁹ F and pF = 10⁻¹² F.',
  '电容为 1 F 表示电势差为 1 V 时带电量为 1 C。注意 μ、n、p 依次对应 10⁻⁶、10⁻⁹、10⁻¹²。'));
  $('experiment').querySelector('.knobs').insertAdjacentHTML('beforeend',`<a class="flow-link" href="labs.html#flow">${pair('Watch electrons in 3D','观察电子流动')} ↗</a>`);
@@ -190,7 +190,7 @@ function storage(){
  workspace(pair('Charging','充电过程'),'<div id="graph"></div><div class="hint" id="gradient"></div>',
  slider('cap','Capacitance C','电容','μF',1,25,10)+slider('volt','Voltage V','电压','V',0,10,6,.001)+
  `<div class="controls"><button class="chip" id="halfV">½ V</button><button class="chip" id="twiceV">2 V</button></div>`,
- explainer('Where does the other half go?','另一半能量去了哪里？','Wₛ = QV　·　W = ½QV',
+ explainer('Energy transfer','能量转移','Wₛ = QV　·　W = ½QV',
  'Charge an empty capacitor through a resistor from a constant voltage supply V. At full charge the supply has delivered QV. Half is stored in the field and half has heated the resistor.',
  '恒压电源通过电阻给初始不带电的电容器充电。充满时电源做功 QV，一半储存在电场中，另一半转化为电阻的内能。'));
  let swap;
@@ -354,7 +354,7 @@ function render(){
      $('app').innerHTML=`<article class="wrap sheet course-lesson"><div class="lesson-head">
        <div class="lesson-meta"><a href="index.html#labs-physics">← ${pair('Physics labs','物理实验室')}</a><span>3D　/　${pair('Electricity','电学')}</span></div>
        <h1>${pair('Charge in motion','电荷的运动')}</h1>
-       <p>${pair('Pause the circuit and switch views. Which way do the electrons move?','暂停后切换视图，判断电子和电流各自的方向。')}</p></div>
+       <p>${pair('Pause or switch views to follow electrons and conventional current.','可暂停或切换视图，观察电子的移动和电流方向。')}</p></div>
        <div id="experiment"></div>
        <div class="lesson-next"><a href="#networks">${pair('Series & parallel','串并联计算')} ↗</a><a href="#rc">${pair('RC graphs','充放电曲线')} ↗</a></div>
      </article>`;
@@ -362,10 +362,6 @@ function render(){
    }else if(inLibrary)labDirectory();else cleanup=landing();
  }else{
    $('app').innerHTML=`<article class="wrap sheet course-lesson">${courseUI.lessonHead(19,i)}<div id="experiment"></div>${courseUI.lessonFoot(19,i,checks[i])}</article>`;
-   if(inLibrary){
-     document.querySelector('.lesson-meta').innerHTML=`<a href="index.html#labs-physics">← ${pair('Physics labs','物理实验室')}</a><a href="capacitance.html">${pair('Capacitance','电容')} ↗</a>`;
-     document.querySelector('.lesson-next').innerHTML=`<a href="index.html#labs-physics">← ${pair('Physics labs','物理实验室')}</a><a href="nuclear.html#workbook-19">${pair('Workbook','练习册')} →</a>`;
-   }
    cleanup=experiments[i]();
  }
  window.scrollTo(0,0);observePage($('app'));

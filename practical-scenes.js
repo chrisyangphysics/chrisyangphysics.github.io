@@ -2,7 +2,7 @@
 const practicalScenes=(()=>{
  const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
  const mint='var(--diagram-mint,#80efd5)',gold='var(--diagram-gold,#ffca83)';
- function pendulum(L){
+ function pendulum(L,n){
   const len=260*L,base=43+len;
   return `<defs>
    <linearGradient id="metal"><stop stop-color="#617e90"/><stop offset=".45" stop-color="#e8f4f9"/><stop offset="1" stop-color="#7898ad"/></linearGradient>
@@ -38,7 +38,7 @@ const practicalScenes=(()=>{
        return `M${103*x} ${-103*y}L${r*x} ${-r*y}`
      })}"/>
      <path id="seconds" d="M-5 -105L0 -92 5 -105Z" fill="${gold}"/>
-     <text y="-45" font-size="16" letter-spacing="2">10 T</text>
+     <text y="-45" font-size="16" letter-spacing="2">${n} T</text>
      <text y="12" font-size="41" fill="${mint}" id="clock" font-family="Consolas,monospace">0.00</text>
      <text y="45" fill="#cce0e6">s</text>
     </g>
@@ -50,33 +50,39 @@ const practicalScenes=(()=>{
   document.getElementById('seconds').setAttribute('transform',`rotate(${t*6})`);
   document.getElementById('clock').textContent=t.toFixed(2)
  }
- function graph(rows,a,b,reference){
-  const top=Math.max(4.5,...rows.map(r=>Math.ceil(2*r.square)/2));
+ function graph(rows,key,fit,manual){
+  const wire=key==='resistance';
+  const top=rows.reduce((max,r)=>Math.max(max,Math.ceil(r[key]*2)/2),wire?10:4.5);
   const x=L=>68+(L-.2)*670,y=v=>333-297*v/top;
-  const nx=40,ny=top*10;
+  const nx=40,ny=top<=10?Math.round(top*10):50;
   const line=(m,c,attrs)=>`<path d="M68 ${y(.2*m+c)}L604 ${y(m+c)}" fill="none" ${attrs}/>`;
-  return `<svg viewBox="0 0 637 410" role="img" aria-label="T squared versus length · T 平方随摆长的变化">
+  return `<svg viewBox="0 0 637 410" role="img" aria-labelledby="graphTitle">
    <defs><clipPath id="grid"><rect x="68" y="36" width="536" height="297"/></clipPath></defs>
    <g stroke="var(--line)" stroke-width=".7">
     ${repeat(nx+1,i=>`<path d="M${x(.2+i*.02)} 36V333" stroke-width="${i%5?.55:1.5}"/>`)}
-    ${repeat(ny+1,i=>`<path d="M68 ${y(i/10)}H604" stroke-width="${i%5?.55:1.5}"/>`)}
+    ${repeat(ny+1,i=>`<path d="M68 ${y(i*top/ny)}H604" stroke-width="${i%5?.55:1.5}"/>`)}
    </g>
    <path d="M68 36V333H604" stroke="var(--muted)" fill="none" stroke-width="1.7"/>
    <g class="axis" text-anchor="middle">
     ${repeat(9,i=>`<text x="${x(.2+i*.1)}" y="360">${(.2+i*.1).toFixed(1)}</text>`)}
-    ${repeat(2*top+1,i=>i%Math.ceil(top/5)?'':`<text x="51" text-anchor="end" y="${y(i/2)+6}">${i/2}</text>`)}
-    <text x="337" y="396">L / m</text><text x="68" y="23">T² / s²</text>
+    ${repeat(ny+1,i=>i%(ny>50?10:5)?'':`<text x="56" text-anchor="end" y="${y(i*top/ny)+6}">${+(i*top/ny).toPrecision(3)}</text>`)}
+    <text x="337" y="396">L / m</text><text x="68" y="23">${wire?'R / Ω':'T² / s²'}</text>
    </g>
    <g clip-path="url(#grid)">
-    ${reference?line(reference.m,reference.c,'stroke="var(--rust)" stroke-width="2.5" stroke-dasharray="8 5"'):''}
+    ${fit?line(fit.m,fit.c,'stroke="var(--rust)" stroke-width="2.5" stroke-dasharray="8 5"'):''}
+   </g>
+   ${manual?manualLine(y,...manual):''}
+   <g class="points">${rows.map(r=>`<path d="M-5 -5L5 5M-5 5L5 -5" transform="translate(${x(r.L)} ${y(r[key])})"/>`).join('')}</g>
+  </svg>`
+ }
+ function manualLine(y,a,b){
+  return `<g>
     <path d="M68 ${y(a)}L604 ${y(b)}" stroke="var(--accent)" stroke-width="2.5"/>
    </g>
    <g fill="var(--accent)" font-size="20" font-weight="600" text-anchor="middle">
     <text x="86" y="${y(a)+(a>4?22:-10)}">A</text><text x="586" y="${y(b)+(b>4?22:-10)}">B</text>
     <circle cx="68" cy="${y(a)}" r="5"/><circle cx="604" cy="${y(b)}" r="5"/>
-   </g>
-   <g class="points">${rows.map(r=>`<path d="M-5 -5L5 5M-5 5L5 -5" transform="translate(${x(r.L)} ${y(r.square)})"/>`).join('')}</g>
-  </svg>`
+   </g>`
  }
  return {pendulum,tick,graph}
 })();
