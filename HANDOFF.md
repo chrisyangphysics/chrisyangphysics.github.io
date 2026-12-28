@@ -166,3 +166,10 @@ python3 -m http.server 8000 --bind 127.0.0.1
 - [物理 Lab](index.html#labs-physics) 先按力、热、光、电、磁等八类浏览。之前的 IG、AS、A2 和组合链接继续可用。共 32 项（含一个模型），IG 15 项。目录和路由见 `study-hub.js`、`study-hub.css`、`index.html`，新实验页以 `motion.js` 的 physics-lab 模式复用导航，`site-stats.js` 只增加固定路由。
 - [六项 IG 实验](bench.html)、[单摆](practical.html#pendulum)和[电阻丝](practical.html#resistance)为本地 SVG 与 JS。器材、模型假设、手动与自动计时、CSV 和报告说明见 [PHYSICS-LABS.md](PHYSICS-LABS.md)。Q1 的图轴和描点由系统提供，Q2 文字题自评，数据仅留本页。未接入第三方仿真。
 - `node --test tools/physics-practicals.test.mjs` 8 组通过。Chrome 已核对目录、双语、深色、不同实验独立记录、撤销、复位、导出、放大、P3 输入与反馈、手动和快速计时。IG 模拟 320、375、768、1366 px，P3 追加 900、1024 px。下一步可用手机真机复核触控和下载，按课堂反馈决定发布范围。
+
+## 2026-12-28 · 课堂电路、光路与画布底色
+
+- 本地分支 `task/classroom-circuit-lab` 从 `c6918a5` 继续，功能提交 `c11941b`。未推送或发布。物理目录共 35 个入口，IG 18、AS 16、A2 17，同一项可跨阶段。精确搜索「力学」或「磁学」按主题匹配。
+- [直流工作台](circuits.html) 为本站 SVG 加直流稳态求解器。20 种器材及接点、8 张可编辑图、基尔霍夫节点与回路、投影、试卷图及 SVG、JSON 导出。图纸以 `utopia.circuit.v1` 保存在本机。器材模型假设与课堂操作见 [PHYSICS-LABS.md](PHYSICS-LABS.md)。
+- [CircuitJS](circuits.html#circuitjs) 和 [Ray Optics](ray-lab.html) 跨域联网加载，各自管理文件。课堂前建议在实际校园网络上试开。Falstad 默认开启欧标电阻，部分符号与本站仍不同。本站直流、六个 IG 和两项 P3 共用 `lab-background.js` 选择深蓝、黑或白，写入 `utopia.lab.background`。这项偏好与网站主题独立。
+- `node --test tools/*.test.mjs` 27 组通过。Chrome 实测从空白接线、改参、断路、短路、撤销、文件往返、投影、切换底色、在线载入与菜单。直流页 320 至 1536 px，触摸用浏览器模拟。第三方编辑器和手机真机的持续可用性需在授课环境复核。
