@@ -17,7 +17,7 @@ try {
 <link rel="stylesheet" href="waves.css?v=1">
 <link rel="stylesheet" href="lab-background.css?v=1">
 
-<link rel="stylesheet" href="board.css?v=5">
+<link rel="stylesheet" href="board.css?v=6">
 <link rel="stylesheet" href="board-scope.css?v=2">
 <link rel="stylesheet" href="board-advanced.css?v=1">
 <script defer src="site-stats.js?v=12"></script>
@@ -38,7 +38,7 @@ try {
   <section id="localLab" aria-label="AC and DC circuit editor · 交直流电路搭建">
    <div class="boardBar">
     <button id="blank" class="accent"></button>
-    <select id="preset" aria-label="Teaching examples · 课堂示例"></select>
+    <select id="preset" aria-label="Circuit templates · 电路模板"></select>
     <button id="undo"></button><button id="redo"></button>
     <span class="spacer"></span>
     <button id="image"></button><button id="save"></button>
@@ -121,6 +121,9 @@ try {
      <div id="analysis">
       <h2>Kirchhoff <span class="zh">基尔霍夫定律</span></h2>
       <div class="lawModes"><button id="kcl"></button><button id="kvl"></button></div>
+      <div id="lawTools" class="controlsRow">
+       <button id="lawCurrent"></button><button id="cw"></button><button id="ccw"></button>
+      </div>
       <div id="equation"></div>
      </div>
     </aside>
@@ -156,6 +159,8 @@ try {
        <span class="zh">点开关切换通断。电流表串联，电压表并联。电表按图中正端定号。选择节点或回路，高亮对应支路。</span></li>
      <li>Choose navy, black or white above the drawing. Exam view temporarily hides currents and readings. Export a plain SVG for a worksheet.
        <span class="zh">用画布上方的底色菜单切换深蓝、黑底和白底。试卷图会暂时隐藏电流方向和读数。点「导出图」可下载适合排版的黑白 SVG 图。</span></li>
+     <li>Start with a blank canvas or choose a template. The previous session is available under Templates. Double chevrons show loop traversal, separate from current arrows.
+       <span class="zh">默认空白，可从电路模板选择预设或恢复上次草稿。回路上的双箭头表示绕行方向，单箭头表示实际电流方向。反向绕行不会改变电流。</span></li>
      <li>Readings can be hidden. Undo also restores the previous circuit after a new example. Save a JSON file before leaving the page. The editor keeps the latest drawing on this browser when storage is available.
        <span class="zh">可随时隐藏或显示读数。新建或切换示例后可以撤销。浏览器允许时本机保留最后一张图，备课建议另存 JSON 文件。</span></li>
      <li>The DC model uses ideal meters and leads. Lamps and motors use a fixed resistance, sensors use adjustable resistance. A fuse warns on overload without opening. Diodes have a threshold and 10 Ω forward slope resistance. Individual islands have separate voltage references.
@@ -184,11 +189,11 @@ try {
 <script src="lab-background.js?v=1"></script>
 <script src="board-solver.js?v=3"></script>
 <script src="board-signals.js?v=2"></script>
-<script src="board-parts.js?v=3"></script>
-<script src="board-drawing.js?v=5"></script>
+<script src="board-parts.js?v=4"></script>
+<script src="board-drawing.js?v=6"></script>
 <script src="board-scope.js?v=2"></script>
 <script src="board-advanced.js?v=1"></script>
 <script src="board-measurements.js?v=1"></script>
-<script src="board.js?v=7"></script>
+<script src="board.js?v=8"></script>
 </body>
 </html>

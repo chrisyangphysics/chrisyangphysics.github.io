@@ -28,7 +28,7 @@ test('dropping a lamp splits the return wire and lights the complete selected lo
  const focus=result.loops.find(l=>l.terms.some(t=>t.id==='L1'));
  const svg=drawing.render(sheet,result,{law:'kvl',focus,wire:-1,show:true,lang:en=>en});
  assert.equal(svg.symbols.match(/loopPart/g).length,6);
- assert.equal(svg.cables.match(/loopTrace/g).length,8)
+ assert.equal(svg.symbols.match(/loopTrace/g).length,8)
 });
 
 test('a switch fits a 120-unit vertical return just above a corner',()=>{
@@ -66,6 +66,25 @@ test('straight joins are quiet and only branches get a solid dot',()=>{
  assert.match(render(false),/class="port quiet" data-port="J1:0"/);
  assert.doesNotMatch(render(true),/cx="540" cy="100" r="6"/);
  assert.match(render(true),/cx="540" cy="460" r="6"/)
+});
+
+test('KVL trace cancels the shared return stub in both directions',()=>{
+ const c=parts.example('mixed');
+ // Both vertical branches run back to L1 along the same horizontal lead.
+ c.wires=c.wires.filter(w=>!w.includes('J2:0'));
+ c.wires.push(['L2:1','L1:1'],['J4:0','L1:1']);
+ const result=solver.solve(c.parts,c.wires);
+ const loop=solver.loopChoices(result).choices.find(l=>l.terms.map(t=>t.id).sort().join(',')==='A2,L2,R1');
+ for(const cw of [true,false]){
+  const focus=drawing.orient(c,loop,cw);
+  const trace=drawing.loopPath(c,focus.terms);
+  assert.equal(trace.area>0,cw);
+  assert.ok(trace.segments.every(s=>Math.min(s.a.x,s.b.x)>=440));
+  assert.ok(trace.segments.some(s=>s.a.y===460&&s.b.y===460));
+  const opts={wire:-1,law:'kvl',focus,lang:en=>en,loopArrows:true,arrows:false};
+  assert.match(drawing.render(c,result,opts).symbols,/loopArrow/);
+  assert.doesNotMatch(drawing.render(c,result,{...opts,printing:true}).symbols,/loopArrow|loopTrace/)
+ }
 });
 
 test('changing the canvas colour keeps the circuit and readings intact',()=>{

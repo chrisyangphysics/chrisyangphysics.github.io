@@ -93,6 +93,12 @@
 .lawModes{background:var(--wash);border:0;margin-bottom:10px}
 .lawModes button{flex:1;min-height:38px}
 #equation select{width:100%}
+#lawTools{flex-wrap:wrap;margin:8px 0}
+#localLab #lawTools button{font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:7px}
+#lawTools button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
+#lawTools :is(#cw,#ccw)[aria-pressed=true]{background:#70409d;color:white}
+#formula{margin-top:10px;font:italic 19px Georgia,serif;overflow-wrap:anywhere;color:var(--accent);line-height:1.65}
+#formula sub{font:13px var(--course-type)}
 #equation .loopWarning{color:var(--rust);line-height:1.5;margin-top:6px;overflow-wrap:anywhere}
 #equation .rows{margin-top:8px;max-height:200px;overflow:auto}
 #equation .line{display:flex;gap:8px;justify-content:space-between;align-items:center;font:15px var(--course-type);padding:5px 0;border-bottom:1px solid var(--line)}

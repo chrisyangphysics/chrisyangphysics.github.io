@@ -41,8 +41,10 @@ const boardDrawing=(()=>{
  const title=(s,x,y,colour,anchor='middle',size=19)=>`<text class="caption" x="${x}" y="${y}" fill="${colour}" text-anchor="${anchor}" font-size="${size}">${s}</text>`;
  // A node can contain several branches. Follow only the actual wires
  // joining consecutive component terminals, including shared leads.
- function loopWires(wires,terms){
-  const neighbors=new Map(),used=new Set();
+ function loopPath({parts,wires},terms){
+  const neighbors=new Map(),segments=[];
+  let area=0;
+  const cross=(a,b)=>a.x*b.y-b.x*a.y;
   function link(a,b,i){
    if(!neighbors.has(a))neighbors.set(a,[]);
    neighbors.get(a).push({b,i})
@@ -60,9 +62,38 @@ const boardDrawing=(()=>{
     if(prev.has(to))break;
     for(const {b,i} of neighbors.get(a)||[])if(!prev.has(b))prev.set(b,{a,i})
    }
-   for(let step=prev.get(to);step;step=prev.get(step.a))used.add(step.i)
+   area+=cross(forPort(parts,port(t,false)),forPort(parts,from));
+   // Opposite runs along a common lead cancel. Keep this local to a
+   // single node so a crossing or an unrelated branch stays untouched.
+   const stack=[];
+   function append(a,b,i){
+    if(a.x===b.x&&a.y===b.y)return;
+    const last=stack.at(-1);
+    if(last){
+     const p=last.a,dx=a.x-p.x,dy=a.y-p.y;
+     if(dx*(b.y-a.y)===dy*(b.x-a.x)&&dx*(b.x-a.x)+dy*(b.y-a.y)<0){
+      if(Math.hypot(dx,dy)>Math.hypot(b.x-a.x,b.y-a.y))last.b=b;
+      else{stack.pop();append(p,b,i)}
+      return
+     }
+    }
+    stack.push({a,b,i})
+   }
+   const chain=[];
+   for(let step=prev.get(to);step;step=prev.get(step.a))chain.unshift(step);
+   for(const {a,i} of chain){
+    const [s,e]=wires[i],pts=route(forPort(parts,s),forPort(parts,e));
+    if(a!==s)pts.reverse();
+    for(let j=1;j<pts.length;j++)append(pts[j-1],pts[j],i)
+   }
+   for(const seg of stack){area+=cross(seg.a,seg.b);segments.push(seg)}
   });
-  return used
+  return {segments,area}
+ }
+ function orient(sheet,loop,clockwise){
+  const {area}=loopPath(sheet,loop.terms);
+  if(clockwise===(area>=0))return loop;
+  return {terms:loop.terms.slice().reverse().map(t=>({...t,sign:-t.sign,v:t.v==null?null:-t.v||0}))}
  }
  function snapWire({parts,wires},p,at,lockAxis=false){
   if(wires.length>=240||['voltmeter','cro','potentiometer'].includes(p.type))return null;
@@ -104,21 +135,29 @@ const boardDrawing=(()=>{
   const emphasis=new Set(focus?.terms.map(t=>t.partId));
   const net=new Set(law==='kcl'?focus?.terminals:[]);
   const loop=law==='kvl'&&focus&&!mono;
-  const branchHighlights=loop?loopWires(wires,focus.terms):new Set();
+  const trace=loop?loopPath({parts,wires},focus.terms).segments:[];
+  const runs=new Map();
+  for(const {a,b,i} of trace)runs.set(i,(runs.get(i)||'')+path([a,b]));
   const accent=white?'#194bc2':'#59ffe0';
   const counts=new Map();
   for(const k of wires.flat())counts.set(k,(counts.get(k)||0)+1);
   const badges=[],symbols=[],contacts=[];
   const cables=wires.map(([a,b],i)=>{
    const d=path(route(forPort(parts,a),forPort(parts,b)));
-   const active=law==='kcl'?net.has(a):branchHighlights.has(i);
+   const active=law==='kcl'&&net.has(a);
    const color=wire===i?selected:active?(loop?accent:mint):lead;
    if(printing)return `<path d="${d}" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>`;
    return `<g class="cable" data-wire="${i}" role="button" tabindex="0" aria-label="${lang('Wire','导线')} ${a} — ${b}">
-    ${loop&&active?`<path class="loopTrace" d="${d}" fill="none" stroke="${accent}" opacity=".27" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>`:''}
+
     <path class="lead" d="${d}" fill="none" stroke="${color}" stroke-width="${wire===i||active&&loop?6:white?2.4:3.3}" stroke-linejoin="round"/>
     <path d="${d}" fill="none" stroke="transparent" stroke-width="18"/></g>`
   }).join('');
+  for(const d of runs.values())symbols.push(`<g pointer-events="none" fill="none" stroke="${accent}" stroke-linecap="round"><path class="loopTrace" d="${d}" opacity=".27" stroke-width="16"/><path d="${d}" stroke-width="6"/></g>`);
+  if(opts.loopArrows)for(const {a,b} of trace){
+   if(Math.hypot(b.x-a.x,b.y-a.y)<52)continue;
+   const angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+   symbols.push(`<path class="loopArrow" pointer-events="none" transform="translate(${(a.x+b.x)/2} ${(a.y+b.y)/2}) rotate(${angle})" d="M-10 -8L0 0L-10 8M0 -8L10 0L0 8" stroke="${white?'#8420b6':'#efbaff'}" stroke-width="4" stroke-linejoin="round" fill="none" style="filter:drop-shadow(0 0 2px ${bg})"/>`)
+  }
   const relevant=p=>emphasis.has(p.id)||net.has(p.id+':0');
   for(const p of parts){
    const {x,y,id,type,turn}=p,r=solved.readings[id]||{};
@@ -186,5 +225,5 @@ const boardDrawing=(()=>{
   }
   return {cables,symbols:symbols.join('')+badges.join('')+contacts.join('')}
  }
- return {format,forPort,route,path,render,snapWire,insertOnWire}
+ return {format,forPort,route,path,render,snapWire,insertOnWire,orient,loopPath}
 })();
