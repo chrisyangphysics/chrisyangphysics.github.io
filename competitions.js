@@ -61,3 +61,4 @@ byId('events').onclick=e=>{
  if(button){select(button.dataset.event);byId('events').querySelector('[aria-pressed="true"]').focus({preventScroll:true})}
 };
 select(params.get('event'),params.get('year'));
+archiveReady();

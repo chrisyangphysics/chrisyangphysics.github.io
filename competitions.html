@@ -6,8 +6,20 @@
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="brand.css">
 <link rel="stylesheet" href="papers.css">
+<script defer src="paper-catalog.js"></script>
+<script defer src="archive-page.js?v=2"></script>
+<script defer src="competition-data.js"></script>
+<script defer src="contest-archives.js"></script>
+<script defer src="competitions.js?v=2"></script>
 <header><a class="utopia-home" href="index.html"><img src="utopia.svg" alt="Chris’s Utopia"></a><a id="back" href="index.html#downloads">← Downloads <span>资料下载</span></a></header>
-<main>
+<p id="loading" role="status">Loading papers… <span>正在加载试卷目录…</span></p>
+<script>
+ const loadTimer=setTimeout(()=>{
+  const message=document.getElementById('loading');
+  if(message)message.innerHTML='Still loading. <span>加载时间较长。</span> <a href="">Reload <span>重新加载</span> ↻</a>';
+ },15000);
+</script>
+<main hidden>
 <div class="mast"><div><div class="kicker">COMPETITIONS</div><h1 id="heading">Competitions <span>竞赛试卷</span></h1></div>
 <label class="subject">Subject <span>学科</span><select id="subject"></select></label></div>
 <nav class="courses" aria-label="Archive · 试卷类型"></nav>
@@ -17,9 +29,4 @@
 <p id="note"></p>
 <div id="results" aria-live="polite"></div>
 </main>
-<script src="paper-catalog.js"></script>
-<script src="archive-page.js"></script>
-<script src="competition-data.js"></script>
-<script src="contest-archives.js"></script>
-<script src="competitions.js"></script>
 </html>

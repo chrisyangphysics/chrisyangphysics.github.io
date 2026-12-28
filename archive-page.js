@@ -31,3 +31,8 @@ function showArchive(s,area){
 function saveFilters(values){
  if(location.protocol!=='file:')history.replaceState(null,'','?'+new URLSearchParams(values));
 }
+function archiveReady(){
+ clearTimeout(loadTimer);
+ byId('loading').remove();
+ document.querySelector('main').hidden=false;
+}

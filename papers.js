@@ -115,3 +115,4 @@ document.querySelector('form').onreset=e=>{e.preventDefault();year.value=season.
 document.querySelector('form').onsubmit=e=>e.preventDefault();
 byId('more').onclick=()=>{limit+=5;render(false)};
 render();
+archiveReady();
