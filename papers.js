@@ -8,14 +8,14 @@ const archive=Object.entries({...sessions,...cieSessions}).map(([key,row])=>{
 }).sort((a,b)=>b.year-a.year||b.season.localeCompare(a.season));
 const [year,season,paper,query]=['year','series','paper','query'].map(byId);
 const subjectFor=value=>paperCatalog.find(s=>s.ig===value||s.al===value);
-const range=components=>'P'+components[0]+'–'+components.at(-1);
-let code,subject,limit;
+let code,subject,limit,stage;
 
-function choose(value){
+function choose(value,filter=''){
  subject=subjectFor(value)||paperCatalog[0];
  const ig=value!==subject.al;
  code=ig?subject.ig:subject.al;
- showArchive(subject,ig?'ig':'al');
+ stage=ig?'ig':['as','a2'].find(k=>k===filter||filter&&subject[k].includes(filter[0]))||'';
+ showArchive(subject,stage);
  byId('official').href='https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-'+
   (ig?'igcse-':'international-as-and-a-level-')+subject.key+'-'+code+'/past-papers/';
  const rows=archive.filter(r=>r.code===code);
@@ -23,15 +23,13 @@ function choose(value){
  year.replaceChildren(all());
  for(const y of new Set(rows.map(r=>r.year)))year.add(new Option(y,y));
  paper.replaceChildren(all());
- byId('stageLinks').hidden=ig;
- const stages=[['','All '+code+' <span>全部</span>'],['as','AS · '+range(subject.as)],['a2','A2 · '+range(subject.a2)]];
- byId('stageLinks').innerHTML=ig?'':stages.map(([k,label])=>'<button data-stage="'+k+'">'+label+'</button>').join('');
- if(!ig)for(const [key,label] of stages.slice(1))paper.add(new Option(label,key));
  const current=ig?(subject.ig==='0455'?'12':'123456'):subject.as+subject.a2;
  for(const n of [...new Set(rows.flatMap(r=>r.numbers.map(n=>n[0])))].sort()){
+  if(!ig&&stage&&!subject[stage].includes(n))continue;
   paper.add(new Option(current.includes(n)?'Paper '+n:'P'+n+' · '+dual('Legacy','旧卷'),n));
  }
- query.placeholder='22, s24, '+code+'_s24_qp_22';
+ const example=stage==='a2'?subject.a2[0]+'2':'22';
+ query.placeholder=example+', s24, '+code+'_s24_qp_'+example;
 }
 
 function external(url,text,cls='',title=''){
@@ -41,36 +39,32 @@ function action(file,type,base){
  const qp=type==='qp';
  if(!file)return '<div class="file missing">'+(qp?'QP':'MS')+' — <span>暂缺</span></div>';
  const label=qp?'QP <span>试卷</span>':'MS <span>答案</span>';
- if(base)return '<div class="file">'+external(base+file,label+' ↗','download '+type,file)+'</div>';
+ if(base)return '<div class="file">'+external(base+file,label,'download '+type,file)+'</div>';
  const url=defaultPdf+file;
- return '<div class="file">'+external(host+'download_file.php?files='+encodeURIComponent(url),label+' ↓','download '+type,file)+external(url,'PDF ↗','preview','Preview · 预览 '+file)+'</div>';
+ return '<div class="file">'+external(host+'download_file.php?files='+encodeURIComponent(url),label,'download '+type,file)+external(url,'PDF','preview','Preview · 预览 '+file)+'</div>';
 }
 function section({year,season,files,numbers,slug,base,archive}){
  const prefix=base||defaultPdf;
  const links=[['gt','GT <span>分数线</span>'],['er','ER <span>考官报告</span>'],['ms','MS <span>合并答案</span>']]
   .map(([k,label])=>files[k]?external(prefix+files[k],label):'').join('');
- const source=external(archive||host+'papers/caie/'+slug,(base?'Qualified Quest':'Source')+' <span>来源目录</span> ↗');
+ const source=external(archive||host+'papers/caie/'+slug,(base?'Qualified Quest':'Source')+' <span>来源目录</span>');
  return '<section><div class="heading"><h2>'+year+' · '+series[season]+'</h2><div class="links">'+links+source+'</div></div>'+
   numbers.map(n=>{
    const insert=files['in'+n];
    return '<div class="row"><div class="ident"><strong class="num">'+code+' / '+n+'</strong>'+
-    (insert?external(prefix+insert,'Insert <span>附页</span> ↗'):'')+'</div><div class="actions">'+
+    (insert?external(prefix+insert,'Insert <span>附页</span>'):'')+'</div><div class="actions">'+
     action(files['qp'+n],'qp',base)+action(files['ms'+n]||files.ms,'ms',base)+'</div></div>';
   }).join('')+'</section>';
 }
 function matchesPaper(n,r,q){
  const p=paper.value;
- if(p==='as'||p==='a2'){
-  if(!subject[p].includes(n[0]))return false;
- }else if(p&&!n.startsWith(p))return false;
+ if(stage&&stage!=='ig'&&!subject[stage].includes(n[0]))return false;
+ if(p&&!n.startsWith(p))return false;
  if(/^\d{1,2}$/.test(q))return n.startsWith(q);
  return [r.year,r.files['qp'+n],r.files['ms'+n],r.files['in'+n],code+'/'+n].some(v=>v?.toLowerCase().includes(q));
 }
 function render(reset=true){
  if(reset)limit=3;
- const p=paper.value;
- const stage=code===subject.ig?'ig':!p?'':p.length>1?p:subject.as.includes(p)?'as':subject.a2.includes(p)?'a2':'';
- for(const btn of byId('stageLinks').children)btn.setAttribute('aria-pressed',btn.dataset.stage===stage);
  byId('back').href='index.html#'+subject.key+(stage?'-'+stage:'')+'-files';
  const q=query.value.trim().toLowerCase().replace(/\.pdf$/,'').replace(/^(?:p|paper)\s*(?=\d)/,'').replace(/\s*\/\s*/g,'/');
  const matches=[];
@@ -84,29 +78,26 @@ function render(reset=true){
  byId('results').innerHTML=matches.slice(0,limit).map(section).join('')||'<p>No results. <span>没有匹配的卷号，请调整筛选条件。</span></p>';
  byId('more').hidden=limit>=matches.length;
  const state={code};
+ if(stage==='as'||stage==='a2')state.paper=stage;
  for(const el of [year,season,paper])if(el.value)state[el.id]=el.value;
  if(/^\d{1,2}$/.test(q))state.variant=q;
  saveFilters(state);
 }
 subjectPicker.onchange=()=>{
  const next=paperCatalog.find(s=>s.key===subjectPicker.value);
- const stage=code===subject.ig?'ig':['as','a2'].includes(paper.value)?paper.value:'';
  location.href=paperUrl(next,stage);
 };
-byId('stageLinks').onclick=e=>{
- const btn=e.target.closest('button');
- if(btn){paper.value=btn.dataset.stage;query.value='';render()}
-};
-choose(params.get('code'));
+choose(params.get('code'),params.get('paper')||'');
 for(const el of [year,season,paper]){
  if([...el.options].some(o=>o.value===params.get(el.id)))el.value=params.get(el.id);
  el.onchange=()=>render();
 }
 if(/^\d{1,2}$/.test(params.get('variant')))query.value=params.get('variant');
 query.oninput=()=>{
- const match=query.value.trim().match(/^(\d{4})\s*[_/]/);
+ const match=query.value.trim().toLowerCase().match(/^(\d{4})(?:\s*\/\s*|_(?:[msw]\d{2}_(?:qp|ms|in)_)?)(\d{0,2})/);
  if(match&&subjectFor(match[1])){
-  if(match[1]!==code)choose(match[1]);
+  const [,next,n]=match;
+  if(next!==code||n&&stage!=='ig'&&!subject[stage]?.includes(n[0]))choose(next,n);
   year.value=season.value=paper.value='';
  }
  render();

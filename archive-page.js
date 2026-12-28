@@ -20,12 +20,13 @@ function showArchive(s,area){
  subjectPicker.value=s.key;
  byId('back').href='index.html#'+s.key+'-files';
  const tabs=[
-  ['ig',paperUrl(s,'ig'),'IGCSE · '+s.ig],
-  ['al',paperUrl(s),'AS &amp; A Level · '+s.al],
+  ['ig',paperUrl(s,'ig'),'IGCSE <small>'+s.ig+'</small>'],
+  ['as',paperUrl(s,'as'),'AS <small>'+s.al+'</small>'],
+  ['a2',paperUrl(s,'a2'),'A2 <small>'+s.al+'</small>'],
   ['competitions',contestUrl(s),'Competitions <span>竞赛</span>']
  ];
  document.querySelector('.courses').innerHTML=tabs.map(([key,url,label])=>
-  '<a href="'+url+'"'+(key===area?' aria-current="page"':'')+'>'+label+'</a>'
+  '<a data-stage="'+key+'" href="'+url+'"'+(key===area?' aria-current="page"':'')+'>'+label+'</a>'
  ).join('');
 }
 function saveFilters(values){

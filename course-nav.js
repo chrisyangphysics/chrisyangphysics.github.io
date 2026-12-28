@@ -30,7 +30,7 @@ function createCourseNav(){
   return [[ibPDF+(i===4?'programmes/dp/pdfs/'+s+'-economics-en.pdf':
     'recognition/pdfs/dp_sciences_'+keys[i]+'_subject-brief_jan_2022_e.pdf'),'IB subject brief','官方课程简介']]
  }
- const ext=([url,en,zh])=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer"><span>'+en+' '+cn(zh)+'</span><span aria-hidden="true">↗</span></a>';
+ const ext=([url,en,zh])=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer"><span>'+en+' '+cn(zh)+'</span></a>';
  const symbols=[
   'M3 20 12 4l9 16H3Zm5-8h8M12 4v16M9 17h3',
   'M12 12h.01M20.5 3.5c-4-4-21 13-17 17s21-13 17-17ZM3.5 3.5c4-4 21 13 17 17s-21-13-17-17Z',
@@ -46,20 +46,19 @@ function createCourseNav(){
     const [en,zh,icon]=groups[kind];
     return '<a href="'+path(i,s,kind)+'">'+graphic(icon)+'<span>'+en+' '+cn(zh)+'</span></a>'
    }).join('');
+   const papers=subject?'<a href="'+paperUrl(subject,s)+'">'+graphic('M5 3h14v18H5zM9 8h6M9 12h6M9 16h4')+'<span>Papers '+cn('真题')+'</span></a>':'';
    const selected=current===i&&currentStage===s;
    return '<div class="level level-'+s+'"><a class="level-head" href="'+target+'"'+
     (selected?' aria-current="page"':'')+'><strong>'+key+'</strong><span>'+
-    (s==='a2'?'Year 2':title)+(s==='ig'?' '+cn('衔接'):'')+(ib?'':' · '+code(i,s))+'</span>'+arrow+'</a>'+
-    '<div class="level-links">'+links+'</div></div>'
+    (s==='a2'?'Year 2':title)+(s==='ig'?' '+cn('衔接'):'')+(ib?'':' · '+code(i,s))+'</span></a>'+
+    '<div class="level-links">'+papers+links+'</div></div>'
   }).join('');
   return '<div class="directory-title"><h2>'+models[i][0]+' '+cn(models[i][1])+'</h2>'+
-   '<a href="'+path(i)+'">Overview '+cn('学科概览')+arrow+'</a></div>'+
+   '<a href="'+path(i)+'">Overview '+cn('学科概览')+'</a></div>'+
    '<div class="level-grid">'+stagesHTML+'</div>'+
    '<div class="common-links">'+(subject?
-    '<a href="'+paperUrl(subject,'ig')+'">IG '+subject.ig+' '+cn('真题')+arrow+'</a>'+
-    '<a href="'+paperUrl(subject)+'">A Level '+subject.al+' '+cn('真题')+arrow+'</a>'+
-    '<a href="'+contestUrl(subject)+'">Competitions '+cn('竞赛')+arrow+'</a>':'')+
-   '<a href="#labs-'+keys[i]+'">'+graphic(groups.labs[2])+models[i][0]+' labs '+cn(models[i][1]+'实验室')+arrow+'</a></div>'
+    '<a href="'+contestUrl(subject)+'">Competitions '+cn('竞赛')+'</a>':'')+
+   '<a href="#labs-'+keys[i]+'">'+graphic(groups.labs[2])+models[i][0]+' labs '+cn(models[i][1]+'实验室')+'</a></div>'
  }
  function overview(i,s){
   for(const [id,list] of Object.entries(programmes)){
@@ -103,10 +102,10 @@ function createCourseNav(){
   })
  }
  function build(panel){
-  panel.innerHTML='<div class="directory-side"><a href="#subjects">Subjects '+cn('学科')+arrow+'</a>'+
+  panel.innerHTML='<div class="directory-side"><a href="#subjects">Subjects '+cn('学科')+'</a>'+
    '<div role="group" aria-label="Select subject · 选择学科">'+models.map(([en,zh,,,tint,ink],i)=>
    '<button data-subject="'+i+'" aria-controls="'+panel.id+'-resources"><span class="emblem" style="background:'+tint+';color:'+ink+'">'+
-   graphic(symbols[i])+'</span><span>'+en+' '+cn(zh)+'</span>'+arrow+'</button>').join('')+
+   graphic(symbols[i])+'</span><span>'+en+' '+cn(zh)+'</span></button>').join('')+
    '</div></div><div class="directory-main" id="'+panel.id+'-resources"></div>';
   const buttons=[...panel.querySelectorAll('[data-subject]')];
   buttons.forEach((button,i)=>{

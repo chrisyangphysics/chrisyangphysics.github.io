@@ -221,7 +221,7 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
 }
 
 </style>
-<link rel="stylesheet" href="study-hub.css?v=12">
+<link rel="stylesheet" href="study-hub.css?v=13">
 <link rel="stylesheet" href="nacl.css?v=1">
 <link rel="stylesheet" href="postcards.css?v=1">
 <link rel="stylesheet" href="course-nav.css?v=4">
@@ -311,7 +311,7 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
 <div id="courses">
  <div class="wrap library">
   <div class="rail">
-   <div class="rail-title"><a href="#subjects"><svg viewBox="0 0 24 24"><path d="M5 12l7-7 7 7m-7-7v15"/></svg>Subjects <span class="cn">学科</span></a></div>
+   <div class="rail-title"><a href="#subjects">Subjects <span class="cn">学科</span></a></div>
    <div id="subjectLinks"></div>
    <label class="choose"><select id="pick" aria-label="Choose subject"></select><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></label>
   </div>
@@ -324,12 +324,12 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
     <strong>Admin <span class="cn">管理员</span></strong>
     <a href="stats.html">Dashboard <span class="cn">数据看板</span></a>
     <a href="admin/">Upload <span class="cn">上传资料</span></a>
-    <a href="./#downloads" target="_blank" rel="noopener">Student view <span class="cn">学生视图</span> ↗</a>
+    <a href="./#downloads" target="_blank" rel="noopener">Student view <span class="cn">学生视图</span></a>
     <button id="accessLogout">Sign out <span class="cn">退出</span></button>
    </div>
    <div id="libraryStatus" role="status" hidden></div>
    <div id="resources"></div>
-   <div class="tail"><a href="#subjects">↑ All subjects <span class="cn">返回学科</span></a><a href="#top">Back to top <span class="cn">回到顶部</span> ↑</a></div>
+   <div class="tail"><a href="#subjects">All subjects <span class="cn">返回学科</span></a><a href="#top">Back to top <span class="cn">回到顶部</span></a></div>
   </div>
  </div>
 </div>
@@ -390,7 +390,7 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
    <input type="password" autocomplete="off" maxlength="128" id="gateInput" required>
   </label>
   <p role="status" id="gateMessage"></p>
-  <button id="gateButton">Download <span class="cn">下载资料</span> ↓</button>
+  <button id="gateButton">Download <span class="cn">下载资料</span></button>
  </form>
 </dialog>
 <dialog id="finder" aria-label="Search">
@@ -948,11 +948,11 @@ new ResizeObserver(redraw).observe(art);
 play(run);
 </script>
 <script src="paper-catalog.js"></script>
-<script src="course-nav.js?v=5"></script>
+<script src="course-nav.js?v=6"></script>
 <script src="nacl.js?v=1"></script>
 <script src="library-api.js?v=5"></script>
 <script src="pdf-viewer.js?v=2"></script>
-<script src="study-hub.js?v=23"></script>
+<script src="study-hub.js?v=24"></script>
 <script src="library-student.js?v=7"></script>
 <script src="postcards-mathematics.js?v=1"></script>
 <script src="postcards-physics-chemistry.js?v=1"></script>

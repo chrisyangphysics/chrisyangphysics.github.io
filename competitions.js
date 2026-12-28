@@ -1,16 +1,5 @@
 'use strict';
 const archives={...competitions,...contestArchives};
-const notes={
- R1:'By exam date. <span>按考试年份排列，部分早期文件名使用下一年份。</span>',
- R2:'2009 unavailable. <span>主办方未列出 2009 年试卷。</span>',
- IPC:'No paper in 2021. <span>2021 年未出卷。</span>',
- SPC:'No paper in 2021. <span>2021 年未出卷。</span>',
- Bowl:'2020 cancelled. <span>2020 年赛事取消。</span>',
- UKChO:'<span>首次打开可能需要在英国皇家化学会网站完成验证。</span>',
- CCC:'A / B · CCC &nbsp; C · CCO <span>加拿大化学竞赛 A、B 卷和奥林匹克 C 卷。</span>',
- IEO:'<span>2019–2021 年选择题与解答合并在同一份文件中。</span>',
- NEC:'Official practice questions by division. <span>按组别收录官方样题，未收录年度整卷。</span>'
-};
 const labels={
  QP:'Paper <span>试卷</span>',QP1:'Section 1',QP2:'Section 2',MS:'Solutions <span>答案</span>',MS1:'Solutions 1 <span>答案</span>',MS2:'Solutions 2 <span>答案</span>',
  Sample:'Sample <span>样题</span>',Notes:'Notes <span>补充说明</span>',Info:'Notes <span>辅助材料</span>',Book:'Answer sheet <span>答题册</span>',ER:'Report <span>考官报告</span>',
@@ -28,9 +17,8 @@ function render(){
  byId('results').innerHTML='<section class="contest">'+years.map(y=>{
   const files=data.years[y];
   const links=Object.keys(labels).filter(k=>files[k]).map(k=>
-   '<a class="download '+(questionKeys.has(k)?'qp':'')+'" href="'+files[k]+'" target="_blank" rel="noopener noreferrer">'+labels[k]+' ↗</a>'
+   '<a class="download '+(questionKeys.has(k)?'qp':'')+'" href="'+files[k]+'" target="_blank" rel="noopener noreferrer">'+(eventId==='CCC'&&['A','B','C'].includes(k)?(k==='C'?'CCO ':'CCC '):'')+labels[k]+'</a>'
   );
-  if(!Object.keys(files).some(k=>k.startsWith('M')||k==='Combined')&&eventId!=='NEC')links.push('<small>No separate key <span>无单独答案</span></small>');
   return '<div class="row"><strong class="num">'+y+'</strong><div class="documents">'+links.join('')+'</div></div>';
  }).join('')+'</section>';
  saveFilters(year.value?{event:eventId,year:year.value}:{event:eventId});
@@ -44,7 +32,6 @@ function select(id,y){
  byId('events').innerHTML=subject.events.map(([k,name])=>'<button data-event="'+k+'" aria-pressed="'+(k===key)+'">'+name+(k==='Bowl'?' <span>物理碗</span>':'')+'</button>').join('');
  byId('title').innerHTML=title+' <span>'+zh+'</span>';
  byId('source').href=data.source;
- byId('note').innerHTML='Official PDFs <span>点击打开主办方 PDF，可在阅读器中下载。</span> '+(notes[key]||'');
  const sample=key==='NEC';
  byId('groupLabel').innerHTML=sample?'Division <span>组别</span>':'Year <span>年份</span>';
  year.replaceChildren(new Option(dual('All','全部')+' ('+Object.keys(data.years).length+')',''));

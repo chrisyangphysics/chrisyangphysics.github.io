@@ -153,7 +153,7 @@ const physicsKey=r=>r.type==='models'?'nuclear':r.tag;
 function areaLinks(i,stage,active){
  return areas.map(type=>{
   const [en,zh,icon]=groups[type],href=type==='labs'?labPath(i,stage):courseNav.path(i,stage,type);
-  return '<a href="'+href+'"'+(type===active?' aria-current="page"':'')+'>'+graphic(icon)+en+' '+cn(zh)+(active&&type==='labs'?arrow:'')+'</a>'
+  return '<a href="'+href+'"'+(type===active?' aria-current="page"':'')+'>'+graphic(icon)+en+' '+cn(zh)+'</a>'
  }).join('')
 }
 $('shortcuts').innerHTML=areaLinks(-1,'');
@@ -163,7 +163,7 @@ function rowItem(r,context=false){
  const [en,zh,d]=groups[r.type]||['Subject','学科','M3 6h7l2 2h9v12H3z'];
  const tag=r.levels?.length?r.levels.join(' / ').toUpperCase():r.type==='labs'?'':r.tag;
  const info=context?models[r.i][0]+' · '+en+' '+cn(zh)+(tag?' · '+tag:''):tag;
- const contents='<span class="glyph">'+graphic(d)+'</span><span class="rowname">'+r.en+' '+cn(r.zh)+'</span><small>'+info+'</small>'+arrow;
+ const contents='<span class="glyph">'+graphic(d)+'</span><span class="rowname">'+r.en+' '+cn(r.zh)+'</span><small>'+info+'</small>';
  return r.path.startsWith('model:')||r.fileId?'<button type="button" class="resource" data-action="'+r.path+'">'+contents+'</button>':'<a class="resource" href="'+r.path+'"'+(!context&&r.type==='files'?' download':'')+'>'+contents+'</a>'
 }
 // All five subjects share this shelf. Switching between downloads and videos
@@ -208,11 +208,11 @@ function paperLinks(i,stage,jump=false){
   const title=i===-1?'<strong>'+icon+'<span>'+subjectLabel(s.i)+'</span></strong>':'';
   const links=contest?s.events.map(([id,name,en,zh])=>
    '<a href="'+contestUrl(s,id)+'" title="'+en+' · '+zh+'">'+name+(id==='Bowl'?' '+cn('物理碗'):id==='NEC'?' '+cn('样题'):'')+'</a>'
-  ):['ig','al','as','a2'].filter(key=>!stage||stage===key).map(key=>{
-   const label={ig:'IGCSE',al:'A Level',as:'AS',a2:'A2'}[key];
+  ):['ig','as','a2'].filter(key=>!stage||stage===key).map(key=>{
+   const label={ig:'IGCSE',as:'AS',a2:'A2'}[key];
    const code=key==='ig'?s.ig:s.al;
    return '<a href="'+paperUrl(s,key)+'" aria-label="'+s.en+' '+label+' '+code+'">'+label+
-    (stage||key==='ig'||key==='al'?'<small>'+code+'</small>':'')+'</a>';
+    '<small>'+code+'</small></a>';
   });
   return '<div class="archive-row">'+title+'<div class="archive-options">'+links.join('')+'</div></div>';
  }).join('');
@@ -220,7 +220,7 @@ function paperLinks(i,stage,jump=false){
   '<div class="archive-bar"><div role="group" aria-label="Paper type · 试卷类型">'+
   '<button type="button" aria-controls="examRows" aria-pressed="'+!contestView+'">CIE '+cn('历年真题')+'<span class="only-en"> papers</span></button>'+
   '<button type="button" aria-controls="contestRows" aria-pressed="'+contestView+'">Competitions '+cn('竞赛试卷')+'</button></div>'+
-  (jump?'<button type="button" data-study-jump>Study files '+cn('学习资料')+' ↓</button>':'')+'</div>'+
+  (jump?'<button type="button" data-study-jump>Study files '+cn('学习资料')+'</button>':'')+'</div>'+
   '<div id="examRows"'+(contestView?' hidden':'')+'>'+rows(false)+'</div><div id="contestRows"'+(contestView?'':' hidden')+'>'+rows(true)+'</div></section>';
 }
 $('resources').addEventListener('click',e=>{
@@ -243,13 +243,13 @@ function subjectOverview(i,stage){
   const [en,zh,icon]=groups[kind],n=resourcesFor(i,kind,stage).length;
   const status=kind==='files'&&hasPapers(i,stage)?'Past papers '+cn('历年真题')+(n?' · '+n+' files':''):n?n+' '+(kind==='files'?'files '+cn('· '+n+' 份资料'):'videos '+cn('· '+n+' 个视频')):'Not published yet '+cn('暂未发布');
   return '<a class="subject-section" href="'+courseNav.path(i,stage,kind)+'"><span class="glyph">'+graphic(icon)+'</span>'+
-    '<span><strong>'+en+' '+cn(zh)+'</strong><small>'+status+'</small></span>'+arrow+'</a>'
+    '<span><strong>'+en+' '+cn(zh)+'</strong><small>'+status+'</small></span></a>'
  }).join('');
  const [,,en,zh,tint]=models[i];
  return paperLinks(i,stage)+'<div class="subject-sections">'+links+'<a class="subject-lab" href="'+labPath(i,stage)+'">'+
   '<span class="specimen-art" style="--tint:'+tint+';--tone:'+models[i][5]+'"><canvas data-preview="'+i+'" aria-hidden="true"></canvas></span>'+
   '<span class="subject-section"><span><strong>Labs '+cn('实验室')+'</strong><small>'+
-  (count===1?en+' '+cn(zh):count+' activities '+cn('· '+count+' 个互动项目'))+'</small></span>'+arrow+'</span></a></div>'
+  (count===1?en+' '+cn(zh):count+' activities '+cn('· '+count+' 个互动项目'))+'</small></span></span></a></div>'
 }
 function emptyShelf(type){
  const [en,zh]=type==='videos'?['No videos published yet','暂无已发布的视频']:['No downloads here yet','暂无可下载的资料'];
@@ -259,7 +259,7 @@ function renderDirectory(i,type,stage){
  $('shelfMail').hidden=i<0;
  $('currentName').innerHTML=subjectLabel(i);
  $('subjectLinks').innerHTML=subjectList.map(k=>
-  '<a href="'+courseNav.path(k,stage,type)+'"'+(k===i?' aria-current="page"':'')+'><span>'+subjectLabel(k)+'</span>'+arrow+'</a>'
+  '<a href="'+courseNav.path(k,stage,type)+'"'+(k===i?' aria-current="page"':'')+'><span>'+subjectLabel(k)+'</span></a>'
  ).join('');
  options();
  $('filters').hidden=!type;
@@ -513,7 +513,7 @@ function find(value){
 function listing(data,short=false){
  if(!data.length)return '<div class="no-match">Try a topic or syllabus code. '+cn('试试章节名或大纲代码。')+'<div>'+['9702','IGCSE','DNA','IMF'].map(word=>'<button type="button" data-term="'+word+'">'+word+'</button>').join('')+'</div></div>';
  return (short?data.slice(0,5):data).map(r=>rowItem(r,true)).join('')+
- (short&&data.length>5?'<button type="button" class="see-all" data-expand>All results ('+data.length+') '+cn('查看全部')+' →</button>':'')
+ (short&&data.length>5?'<button type="button" class="see-all" data-expand>All results ('+data.length+') '+cn('查看全部')+'</button>':'')
 }
 function displayResults(){
  const term=query.value.trim();
