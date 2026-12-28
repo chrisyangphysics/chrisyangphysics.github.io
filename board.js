@@ -175,7 +175,7 @@
  }
  function hint(msg){
   $('hint').textContent=msg||(first?lang('Choose a second terminal. Esc cancels.','请选择另一个端子，点空白处或按 Esc 取消。'):
-   lang('Drag a part onto a wire to insert it. Shift skips snapping.','拖到导线上自动接入，按住 Shift 自由放置。'))
+   lang('Drag onto wire · R rotate · Shift free placement','拖到导线自动接入 · R 旋转 · Shift 自由放置'))
  }
  function refreshScope(){
   boardScope.update(circuit,signals,show,background==='white');
@@ -444,7 +444,7 @@
    ${fields}<div id="selection" class="live"></div>
    <div class="controlsRow"><button id="turn"></button><button id="copy"></button><button id="remove" class="remove"></button></div>
    ${brief[p.type]?`<p class="instruction">${brief[p.type]}</p>`:''}`;
-  label('turn','Rotate','旋转',true);label('copy','Duplicate','复制',true);label('remove','Delete','删除',true);
+  label('turn','Rotate · R','旋转 · R',true);label('copy','Duplicate','复制',true);label('remove','Delete','删除',true);
   if(sources.includes(p.type)){
    const swap=document.createElement('button');
    swap.className='switchSource';swap.id='swapSource';
@@ -621,9 +621,19 @@
   e.preventDefault();
   const start=xy(e),item=find(hit.dataset.part||hit.dataset.port?.split(':')[0]);
   const p=hit.dataset.part||item?.type==='junction'?item:null;
-  drag={hit,start,p,old:snapshot(),x:p?.x,y:p?.y,id:e.pointerId,port:hit.dataset.port,moved:false};
+  drag={hit,start,p,originalTurn:p?.turn,turn:p?.turn,old:snapshot(),x:p?.x,y:p?.y,id:e.pointerId,port:hit.dataset.port,moved:false};
   paper.setPointerCapture(e.pointerId)
  };
+ function positionDrag(at,shift){
+  const d=drag,p=d.p;
+  d.at=at;p.turn=d.turn;
+  d.snap=shift?null:snapWire(circuit,p,at,d.lockAxis);
+  if(d.snap){
+   p.x=d.snap.x;p.y=d.snap.y;p.turn=d.snap.turn
+  }else place(p,at.x,at.y);
+  first=null;pick=p.id;wire=-1;draw();
+  previewSnap(d.snap,p.type)
+ }
  paper.onpointermove=e=>{
   if(!drag||drag.id!==e.pointerId)return;
   const end=xy(e),dx=end.x-drag.start.x,dy=end.y-drag.start.y;
@@ -631,9 +641,7 @@
   drag.moved=true;
   if(drag.p){
    const at={x:drag.x+dx,y:drag.y+dy};
-   drag.snap=e.shiftKey?null:snapWire(circuit,drag.p,at);
-   place(drag.p,at.x,at.y);first=null;pick=drag.p.id;wire=-1;draw();
-   previewSnap(drag.snap,drag.p.type)
+   positionDrag(at,e.shiftKey)
   }else if(drag.port){
    const start=forPort(circuit.parts,drag.port);
    $('loose').setAttribute('d',path(route(start,end)))
@@ -646,6 +654,7 @@
   if(d.p&&d.moved){
    previewSnap(null);
    if(d.snap&&!e.shiftKey)insertOnWire(circuit,d.p,d.snap);
+   else if(d.snap){d.p.turn=d.turn;place(d.p,d.at.x,d.at.y)}
    commit(d.old)
   }
   else if(d.port&&d.moved){
@@ -655,7 +664,7 @@
  };
  function cancel(){
   previewSnap(null);
-  if(drag?.p){drag.p.x=drag.x;drag.p.y=drag.y}
+  if(drag?.p){drag.p.x=drag.x;drag.p.y=drag.y;drag.p.turn=drag.originalTurn}
   choose(null)
  }
  paper.onpointercancel=cancel;
@@ -767,7 +776,15 @@
    if(!first&&!drag&&!pick&&wire<0&&lab.classList.contains('projecting'))$('project').click();
    else cancel()
   }else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();remove()}
-  else if(e.key==='r'&&!e.ctrlKey&&!e.metaKey)rotate();
+  else if((e.code==='KeyR'||e.key.toLowerCase()==='r')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+   if(e.repeat||e.isComposing||paletteType)return;
+   e.preventDefault();
+   if(!drag)rotate();
+   else if(drag.p&&drag.p.type!=='junction'){
+    drag.lockAxis=true;drag.moved=true;drag.turn=(drag.p.turn+1)%4;
+    positionDrag(drag.at||{x:drag.x,y:drag.y},e.shiftKey)
+   }
+  }
   else if(e.ctrlKey||e.metaKey){
    const k=e.key.toLowerCase();
    if(k==='z'||k==='y'){e.preventDefault();$(k==='y'||e.shiftKey?'redo':'undo').click()}

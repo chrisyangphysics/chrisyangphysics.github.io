@@ -31,6 +31,20 @@ test('dropping a lamp splits the return wire and lights the complete selected lo
  assert.equal(svg.cables.match(/loopTrace/g).length,8)
 });
 
+test('a switch fits a 120-unit vertical return just above a corner',()=>{
+ const sheet=parts.example('parallel'),sw=parts.make('switch','S2',140,400);
+ const at={x:140,y:400};
+ assert.equal(drawing.snapWire(sheet,sw,at,true),null);
+ const hit=drawing.snapWire(sheet,sw,at);
+ assert.deepEqual([hit.x,hit.y,hit.turn],[120,400,1]);
+ drawing.insertOnWire(sheet,sw,hit);
+ sheet.parts.push(sw);
+ const current=()=>solver.solve(sheet.parts,sheet.wires).readings.A1.i;
+ assert.ok(Math.abs(current()-.3)<1e-8);
+ sw.closed=false;
+ assert.equal(Math.abs(current()),0)
+});
+
 test('vertical drops rotate components and leave probes and ambiguous crossings alone',()=>{
  const sheet=parts.example('parallel'),at={x:121,y:180};
  sheet.parts.find(p=>p.id==='B1').y+=80;

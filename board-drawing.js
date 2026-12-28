@@ -64,10 +64,10 @@ const boardDrawing=(()=>{
   });
   return used
  }
- function snapWire({parts,wires},p,at){
+ function snapWire({parts,wires},p,at,lockAxis=false){
   if(wires.length>=240||['voltmeter','cro','potentiometer'].includes(p.type))return null;
   if(p.id&&wires.some(w=>w.some(t=>t.startsWith(p.id+':'))))return null;
-  const junction=p.type==='junction',margin=junction?16:76;
+  const junction=p.type==='junction',margin=junction?16:60,radius=junction?22:28;
   const hits=[];
   wires.forEach(([a,b],i)=>{
    const points=route(forPort(parts,a),forPort(parts,b));
@@ -75,10 +75,11 @@ const boardDrawing=(()=>{
     const s=points[j-1],t=points[j],vertical=s.x===t.x;
     const u=vertical?'y':'x',v=vertical?'x':'y';
     const lo=Math.min(s[u],t[u])+margin,hi=Math.max(s[u],t[u])-margin;
-    if(lo>hi||Math.abs(at[v]-s[v])>22)continue;
+    if(lo>hi||Math.abs(at[v]-s[v])>radius)continue;
+    if(lockAxis&&Number(vertical)!==p.turn%2)continue;
     const pos=Math.max(lo,Math.min(hi,at[u]));
     const distance=Math.hypot(at[u]-pos,at[v]-s[v]);
-    if(distance>22)continue;
+    if(distance>radius)continue;
     const turn=(p.turn>=2?2:0)+Number(vertical);
     const reverse=(s[u]>t[u])!==(turn>=2);
     hits.push({i,[u]:Math.max(lo,Math.min(hi,Math.round(pos/10)*10)),[v]:s[v],turn,reverse,distance})
