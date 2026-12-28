@@ -17,7 +17,7 @@ try {
 <link rel="stylesheet" href="waves.css?v=1">
 <link rel="stylesheet" href="lab-background.css?v=1">
 
-<link rel="stylesheet" href="board.css?v=7">
+<link rel="stylesheet" href="board.css?v=8">
 <link rel="stylesheet" href="board-scope.css?v=2">
 <link rel="stylesheet" href="board-advanced.css?v=1">
 <script defer src="site-stats.js?v=12"></script>
@@ -78,7 +78,17 @@ try {
      </div>
      <div id="benchTools" class="switches">
       <button id="boxTool"></button><button id="voltsTool"></button><button id="probeTool"></button><button id="flowTool"></button>
+      <button id="notesTool" aria-controls="noteBar"></button><button id="notesVisible" hidden></button>
       <button id="zeroTool" hidden></button><button id="swapTips" hidden></button><output id="probeValue"></output>
+      <span id="flowNotice" hidden></span>
+     </div>
+     <div id="noteBar" class="switches" hidden>
+      <button data-label="I1">I₁</button><button data-label="I2">I₂</button><button data-label="V1">V₁</button>
+      <input id="noteText" type="text" maxlength="32" value="I1" autocomplete="off" spellcheck="false">
+      <button id="writeNote" data-kind="text"></button><button id="arrowNote" data-kind="arrow"></button>
+      <button id="penNote" data-kind="pen"></button><button id="inkNote"><span></span></button>
+      <button id="moveNote" data-kind="move"></button><button id="eraseNote" data-kind="erase"></button>
+      <button id="clearNotes"></button><button id="endNotes"></button>
      </div>
      <div id="pinned"></div>
      <div id="viewport">
@@ -90,15 +100,24 @@ try {
        </defs>
        <rect x="-420" y="-280" width="1680" height="1120" fill="url(#dotGrid)"/>
        <g id="wires"></g><g id="parts"></g><path id="loose" fill="none"/>
-       <g id="overlay" pointer-events="none"></g><rect id="marquee" pointer-events="none" width="0" height="0"/>
+       <g id="flowLayer" pointer-events="none" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 27"></g>
+       <g id="overlay" pointer-events="none"></g><g id="notes"></g><rect id="marquee" pointer-events="none" width="0" height="0"/>
        <g id="snapPreview" pointer-events="none"></g>
       </svg>
      </div>
      <div id="drawFoot">
       <strong id="loopTag" hidden></strong>
+      <span id="arrowKey" hidden><b aria-hidden="true">▶</b> <span id="currentKey"></span>　<b aria-hidden="true">⟶</b> <span id="manualKey"></span></span>
       <p id="hint" role="status"></p>
       <div class="switches"><button id="zoomOut"></button><button id="fit"></button><button id="zoomIn"></button></div>
      </div>
+     <dialog id="editNote">
+      <form method="dialog">
+       <label for="editText" id="editLabel"></label>
+       <input id="editText" maxlength="32" required autocomplete="off" autofocus>
+       <div><button id="discardText" type="button"></button><button id="applyText" type="submit"></button></div>
+      </form>
+     </dialog>
     </div>
     <aside id="instruments">
      <div id="tuner">
@@ -177,8 +196,10 @@ try {
        <span class="zh">依次点两个圆形端子或从元件端子拖线。同一端子可分支，也可选中导线再插入接点。单击接点可接线，拖动可调整位置。交叉处没有接点就不导通。按 Esc 取消接线。</span></li>
      <li>Tap a switch to toggle it. Place an ammeter in series and a voltmeter in parallel. A positive reading follows the marked polarity. Select a junction or loop to highlight its branches.
        <span class="zh">点开关切换通断。电流表串联，电压表并联。电表按图中正端定号。选择节点或回路，高亮对应支路。</span></li>
-     <li>Choose navy, black or white above the drawing. Exam view temporarily hides currents and readings. Export a plain SVG for a worksheet.
-       <span class="zh">用画布上方的底色菜单切换深蓝、黑底和白底。试卷图会暂时隐藏电流方向和读数。点「导出图」可下载适合排版的黑白 SVG 图。</span></li>
+     <li>In Annotate, choose a label or type your own and tap to place it. Drag to draw an arrow or sketch. In Move, tap text to edit it or tap an arrow to reverse it. Done leaves the notes on the sheet. They are independent of simulated currents and stay in place when a part moves.
+       <span class="zh">点「板书」，选符号或输入文字后点图放置。拖动画箭头或用画笔书写。选「移动」后，拖动标注可以移位，点文字可以修改，点箭头可以反向。「完成」后可继续接线。板书固定在画布上，不跟随元件移动，也不参与电路计算。</span></li>
+     <li>Choose navy, black or white. SVG export includes visible notes. Exam view hides notes, currents and readings for a plain diagram.
+       <span class="zh">用画布上方的底色菜单切换深蓝、黑底和白底。「导出图」会保留可见板书。切换「试卷图」可隐藏板书、电流和读数，导出黑白 SVG 图。</span></li>
      <li>Hover or use the arrow keys to preview templates and loops. Click or press Enter to select, Esc to cancel. On touchscreens, tap a row to preview and then confirm.
        <span class="zh">在电路模板里可选择预设或恢复上次草稿。悬停或用上下键预览模板、节点和回路，点击或回车确认，Esc 取消。触屏上先点选预览，再点确认按钮。</span></li>
      <li>Switch on Kirchhoff for KCL or KVL. Double chevrons show the loop direction. Single arrows show conventional current. The signed emf sum is zero in a loop with no source.
@@ -212,12 +233,14 @@ try {
 <script src="board-solver.js?v=3"></script>
 <script src="board-signals.js?v=2"></script>
 <script src="board-parts.js?v=5"></script>
-<script src="board-drawing.js?v=6"></script>
+<script src="board-drawing.js?v=7"></script>
 <script src="board-scope.js?v=2"></script>
 <script src="board-advanced.js?v=1"></script>
-<script src="board-measurements.js?v=1"></script>
+<script src="board-measurements.js?v=2"></script>
+<script src="board-flow.js?v=1"></script>
+<script src="board-notes.js?v=1"></script>
 <script src="board-menus.js?v=1"></script>
 <script src="board-equations.js?v=1"></script>
-<script src="board.js?v=9"></script>
+<script src="board.js?v=10"></script>
 </body>
 </html>

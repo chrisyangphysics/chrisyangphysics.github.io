@@ -53,16 +53,17 @@
    links.add(k);return w
   });
   if(new Set(parts.filter(p=>p.type==='ac').map(p=>p.frequency)).size>1)throw Error('frequency');
-  return {parts,wires,key:typeof data.key==='string'&&Object.hasOwn(examples,data.key)?data.key:'blank'}
+  const notes=boardNotes.validate(data.notes);
+  return {parts,wires,...(notes.length?{notes}:{}),key:typeof data.key==='string'&&Object.hasOwn(examples,data.key)?data.key:'blank'}
  }
  let circuit=example('blank'),solution,canStore=true,lastDraft=null,clockwise=true;
  try{const last=localStorage.getItem(storage);if(last)lastDraft=validate(JSON.parse(last))}catch{canStore=false}
  let modeTool='',group=[],gesture=null,netPick=null,paintV=false,flow=false,zero=null,tips=[],pins=[];
  function clearTools(){
-  modeTool='';group=[];netPick=null;gesture=null;
+  modeTool='';group=[];netPick=null;gesture=null;noteDrag=null;
   $('marquee').setAttribute('width',0)
  }
- function freshView(){tips=[];zero=null;pins=[];pinPanel()}
+ function freshView(){tips=[];zero=null;pins=[];notesVisible=true;pinPanel()}
  function setTool(tool){
   const next=modeTool===tool?'':tool;
   cancel();modeTool=next;if(next==='probe')tips=[];
@@ -73,6 +74,121 @@
  $('probeTool').onclick=()=>setTool('probe');
  $('zeroTool').onclick=()=>setTool('zero');
  $('flowTool').onclick=()=>{flow=!flow;if(flow)arrows=true;draw()};
+ const drawFlow=boardFlow.mount($('flowLayer'));
+ let noteKind='text',noteDrag=null,notesVisible=true,ink=0;
+ const notes=()=>circuit.notes||[];
+ const visibleNotes=()=>notesVisible&&!exam?notes():[];
+ const noteObstacles=()=>boardNotes.obstacles(visibleNotes());
+ function noteControls(){
+  const editing=modeTool==='notes'&&!exam;
+  $('notesTool').setAttribute('aria-pressed',editing);
+  const manual=visibleNotes().find(item=>item.kind==='arrow');
+  $('arrowKey').hidden=!manual||!arrows;
+  if(manual)$('arrowKey').querySelector('b:last-of-type').style.color=boardNotes.inks[manual.ink][0];
+  $('noteBar').hidden=!editing;
+  $('notesVisible').hidden=!notes().length;
+  $('notesVisible').textContent=notesVisible?lang('Hide notes','隐藏板书'):lang('Show notes','显示板书');
+  if(!editing){delete paper.dataset.noteTool;return}
+  paper.dataset.noteTool=noteKind;
+  $('clearNotes').disabled=!notes().length;
+  $('inkNote').firstElementChild.style.background=boardNotes.inks[ink][0];
+  for(const btn of $('noteBar').querySelectorAll('[data-kind],[data-label]')){
+   const active=btn.dataset.kind?noteKind===btn.dataset.kind:noteKind==='text'&&btn.dataset.label===$('noteText').value;
+   btn.setAttribute('aria-pressed',active)
+  }
+ }
+ function noteMode(kind){
+  noteDrag=null;noteKind=kind;notesVisible=true;draw();hint()
+ }
+ $('notesTool').onclick=()=>{notesVisible=true;setTool('notes')};
+ $('notesVisible').onclick=()=>{
+  notesVisible=!notesVisible;
+  if(modeTool==='notes')cancel();else draw()
+ };
+ $('noteBar').onclick=e=>{
+  const btn=e.target.closest('button');
+  if(!btn)return;
+  if(btn.dataset.label){$('noteText').value=btn.dataset.label;noteMode('text')}
+  if(btn.dataset.kind)noteMode(btn.dataset.kind);
+  if(btn.id==='inkNote'){ink=(ink+1)%boardNotes.inks.length;noteControls()}
+  if(btn.id==='endNotes')cancel();
+  if(btn.id==='clearNotes')saveNotes([])
+ };
+ $('noteText').onfocus=()=>{$('noteText').select();noteMode('text')};
+ $('noteText').oninput=noteControls;
+ $('noteText').onkeydown=e=>{
+  if(e.isComposing)return;
+  if(e.key==='Enter'){e.preventDefault();paper.focus({preventScroll:true})}
+  if(e.key==='Escape'){e.stopPropagation();cancel();$('notesTool').focus({preventScroll:true})}
+ };
+ function editNote(index){
+  const dialog=$('editNote'),field=$('editText');
+  field.value=notes()[index].text;
+  dialog.querySelector('form').onsubmit=e=>{
+   e.preventDefault();
+   const text=boardNotes.subscript(field.value);
+   if(!text){field.focus();return}
+   const items=notes().slice();
+   items[index]=boardNotes.move({...items[index],text},0,0);
+   dialog.close();saveNotes(items)
+  };
+  dialog.showModal();field.select()
+ }
+ $('discardText').onclick=()=>$('editNote').close();
+ function paintNotes(){
+  const items=visibleNotes().slice();
+  if(noteDrag&&!exam)items[noteDrag.index]=noteDrag.item;
+  $('notes').innerHTML=boardNotes.markup(items,background,modeTool==='notes')
+ }
+ function saveNotes(items){
+  const before=snapshot();
+  if(items.length)circuit.notes=items;else delete circuit.notes;
+  remember(before);draw();hint()
+ }
+ function startNote(e){
+  const start=boardNotes.point(xy(e)),items=notes();
+  const hit=e.target.closest('[data-note]');
+  if(noteKind==='text'&&hit){e.preventDefault();editNote(+hit.dataset.note);return}
+  let index=items.length,item;
+  if(noteKind==='move'||noteKind==='erase'){
+   if(!hit){beginPan(e);return}
+   index=+hit.dataset.note;
+   if(noteKind==='erase'){saveNotes(items.filter((_,i)=>i!==index));return}
+   item=items[index]
+  }else{
+   if(items.length>=boardNotes.limit){hint(lang('Erase a note before adding more','板书已满，请擦除部分标注'));return}
+   item={kind:noteKind,ink,points:[start]};
+   if(noteKind==='text'){
+    item.text=boardNotes.subscript($('noteText').value);
+    if(!item.text){$('noteText').focus();return}
+    item=boardNotes.move(item,0,0)
+   }
+   if(noteKind==='arrow')item.points.push(start)
+  }
+  e.preventDefault();paper.setPointerCapture(e.pointerId);
+  noteDrag={id:e.pointerId,start,item,index};paintNotes()
+ }
+ function dragNote(e,finish=false){
+  const n=noteDrag,[x,y]=boardNotes.point(xy(e)),dx=x-n.start[0],dy=y-n.start[1];
+  if(noteKind==='move')n.item=boardNotes.move(notes()[n.index],dx,dy);
+  else if(noteKind==='text')n.item=boardNotes.move({...n.item,points:[[x,y]]},0,0);
+  else if(noteKind==='arrow')n.item.points[1]=[x,y];
+  else{
+   const pts=n.item.points,[a,b]=pts.at(-1);
+   if(Math.hypot(x-a,y-b)>=2){
+    if(pts.length===boardNotes.maxPoints)n.item.points=pts.filter((_,i)=>i%2===0);
+    n.item.points.push([x,y])
+   }
+  }
+  if(!finish){paintNotes();return}
+  noteDrag=null;
+  if(noteKind==='move'&&Math.hypot(dx,dy)<4){
+   if(n.item.kind==='text'){paintNotes();editNote(n.index);return}
+   if(n.item.kind==='arrow')n.item={...notes()[n.index],points:[...notes()[n.index].points].reverse()}
+  }
+  if(noteKind==='arrow'&&Math.hypot(dx,dy)<10){paintNotes();hint(lang('Drag to draw an arrow','拖动鼠标画箭头'));return}
+  const items=notes().slice();items[n.index]=n.item;saveNotes(items)
+ }
  $('swapTips').onclick=()=>{tips.reverse();draw()};
  function wireBend(i,pt){
   const w=circuit.wires[i],pts=route(...w.map(t=>forPort(circuit.parts,t)));
@@ -231,8 +347,8 @@
    })
   }
  }
- function nodeTools(){
-  const {net,volts,relative,contacts,steps,wireFlow}=boardMeasurements.analyse(circuit,solution,zero);
+ function nodeTools(blocks){
+  const {net,volts,relative,contacts,steps,wireCurrent}=boardMeasurements.analyse(circuit,solution,zero);
   const fmt=x=>format(Math.abs(x)<1e-9?0:x,'V');
   let html='';
   const tagged=new Set(),scale=Math.max(.001,...Array.from(volts.values(),Math.abs));
@@ -246,28 +362,35 @@
    trail.hidden=exam||!paintV||!show;
    if(!trail.hidden)trail.textContent=steps(focus.terms).map(fmt).join(' → ')
   }
-  if(exam){svg.replaceChildren();return}
+  noteControls();paintNotes();
+  if(exam){svg.replaceChildren();drawFlow([],true);return}
   if(group.length)for(const el of paper.querySelectorAll('[data-part]'))if(group.includes(el.dataset.part)){
    el.classList.add('grouped');
    const junction=find(el.dataset.part).type==='junction';
    el.insertAdjacentHTML('afterbegin',junction?'<circle r="10" stroke="#ffae43" fill="none"/>':'<rect x="-49" y="-32" width="98" height="64" rx="10" fill="#ffae4320" stroke="#ffae43" stroke-width="2" stroke-dasharray="5 4"/>')
   }
-  const tags=[];
+  const routes=[];
   function tag(x,y,text,color){
    const width=12+text.length*10;
-   x=Math.max(-418+width/2,Math.min(1258-width/2,x));
-   if(tags.some(t=>Math.abs(t.y-y)<26&&Math.abs(t.x-x)<width))y+=30;
-   tags.push({x,y});html+='<g transform="translate('+x+' '+y+')"><rect x="'+(-width/2)+'" y="-13" width="'+width+'" height="26" rx="6" fill="#102e40"/><text text-anchor="middle" y="6" font-size="16" fill="'+color+'">'+text+'</text></g>'
+   const left=x>=0&&x<=840?0:-420,top=y>=0&&y<=560?0:-280;
+   let best=Infinity,box;
+   for(const dy of [0,-32,32,-48,48,-68,68])for(const dx of [0,-36,36,-width,width]){
+    const cx=range(x+dx,left+width/2+3,840-left-width/2-3),cy=range(y+dy,top+16,560-top-16);
+    const b={left:cx-width/2-2,top:cy-15,right:cx+width/2+2,bottom:cy+15};
+    let score=Math.hypot(x-cx,y-cy);
+    for(const o of blocks)score+=Math.max(0,Math.min(b.right,o.right)-Math.max(b.left,o.left))*Math.max(0,Math.min(b.bottom,o.bottom)-Math.max(b.top,o.top));
+    if(score<best){best=score;box=b}
+   }
+   blocks.push(box);x=(box.left+box.right)/2;y=(box.top+box.bottom)/2;
+   html+='<g transform="translate('+x+' '+y+')"><rect x="'+(-width/2)+'" y="-13" width="'+width+'" height="26" rx="6" fill="#102e40"/><text text-anchor="middle" y="6" font-size="16" fill="'+color+'">'+text+'</text></g>'
   }
   circuit.wires.forEach(([a,b],i)=>{
    const n=net.get(a),el=$('wires').children[i],lead=el.querySelector('.lead');
    if(n&&n===net.get(netPick))el.classList.add('netSelected');
    if(flow&&arrows){
-    const amp=wireFlow(i);
-    if(amp){
-     const shift=amp>0?28:-28;
-     html+='<path d="'+lead.getAttribute('d')+'" stroke="'+(background==='white'?'#984100':'#ffc766')+'" stroke-linecap="round" stroke-width="5" fill="none" stroke-dasharray="1 27" stroke-dashoffset="'+(-shift*(performance.now()%900)/900)+'"><animate attributeName="stroke-dashoffset" by="'+(-shift)+'" dur=".9s" repeatCount="indefinite"/></path>'
-    }
+    const current=wireCurrent(i);
+    if(current===null)el.classList.add('unknownFlow');
+    routes.push({points:route(forPort(circuit.parts,a),forPort(circuit.parts,b)),amp:current??0,unknown:current===null,net:n})
    }
    if(!paintV||!volts.has(n))return;
    const value=volts.get(n);
@@ -291,6 +414,13 @@
     meter.textContent=diff==null?lang('No common reference','无共同参考点'):(signals.frequency?lang('Instant ','瞬时 '):'')+fmt(diff)
    }
   }
+  const overlap=drawFlow(routes,background==='white');
+  const uncertain=routes.some(r=>r.unknown);
+  $('flowNotice').hidden=!overlap&&!uncertain;
+  $('flowNotice').textContent=[
+   uncertain&&lang('Dashed leads have no unique current split','虚线处的理想支路分流不确定'),
+   overlap&&lang('Animation omitted where separate nets overlap','不同节点的导线重叠，重叠段不显示动画')
+  ].filter(Boolean).join(' · ');
   svg.innerHTML=html
  }
  let wiring=false,origin=null,pan=null,center={x:420,y:280};
@@ -308,24 +438,29 @@
  const snapshot=()=>JSON.stringify(circuit);
  function store(){
   if(lessonKey())window.history.replaceState(null,'','#dc');
-  if(!circuit.parts.length)return;
+  if(!circuit.parts.length&&!notes().length)return;
   try{localStorage.setItem(storage,snapshot());canStore=true}catch{canStore=false}
  }
  function resetSelection(){
   clearTools();setWiring(false);pan=null;
   first=null;pick=null;wire=-1;drag=null;$('loose').removeAttribute('d')
  }
- function commit(before,refresh=true){
+ function remember(before){
   if(before!==snapshot()){
    history.push(before);if(history.length>80)history.shift();
    future.length=0;store()
   }
-  solve(refresh)
+  $('undo').disabled=!history.length;$('redo').disabled=!future.length
+ }
+ function commit(before,refresh=true){
+  remember(before);solve(refresh)
  }
  function previous(from,to){
   if(!from.length)return;
-  const key=circuit.key;
+  const key=circuit.key,editing=modeTool==='notes',beforeNotes=JSON.stringify(notes());
   to.push(snapshot());circuit=JSON.parse(from.pop());resetSelection();index=0;
+  if(beforeNotes!==JSON.stringify(notes()))notesVisible=true;
+  if(editing&&key===circuit.key)modeTool='notes';
   stopCycle();
   if(key!==circuit.key){freshView();boardScope.reset();fitDrawing()}
   else if(expanded()&&circuit.parts.some(p=>Math.abs(p.x-center.x)>420/zoom||Math.abs(p.y-center.y)>280/zoom))fitDrawing();
@@ -354,6 +489,14 @@
   label('kcl','KCL · Node','节点 KCL');label('kvl','KVL · Loop','回路 KVL');
   label('boxTool','Select','框选');label('voltsTool','Potential','电势');label('probeTool','Measure V','测压');
   label('zeroTool','Set zero','设零点');label('swapTips','Swap ±','交换 ±');label('flowTool','Flow','动态电流');
+  label('notesTool','Annotate','板书');label('writeNote','Text','文字');label('arrowNote','↗ Arrow','↗ 箭头');
+  label('penNote','Pen','画笔');label('moveNote','Move','移动');label('eraseNote','Eraser','橡皮');
+  label('clearNotes','Clear notes','清空板书');label('endNotes','Done','完成');
+  label('discardText','Cancel','取消');label('applyText','Apply','确定');
+  $('editLabel').textContent=lang('Edit annotation','修改板书文字');
+  $('currentKey').textContent=lang('Current','实际电流');$('manualKey').textContent=lang('Annotation','板书箭头');
+  $('inkNote').title=lang('Change ink colour','切换笔色');$('inkNote').setAttribute('aria-label',$('inkNote').title);
+  $('noteText').setAttribute('aria-label',lang('Label text','板书文字'));$('noteText').placeholder=lang('Label','输入文字');
   label('wireTool','Wire · W','导线 · W');
   label('zoomIn','Zoom in','放大',true);label('zoomOut','Zoom out','缩小',true);
   const expanded=$('palette').classList.contains('expanded');
@@ -365,7 +508,7 @@
    [lang('AC & rectification','交流与整流'),['ac','rc','rl','halfwave','fullwave']]
   ];
   $('preset').innerHTML='<option value="">'+lang('Templates','电路模板')+'</option>'+
-   (lastDraft?.parts.length?'<option value="draft">'+lang('Restore last draft','恢复上次草稿')+'</option>':'')+
+   (lastDraft?.parts.length||lastDraft?.notes?.length?'<option value="draft">'+lang('Restore last draft','恢复上次草稿')+'</option>':'')+
    groups.map(([name,keys])=>'<optgroup label="'+name+'">'+keys.map(k=>'<option value="'+k+'">'+lang(...examples[k])+'</option>').join('')+'</optgroup>').join('');
   $('palette').innerHTML=keys.map((type,i)=>{
    const name=lang(...spec[type]);
@@ -429,6 +572,13 @@
     (canStore?lang('Local draft on this device','草稿保留在本机'):lang('Storage unavailable. Save a file.','浏览器无法保存草稿，请下载文件。'))
  }
  function hint(msg){
+  if(!msg&&modeTool==='notes')msg=({
+   text:lang('Tap to place or edit · I3 becomes I₃','点图放置文字，点已有文字修改 · I3 自动显示 I₃'),
+   arrow:lang('Drag from tail to tip · Manual arrows do not set current','从箭尾拖到箭头 · 板书箭头不改变电流'),
+   pen:lang('Drag to sketch · Ctrl+Z to undo','拖动画笔 · Ctrl+Z 撤销'),
+   move:lang('Drag to move · Tap to edit text or reverse an arrow','拖动标注 · 点文字修改 · 点箭头反向'),
+   erase:lang('Tap a note to erase it','点一下要擦掉的标注')
+  })[noteKind];
   if(!msg&&modeTool)msg=modeTool==='probe'?(tips.length===1?lang('Select − terminal','点导线或端子选负端 −'):lang('Select + terminal · Esc exits','点导线或端子选正端 + · Esc 退出')):modeTool==='box'?lang('Drag a rectangle','拖出矩形选择元件'):lang('Choose reference wire','点一条导线设为零电势');
   if(wiring&&!msg)msg=origin?lang('Choose end · Esc cancels','选择终点 · Esc 取消'):lang('Tap two points or drag to draw · Esc cancels','点两处或拖动绘制 · Esc 取消');
   $('hint').textContent=msg||(first?lang('Choose a second terminal. Esc cancels.','请选择另一个端子，点空白处或按 Esc 取消。'):
@@ -515,8 +665,8 @@
   $('loopTag').hidden=!badge;
   $('loopTag').classList.toggle('preview',preview);
   $('loopTag').textContent=badge?(preview?lang('Preview · ','预览 · '):'')+(law==='kvl'?lang('Loop ','回路 '):lang('Node ','节点 '))+((previewIndex??index)+1):'';
-  const {cables,symbols}=render(circuit,solution,{pick:preview?null:pick,wire:preview?-1:wire,first,focus:active,law,show,arrows,loopArrows:true,white:background==='white',black:background==='black',exam,lang,signals});
-  $('wires').innerHTML=cables;$('parts').innerHTML=symbols;nodeTools();
+  const {cables,symbols,blocks}=render(circuit,solution,{pick:preview?null:pick,wire:preview?-1:wire,first,focus:active,law,show,arrows,loopArrows:true,white:background==='white',black:background==='black',exam,lang,signals,obstacles:noteObstacles()});
+  $('wires').innerHTML=cables;$('parts').innerHTML=symbols;nodeTools(blocks);
   for(const [k,v] of [['exam',exam],['direction',arrows],['lawCurrent',arrows],['reveal',show]]){
    $(k).setAttribute('aria-pressed',v)
   }
@@ -996,6 +1146,7 @@
  }
  paper.onpointerdown=e=>{
   if(e.button!==0||drag||pan||!e.isPrimary)return;
+  if(modeTool==='notes'){startNote(e);return}
   if(wiring){
    e.preventDefault();paper.setPointerCapture(e.pointerId);
    drag={id:e.pointerId,start:xy(e),finish:!!origin};
@@ -1025,6 +1176,7 @@
   previewSnap(d.snap,p.type)
  }
  paper.onpointermove=e=>{
+  if(noteDrag?.id===e.pointerId){dragNote(e);return}
   if(gesture?.id===e.pointerId){groupMove(e);return}
   if(wiring&&origin){traceWire(wirePoint(e));return}
   if(!drag||drag.id!==e.pointerId)return;
@@ -1046,6 +1198,7 @@
   }
  };
  paper.onpointerup=e=>{
+  if(noteDrag?.id===e.pointerId){dragNote(e,true);return}
   if(gesture?.id===e.pointerId){
    groupMove(e);const g=gesture;gesture=null;$('marquee').setAttribute('width',0);
    if(g.old)commit(g.old);else{draw();inspector();hint()}return
@@ -1146,6 +1299,7 @@
   if(box.top<0&&matchMedia('(max-width:965px)').matches)viewport.scrollIntoView({block:'start',behavior:'instant'})
  }
  function expanded(){
+  if(visibleNotes().map(boardNotes.bounds).some(b=>b.left<0||b.right>840||b.top<0||b.bottom>560))return true;
   return circuit.parts.some(p=>{
    const m=p.type==='junction'?10:70;
    return p.x<m||p.x>840-m||p.y<m||p.y>560-m
@@ -1195,7 +1349,7 @@
   }
  }
  viewport.addEventListener('wheel',e=>{
-  if(!e.deltaY||e.ctrlKey||e.metaKey||drag||gesture||pan)return;
+  if(!e.deltaY||e.ctrlKey||e.metaKey||drag||gesture||pan||noteDrag)return;
   e.preventDefault();
   const pixels=Math.abs(e.deltaY)*(e.deltaMode===1?33:e.deltaMode===2?100:1);
   const step=range(Math.round(pixels/4),1,25);
@@ -1277,22 +1431,22 @@
   const file=e.target.files[0];if(!file)return;
   e.target.value='';
   try{
-   if(file.size>100000)throw Error('large');
+   if(file.size>1000000)throw Error('large');
    const data=validate(JSON.parse(await file.text()));
    loadDrawing(data)
   }catch{hint(lang('Cannot open this drawing. Choose a Circuit Lab JSON file.','无法打开，请选用电路工作台保存的 JSON 图纸。'))}
  };
  $('image').onclick=()=>{
-  const {cables,symbols}=render(circuit,solution,{pick:null,wire:-1,first:null,focus:null,law,show:false,arrows:false,white:true,printing:true,lang});
+  const {cables,symbols}=render(circuit,solution,{pick:null,wire:-1,first:null,focus:null,law,show:false,arrows:false,white:true,printing:true,lang,obstacles:noteObstacles()});
   const bounds=expanded()?'-420 -280 1680 1120':'0 0 840 560';
   const picture=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${bounds}" width="1260" height="840" font-family="Arial,sans-serif">
-   <rect x="-420" y="-280" width="1680" height="1120" fill="white"/>${cables}${symbols}</svg>`;
+   <rect x="-420" y="-280" width="1680" height="1120" fill="white"/>${cables}${symbols}${boardNotes.markup(visibleNotes(),'white')}</svg>`;
   download('diagram-'+circuit.key+'.svg',picture,'image/svg+xml')
  };
  document.addEventListener('keydown',e=>{
-  if(lab.hidden||$('guide').open||$('scopeDialog').open||e.target.closest('input,select,textarea')||lab.querySelector('[popover]:not([hidden])[data-open]'))return;
+  if(lab.hidden||$('guide').open||$('scopeDialog').open||$('editNote').open||e.target.closest('input,select,textarea')||lab.querySelector('[popover]:not([hidden])[data-open]'))return;
   if((gesture||drag)&&e.key!=='Escape'&&e.key.toLowerCase()!=='r')return;
-  if(gesture&&e.key!=='Escape')return;
+  if((gesture||noteDrag)&&e.key!=='Escape')return;
   if(group.length&&!gesture&&((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'||!e.ctrlKey&&!e.metaKey&&e.key.toLowerCase()==='r')){
    e.preventDefault();if(!e.repeat)batch(e.key.toLowerCase()==='r'?'rotate':'copy');return
   }
@@ -1332,7 +1486,7 @@
  addEventListener('hashchange',()=>{if(lessonKey()){openLesson();fitDrawing();solve()}});
  // Keep zoom controls in view when pinned controls wrap onto extra rows.
  if(window.ResizeObserver){
-  const bars=[...lab.querySelectorAll('.boardBar,#phaseRow,.drawHead,#benchTools,#pinned,#drawFoot')];
+  const bars=[...lab.querySelectorAll('.boardBar,#phaseRow,.drawHead,#benchTools,#noteBar,#pinned,#drawFoot')];
   const observer=new ResizeObserver(()=>{
    const sizes=bars.map(el=>el.offsetHeight);
    lab.style.setProperty('--bars',(4+sizes.reduce((a,b)=>a+b,0))+'px');

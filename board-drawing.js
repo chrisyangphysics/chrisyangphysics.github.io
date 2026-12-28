@@ -39,6 +39,74 @@ const boardDrawing=(()=>{
   return +(n/k).toPrecision(4)+' '+prefix+unit
  }
  const title=(s,x,y,colour,anchor='middle',size=19)=>`<text class="caption" x="${x}" y="${y}" fill="${colour}" text-anchor="${anchor}" font-size="${size}">${s}</text>`;
+ // Layout in sheet coordinates, independent of the zoom level and DOM. Keep
+ // the name and reading together so a value never drifts to another branch.
+ function labelWidth(s,size){
+  let em=0;
+  for(const c of s.replace(/\s+/g,' ')){
+   if(/[ .·]/.test(c))em+=.31;
+   else if(/[rs]/.test(c))em+=.48;
+   else if(/[mMWΩ]/.test(c))em+=.91;
+   else em+=/[A-Z∠]/.test(c) ? .73 : .59
+  }
+  return Math.ceil(em*size)+6
+ }
+ function segmentBox(a,b,pad=9){
+  return {left:Math.min(a.x,b.x)-pad,right:Math.max(a.x,b.x)+pad,
+          top:Math.min(a.y,b.y)-pad,bottom:Math.max(a.y,b.y)+pad}
+ }
+ function overlap(a,b){
+  const w=Math.min(a.right,b.right)-Math.max(a.left,b.left);
+  return w>0?w*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)):0
+ }
+ function placeLabel(p,label,reading,blocks,parts){
+  const {x,y,type,turn}=p,vertical=turn%2===1;
+  // Prefer the inside of the sheet. Keep clear of the wiper and light rays.
+  const extra=['potentiometer','ldr','led'].includes(type);
+  const crowdedRight=vertical&&x>=178&&type!=='cro'&&parts.some(q=>q.x>x&&q.x-x<240&&Math.abs(q.y-y)<58);
+  const preferLeft=extra?turn===1:x>660||crowdedRight;
+  const preferBelow=extra?turn===0:type==='rheostat'||type==='thermistor';
+  const side=vertical?(preferLeft?-1:1):(preferBelow?1:-1);
+  const expanded=x<70||x>770||y<70||y>490;
+  const sheet=expanded?{left:-420,right:1260,top:-280,bottom:840}:{left:4,right:836,top:4,bottom:556};
+  let best;
+  for(const mode of ['normal','small','stacked']){
+   // In a narrow gap, wrap at parameter boundaries only. A number and
+   // its unit should always remain on the same line.
+   const stacked=mode==='stacked',small=mode!=='normal';
+   const names=stacked?label.split('  '):[label];
+   const values=!reading?[]:stacked?reading.split(/ · | (?=∠)/):[reading];
+   if(stacked&&names.length===1&&values.length<2)continue;
+   const rows=names.concat(values).map((text,i)=>({text,size:(i<names.length?19:21)-(small?2:0)}));
+   const pitch=small?23:26;
+   const reserve=reading&&meters.includes(type)?(small?80:90):0;
+   const w=Math.max(reserve,...rows.map(r=>labelWidth(r.text,r.size)));
+   const h=pitch*rows.length+2;
+   for(const shift of [0,-24,24,-48,48,-72,72]){
+    for(const dir of [side,-side]){
+     const far=extra&&dir===[-1,1,1,-1][turn];
+     const gap=far?70:type==='ac'?24:small?33:36;
+     const left=vertical?x+(dir===1?gap:-gap-w):x+shift-w/2;
+     const top=vertical?y+shift-h/2:y+(dir===1?gap:-gap-h);
+     const box={left,top,right:left+w,bottom:top+h};
+     let cost=Math.abs(shift)+(dir===side?0:8)+(small?36:0)+(stacked?18:0);
+     if(best&&cost>=best.cost)continue;
+     cost+=4*(w*h-overlap(box,sheet));
+     for(const b of blocks){
+      cost+=overlap(box,b);
+      if(best&&cost>=best.cost)break
+     }
+     if(!best||cost<best.cost){
+      const anchor=vertical?dir===1?'start':'end':'middle';
+      const tx=vertical?dir===1?left+3:left+w-3:left+w/2;
+      best={cost,box,anchor,tx,ty:top+rows[0].size+2,pitch,rows};
+      if(!cost)return best
+     }
+    }
+   }
+  }
+  return best
+ }
  // A node can contain several branches. Follow only the actual wires
  // joining consecutive component terminals, including shared leads.
  function loopPath({parts,wires},terms){
@@ -141,9 +209,21 @@ const boardDrawing=(()=>{
   const accent=white?'#194bc2':'#59ffe0';
   const counts=new Map();
   for(const k of wires.flat())counts.set(k,(counts.get(k)||0)+1);
-  const badges=[],symbols=[],contacts=[];
+  const badges=[],symbols=[],contacts=[],labelBoxes=[],blocks=[...(opts.obstacles||[])];
+  for(const p of parts){
+   if(p.type==='junction'){blocks.push(segmentBox(p,p,12));continue}
+   // Include leads and polarity marks as well as the central symbol.
+   const polarity=!mono&&(meters.includes(p.type)||p.type==='cro');
+   blocks.push(segmentBox(point(p,0),point(p,1),polarity?25:12),segmentBox(p,p,p.type==='ac'?18:33));
+   if(p.type==='potentiometer')blocks.push(segmentBox(p,point(p,2),13));
+   if(['potentiometer','ldr','led'].includes(p.type)){
+    const angle=p.turn*Math.PI/2;
+    blocks.push(segmentBox({x:p.x+Math.sin(angle)*25,y:p.y-Math.cos(angle)*25},p,34))
+   }
+  }
   const cables=wires.map(([a,b],i)=>{
-   const d=path(route(forPort(parts,a),forPort(parts,b)));
+   const points=route(forPort(parts,a),forPort(parts,b)),d=path(points);
+   for(let k=1;k<points.length;k++)blocks.push(segmentBox(points[k-1],points[k]));
    const active=law==='kcl'&&net.has(a);
    const color=wire===i?selected:active?(loop?accent:mint):lead;
    if(printing)return `<path d="${d}" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>`;
@@ -165,13 +245,6 @@ const boardDrawing=(()=>{
    const lit=show&&(type==='lamp'||type==='led')&&Math.abs(r.i)>1e-8;
    const marked=loop&&emphasis.has(id);
    const colour=lit||r.overload?gold:marked?accent:relevant(p)?mint:ink;
-   const extra=['potentiometer','ldr','led'].includes(type);
-   const nextToRight=parts.some(q=>q!==p&&q.x>x&&q.x-x<240&&Math.abs(q.y-y)<58);
-   const left=x>670||x>=178&&type!=='cro'&&(extra?turn===1:nextToRight);
-   const space=extra&&(left?turn===3:turn===1)?72:36;
-   const labelX=vertical?(left?-space:space):0;
-   const labelY=vertical?-3:extra?(turn===0?44:-34):type==='rheostat'||type==='thermistor'?49:-35;
-   const anchor=vertical?left?'end':'start':'middle';
    let label=id,reading='';
    if(p.value!==undefined){
     label+='  '+format(p.value,unit);
@@ -185,11 +258,10 @@ const boardDrawing=(()=>{
     const key=type==='voltmeter'?'v':'i',wave=opts.signals;
     reading=format(wave?.frequency?wave.traces[id]?.[key]?.rms:r[key],key==='v'?'V':'A')
    }
-   const offset=labelY>0?labelY+24:vertical?22:type==='potentiometer'?-58:51;
    const hit=junction?'':`<rect x="-44" y="-28" width="88" height="56" rx="9" fill="transparent"/>`;
    const halo=pick===id?`<rect x="-48" y="-32" width="96" height="64" rx="10" fill="${selected}" fill-opacity=".08" stroke="${selected}" stroke-width="2" stroke-dasharray="5 4"/>`:'';
-   const direction=Math.sign(r.i);
-   const arrow=!arrows||junction?'':r.currents?r.currents.map((i,k)=>i?
+   const direction=Math.abs(r.i)>=1e-12?Math.sign(r.i):0;
+   const arrow=!arrows||junction?'':r.currents?r.currents.map((i,k)=>Math.abs(i)>=1e-12?
     `<path transform="rotate(${[180,0,-90][k]}) translate(${k===2?46:42} 0) scale(${-Math.sign(i)} 1)" d="M-6 -6L6 0L-6 6Z" fill="${gold}"/>`:'').join(''):
     direction?`<path transform="scale(${direction} 1)" d="M34 -7L49 0L34 7Z" fill="${gold}"/>`:'';
    const sign=(s,k)=>title(s,vertical?-16:k===0?-38:38,vertical?(k===1?-33:45):-12,ink,'middle',18);
@@ -203,8 +275,9 @@ const boardDrawing=(()=>{
      ${arrow}
     </g>${polarity}</g>`);
    if(!junction){
-    badges.push(`<g transform="translate(${x} ${y})">${title(label,labelX,labelY,ink,anchor)}
-     ${reading?title(reading,labelX,offset,isMeter?gold:ink,anchor,21):''}</g>`)
+    const {box,tx,ty,anchor,pitch,rows}=placeLabel(p,label,reading,blocks,parts);
+    blocks.push(box);labelBoxes.push(box);
+    rows.forEach(({text,size},i)=>badges.push(title(text,tx,ty+i*pitch,i&&isMeter?gold:ink,anchor,size)))
    }
    for(let n=0;n<ports(p);n++){
     const t=id+':'+n,pos=point(p,n),count=counts.get(t)||0,hot=first===t;
@@ -223,7 +296,7 @@ const boardDrawing=(()=>{
      <circle fill="transparent" r="15"/></g>`)
    }
   }
-  return {cables,symbols:symbols.join('')+badges.join('')+contacts.join('')}
+  return {cables,symbols:symbols.join('')+badges.join('')+contacts.join(''),labelBoxes,blocks}
  }
  return {format,forPort,route,path,render,snapWire,insertOnWire,orient,loopPath}
 })();
