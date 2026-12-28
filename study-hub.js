@@ -184,16 +184,26 @@ if(root.classList.contains('en'))$('labQuery').placeholder='Search labs';
 const resourcesFor=(i,type,stage)=>records.filter(r=>
  !r.hidden&&r.type===type&&(i<0||r.i===i)&&(!stage||r.stage===stage)
 );
+const pastPapers=[
+ {i:1,type:'files',levels:['ig'],tag:'0625',en:'IGCSE Physics past papers',zh:'IG 物理历年真题',keywords:'CIE Cambridge 试卷 评分标准 答案',path:'physics-papers.html?code=0625'},
+ {i:1,type:'files',levels:['as','a2'],tag:'9702',en:'AS & A Level Physics past papers',zh:'A Level 物理历年真题',keywords:'CIE Cambridge 试卷 评分标准 答案',path:'physics-papers.html?code=9702'}
+];
+function paperLinks(i,stage){
+ if(i!==1&&i!==-1)return '';
+ return pastPapers.filter(r=>!stage||r.levels.includes(stage)).map(r=>
+  rowItem({...r,path:r.path+(['as','a2'].includes(stage)?'&paper='+stage:'')},true)
+ ).join('');
+}
 function subjectOverview(i,stage){
  const count=labEntries.filter(r=>r.i===i&&(i!==1||supportsLevel(r,physicsLevel(stage)))).length;
  const links=['files','videos'].map(kind=>{
   const [en,zh,icon]=groups[kind],n=resourcesFor(i,kind,stage).length;
-  const status=n?n+' '+(kind==='files'?'files '+cn('· '+n+' 份资料'):'videos '+cn('· '+n+' 个视频')):'Not published yet '+cn('暂未发布');
+  const status=kind==='files'&&paperLinks(i,stage)?'Past papers '+cn('历年真题')+(n?' · '+n+' files':''):n?n+' '+(kind==='files'?'files '+cn('· '+n+' 份资料'):'videos '+cn('· '+n+' 个视频')):'Not published yet '+cn('暂未发布');
   return '<a class="subject-section" href="'+courseNav.path(i,stage,kind)+'"><span class="glyph">'+graphic(icon)+'</span>'+
     '<span><strong>'+en+' '+cn(zh)+'</strong><small>'+status+'</small></span>'+arrow+'</a>'
  }).join('');
  const [,,en,zh,tint]=models[i];
- return '<div class="subject-sections">'+links+'<a class="subject-lab" href="'+labPath(i,stage)+'">'+
+ return paperLinks(i,stage)+'<div class="subject-sections">'+links+'<a class="subject-lab" href="'+labPath(i,stage)+'">'+
   '<span class="specimen-art" style="--tint:'+tint+';--tone:'+models[i][5]+'"><canvas data-preview="'+i+'" aria-hidden="true"></canvas></span>'+
   '<span class="subject-section"><span><strong>Labs '+cn('实验室')+'</strong><small>'+
   (count===1?en+' '+cn(zh):count+' activities '+cn('· '+count+' 个互动项目'))+'</small></span>'+arrow+'</span></a></div>'
@@ -227,7 +237,8 @@ function renderDirectory(i,type,stage){
   if(!sets.has(key))sets.set(key,[]);
   sets.get(key).push(row)
  }
- $('resources').innerHTML=[...sets.values()].map(items=>{
+ const papers=type==='files'?paperLinks(i,stage):'';
+ $('resources').innerHTML=papers+[...sets.values()].map(items=>{
   if(type==='files')items.sort(window.utopiaLibrary.compareFiles);
   const first=items[0],label=subjectLabel(first.i)+' · '+courseNav.stageName(first.i,first.stage);
   const order=type==='files'&&window.utopiaLibrary.manager&&items.filter(r=>r.fileId).length>1?
@@ -431,7 +442,7 @@ function indexResource(r){
  const codes=r.levels?.map(s=>s==='ig'?'IGCSE 0625':'A Level 9702').join(' ')||'';
  return {r,names,subject,text:names+subject+norm(kind[0]+kind[1]+(r.type==='labs'?'':r.tag)+r.keywords+codes+(labEntries.includes(r)?' labs 实验室 interactive 可视化':''))}
 }
-const indexItems=[...folderLinks,...records,...courseNav.searchItems()].map(indexResource);
+const indexItems=[...pastPapers,...folderLinks,...records,...courseNav.searchItems()].map(indexResource);
 function find(value){
  const terms=value.normalize('NFKC').toLowerCase().trim()
   .replace(/([a-z0-9])([\u3400-\u9fff])|([\u3400-\u9fff])([a-z0-9])/g,'$1$3 $2$4')
