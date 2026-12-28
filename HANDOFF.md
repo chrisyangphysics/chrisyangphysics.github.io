@@ -191,3 +191,8 @@ python3 -m http.server 8000 --bind 127.0.0.1
 - 本地分支 `task/classroom-circuit-lab` 提交 `99ebdae`，未推送或发布。负责人要求实验只做实验，以后不要主动出题、核对答案、判分或设置通关要求。原有记录中提到的 Q1、Q2、固定组数、验证容差和作答流程均已取消。
 - [测量实验](practical.html#pendulum)支持手动秒表、自由选择计时周期数、相同长度重复测量、绘制 T²–L 和 R–L 图像，保留 CSV 与 TXT 导出。IG 页面为装置说明，波动实验已去掉挑战区。电容、核物理和量子物理与课程共用页面，从实验目录进入会带 `?view=lab`。独立课程仍有原来的练习。操作见[实验指南](PHYSICS-LABS.md)。
 - 35 项程序测试通过。Chrome 检查了物理目录中本站的实验链接和独立课程入口，并验证测量、重复记录、放大、图表及导出。触控为浏览器模拟。外部编辑器未改动。
+
+## 物理实验室 · 正式发布交接
+
+- 负责人已确认将实验室版本 `ff6a83a` 发布到正式站。基于 `a733fef`，本次包含物理目录、交直流电路与 CRO、光路、IG 与测量实验，以及实验和课程练习分开显示。此前各阶段的未发布说明仅代表当时的状态。
+- 发布前 35 项程序测试通过。以 [Pages 部署记录](https://github.com/chrisyangphysics/chrisyangphysics.github.io/deployments/github-pages) 和[正式站物理目录](https://chrisyangphysics.github.io/index.html#labs-physics)核实部署结果。
