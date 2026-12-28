@@ -17,7 +17,7 @@ try {
 <link rel="stylesheet" href="waves.css?v=1">
 <link rel="stylesheet" href="lab-background.css?v=1">
 
-<link rel="stylesheet" href="board.css?v=3">
+<link rel="stylesheet" href="board.css?v=4">
 <link rel="stylesheet" href="board-scope.css?v=2">
 <link rel="stylesheet" href="board-advanced.css?v=1">
 <script defer src="site-stats.js?v=12"></script>
@@ -61,6 +61,7 @@ try {
      <div class="drawHead">
       <div class="drawTitle"><div id="name"></div></div>
       <div class="switches">
+       <button id="wireTool" aria-pressed="false"></button>
        <button id="exam" aria-pressed="false"></button>
        <button id="direction" aria-pressed="true"></button>
        <button id="reveal" aria-pressed="true"></button>
@@ -73,7 +74,7 @@ try {
          <circle cx="1" cy="1" r="1.2" fill="#a5c9d6" opacity=".21"/>
         </pattern>
        </defs>
-       <rect width="840" height="560" fill="url(#dotGrid)"/>
+       <rect x="-420" y="-280" width="1680" height="1120" fill="url(#dotGrid)"/>
        <g id="wires"></g><g id="parts"></g><path id="loose" fill="none"/>
        <g id="snapPreview" pointer-events="none"></g>
       </svg>
@@ -137,6 +138,8 @@ try {
        <span class="zh">点器材即可添加，也可以拖到画布。选中元件或在画布上拖动时按 R 旋转 90°。选中后可旋转、复制、调参数或删除。</span></li>
      <li>Drag an unwired part onto a long wire and release at the orange preview. Hold Shift to skip snapping. Wire voltmeters, CROs and three-terminal dividers manually.
        <span class="zh">把未接线的元件拖到较长的直导线上，出现橙色预览后松手即可接入。按住 Shift 可自由放置。电压表、示波器和三端电位器需手动接线。</span></li>
+     <li>Drag empty space to pan. Zoom out to 50% to see the full canvas. Choose Wire (W) and tap two points or drag between them. End on an existing wire to branch. Esc cancels.
+       <span class="zh">拖动空白处平移，缩至 50% 查看整张画布。点「导线」或按 W，依次点两处或直接拖画。落在已有导线上会自动分支，Esc 取消。普通连接移上去才显示端子，实心点表示分支。</span></li>
      <li>Join two round terminals by tapping each in turn or dragging between them. Branch from a terminal or select a wire and insert a junction. Crossings alone do not connect. Esc cancels a wire.
        <span class="zh">依次点两个圆形端子或从元件端子拖线。同一端子可分支，也可选中导线再插入接点。单击接点可接线，拖动可调整位置。交叉处没有接点就不导通。按 Esc 取消接线。</span></li>
      <li>Tap a switch to toggle it. Place an ammeter in series and a voltmeter in parallel. A positive reading follows the marked polarity. Select a junction or loop to highlight its branches.
@@ -172,9 +175,9 @@ try {
 <script src="board-solver.js?v=3"></script>
 <script src="board-signals.js?v=2"></script>
 <script src="board-parts.js?v=3"></script>
-<script src="board-drawing.js?v=4"></script>
+<script src="board-drawing.js?v=5"></script>
 <script src="board-scope.js?v=2"></script>
 <script src="board-advanced.js?v=1"></script>
-<script src="board.js?v=5"></script>
+<script src="board.js?v=6"></script>
 </body>
 </html>

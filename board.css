@@ -45,6 +45,11 @@
 #drawing.white #snapPreview{color:#aa4500}
 #viewport{overflow:auto;flex:1;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;scrollbar-width:thin;overscroll-behavior:contain}
 #paper{width:100%;display:block;min-width:0;user-select:none;-webkit-user-select:none;color:#ecf9f8;font:500 19px var(--course-font);overflow:hidden;outline-offset:-4px}
+#paper{cursor:grab;touch-action:none}
+#paper:active{cursor:grabbing}
+#paper.wiring,#paper.wiring *{cursor:crosshair!important}
+#paper .quiet .socket{opacity:0}
+#paper .quiet:is(:hover,:focus-visible) .socket,#paper.wiring .quiet .socket{opacity:1}
 #paper .part,#paper .port,#paper .cable{touch-action:none;cursor:pointer;outline-offset:1px}
 #paper .part{cursor:grab}
 #paper .part:active{cursor:grabbing}

@@ -33,13 +33,14 @@
   const parts=data.parts.map(item=>{
    const {type,id,x,y,turn}=item;
    if(!keys.includes(type)||typeof id!=='string'||!(new RegExp('^'+spec[type][2]+'[1-9][0-9]{0,3}$')).test(id)||
-     ids.has(id)||!Number.isInteger(x)||!Number.isInteger(y)||x<0||x>840||y<0||y>560||![0,1,2,3].includes(turn))throw Error('part');
+     ids.has(id)||!Number.isInteger(x)||!Number.isInteger(y)||x< -420||x>1260||y< -280||y>840||![0,1,2,3].includes(turn))throw Error('part');
    const p=make(type,id,x,y,turn);
    for(const k of ['value','ratio','r','frequency','phase'])if(k in p){
     const v=item[k];
     if(!Number.isFinite(v)||range(v,...limits(type,k))!==v)throw Error('value');
     p[k]=v
    }
+   if(type==='junction'&&item.anchor===true)p.anchor=true;
    if(type==='switch')p.closed=!!item.closed;
    ids.add(id);
    for(let n=0;n<ports(p);n++)ends.add(id+':'+n);
@@ -56,6 +57,7 @@
  }
  let circuit=example('parallel'),solution,canStore=true;
  try{const last=localStorage.getItem(storage);if(last)circuit=validate(JSON.parse(last))}catch{canStore=false}
+ let wiring=false,origin=null,pan=null,center={x:420,y:280};
  let pick=null,wire=-1,first=null,drag=null,law='kcl',index=0,focus;
  let show=true,arrows=true,exam=false,background='blue',zoom=1,priorView;
  let signals,angle=90,playing=false,scopeView=true;
@@ -72,6 +74,7 @@
   try{localStorage.setItem(storage,snapshot());canStore=true}catch{canStore=false}
  }
  function resetSelection(){
+  setWiring(false);pan=null;
   first=null;pick=null;wire=-1;drag=null;$('loose').removeAttribute('d')
  }
  function commit(before,refresh=true){
@@ -86,7 +89,8 @@
   const key=circuit.key;
   to.push(snapshot());circuit=JSON.parse(from.pop());resetSelection();index=0;
   stopCycle();
-  if(key!==circuit.key)boardScope.reset();
+  if(key!==circuit.key){boardScope.reset();fitDrawing()}
+  else if(expanded()&&circuit.parts.some(p=>Math.abs(p.x-center.x)>420/zoom||Math.abs(p.y-center.y)>280/zoom))fitDrawing();
   store();solve()
  }
  function loadDrawing(data){
@@ -94,7 +98,7 @@
   circuit=data;resetSelection();index=0;
   stopCycle();angle=90;scopeView=true;boardScope.reset();
   law=['series','divider','sensor','led','internal','ac','rc','rl','halfwave','fullwave'].includes(data.key)?'kvl':'kcl';
-  adjustZoom(1);commit(old)
+  fitDrawing();commit(old)
  }
  function text(){
   $('lang').setAttribute('aria-checked',!root.classList.contains('no-zh'));
@@ -106,6 +110,7 @@
   label('project',lab.classList.contains('projecting')?'Exit':'Present',lab.classList.contains('projecting')?'退出':'投影');
   label('direction','Current','电流方向');label('reveal','Readings','读数');label('exam','Exam view','试卷图');
   label('kcl','KCL · Node','节点 KCL');label('kvl','KVL · Loop','回路 KVL');
+  label('wireTool','Wire · W','导线 · W');
   label('zoomIn','Zoom in','放大',true);label('zoomOut','Zoom out','缩小',true);
   const expanded=$('palette').classList.contains('expanded');
   label('more',expanded?'Collapse':'All parts',expanded?'收起':'全部器材');
@@ -174,8 +179,9 @@
     (canStore?lang('Local draft on this device','草稿保留在本机'):lang('Storage unavailable. Save a file.','浏览器无法保存草稿，请下载文件。'))
  }
  function hint(msg){
+  if(wiring&&!msg)msg=origin?lang('Choose end · Esc cancels','选择终点 · Esc 取消'):lang('Tap two points or drag to draw · Esc cancels','点两处或拖动绘制 · Esc 取消');
   $('hint').textContent=msg||(first?lang('Choose a second terminal. Esc cancels.','请选择另一个端子，点空白处或按 Esc 取消。'):
-   lang('Drag onto wire · R rotate · Shift free placement','拖到导线自动接入 · R 旋转 · Shift 自由放置'))
+   lang('Drag blank space to pan · R rotate · Shift free','拖空白处平移 · R 旋转 · Shift 自由放置'))
  }
  function refreshScope(){
   boardScope.update(circuit,signals,show,background==='white');
@@ -393,7 +399,7 @@
   if(!p){
    if(lab.classList.contains('hasScope')){box.innerHTML='';return}
    box.innerHTML=`<h2>Build <span class="zh">自由搭建</span></h2>
-    <p class="instruction">${lang('Add a part, then connect two round terminals. Select a wire to branch from it.','从器材栏添加元件，依次点两个圆形端子接线。选中导线可插入接点。')}</p>
+    <p class="instruction">${lang('Add a part, then connect two round terminals. Select a wire to branch from it.','点两个端子接线，或按 W 从空白处画线。落在导线上可分支，实心点表示分支。')}</p>
     <p class="instruction">${lang('Tap a switch to open it. Select a part to adjust its value.','点开关控制通断，点元件调参数。无接点的交叉导线互不相连。')}</p>`;return
   }
   const [en,zh,,,unit]=spec[p.type];
@@ -521,12 +527,13 @@
    circuit.parts=circuit.parts.filter(p=>p.id!==pick);
    circuit.wires=circuit.wires.filter(w=>!w.some(t=>t.split(':')[0]===pick))
   }else circuit.wires.splice(wire,1);
+  circuit.parts=circuit.parts.filter(p=>!p.anchor||circuit.wires.some(w=>w.includes(p.id+':0')));
   resetSelection();commit(old)
  }
  const snap=v=>Math.round(v/20)*20;
  function place(p,x,y){
   const m=p.type==='junction'?20:80;
-  p.x=range(snap(x),m,840-m);p.y=range(snap(y),m,560-m)
+  p.x=range(snap(x),m-420,1260-m);p.y=range(snap(y),m-280,840-m)
  }
  function newId(type){
   const prefix=spec[type][2];let n=1;
@@ -557,13 +564,13 @@
   if(at)place(p,at.x,at.y);
   else{
    let best=Infinity;
-   for(let y=100;y<=460;y+=120)for(let x=120;x<=720;x+=150){
+   for(let y=center.y-180;y<=center.y+180;y+=120)for(let x=center.x-300;x<=center.x+300;x+=150){
     const score=circuit.parts.filter(q=>Math.abs(x-q.x)<136&&Math.abs(y-q.y)<104).length;
     if(score<best){best=score;place(p,x,y)}
    }
    if(best){
     let gap=0;
-    for(let y=80;y<=480;y+=20)for(let x=80;x<=760;x+=20){
+    for(let y=center.y-200;y<=center.y+200;y+=20)for(let x=center.x-340;x<=center.x+340;x+=20){
      const distance=Math.min(...circuit.parts.map(q=>Math.hypot(q.x-x,q.y-y)));
      if(distance>gap){gap=distance;place(p,x,y)}
     }
@@ -614,10 +621,88 @@
   }else if(link){resetSelection();wire=+link.dataset.wire;draw();inspector();hint()}
   else choose(null)
  }
+ function setWiring(active){
+  wiring=active;origin=null;
+  paper.classList.toggle('wiring',active);
+  $('wireTool').setAttribute('aria-pressed',active)
+ }
+ $('wireTool').onclick=()=>{
+  const on=!wiring;
+  cancel();setWiring(on);hint()
+ };
+ function wirePoint(e,skip){
+  const at=xy(e);
+  let near=16,best;
+  for(const p of circuit.parts)for(let i=0;i<ports(p);i++){
+   if(p===skip)continue;
+   const terminal=p.id+':'+i,pos=forPort(circuit.parts,terminal);
+   const d=Math.hypot(at.x-pos.x,at.y-pos.y);
+   if(d<near){best={...pos,terminal};near=d}
+  }
+  if(best)return best;
+  near=10;
+  for(const link of circuit.wires){
+   if(skip&&link.includes(skip.id+':0'))continue;
+   const points=route(...link.map(t=>forPort(circuit.parts,t)));
+   for(let k=1;k<points.length;k++){
+    const a=points[k-1],b=points[k];
+    const project=(v,n)=>range(v,Math.min(a[n],b[n]),Math.max(a[n],b[n]));
+    const d=Math.hypot(at.x-project(at.x,'x'),at.y-project(at.y,'y'));
+    if(d<near){
+     near=d;best={x:Math.round(project(snap(at.x),'x')),y:Math.round(project(snap(at.y),'y')),link}
+    }
+   }
+  }
+  return best||{x:range(snap(at.x),-400,1240),y:range(snap(at.y),-260,820)}
+ }
+ function moveEnd(p,e){
+  const t=p.id+':0',attached=circuit.wires.filter(w=>w.includes(t));
+  if(attached.length!==1)return;
+  const end=wirePoint(e,p),lead=attached[0],other=lead.find(s=>s!==t);
+  if(end.terminal){
+   if(end.terminal===other||circuit.wires.some(w=>w.includes(other)&&w.includes(end.terminal)))return;
+   lead[lead.indexOf(t)]=end.terminal;
+   circuit.parts=circuit.parts.filter(q=>q!==p);pick=null
+  }else if(end.link&&circuit.wires.length<240&&!end.link.includes(other)){
+   p.x=end.x;p.y=end.y;
+   circuit.wires.splice(circuit.wires.indexOf(end.link),1,[end.link[0],t],[t,end.link[1]])
+  }
+ }
+ function traceWire(end){
+  $('loose').setAttribute('d',path(route(origin,end))+' M'+end.x+' '+end.y+'m-5 0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0')
+ }
+ function finishWire(end){
+  const pair=[origin,end],a=origin.terminal,b=end.terminal;
+  if(origin.x===end.x&&origin.y===end.y||origin.link&&origin.link===end.link||
+     origin.link?.includes(b)||end.link?.includes(a)||circuit.wires.some(w=>w.includes(a)&&w.includes(b))){
+   cancel();return
+  }
+  if(circuit.parts.length+pair.filter(v=>!v.terminal).length>80||
+     circuit.wires.length+pair.filter(v=>v.link).length>=240){
+   cancel();hint(lang('Drawing limit reached','已达到画布容量上限'));return
+  }
+  const before=snapshot();
+  const terminals=pair.map(v=>{
+   if(v.terminal)return v.terminal;
+   const p=make('junction',newId('junction'),v.x,v.y),t=p.id+':0';
+   p.anchor=true;circuit.parts.push(p);
+   if(v.link)circuit.wires.splice(circuit.wires.indexOf(v.link),1,[v.link[0],t],[t,v.link[1]]);
+   return t
+  });
+  circuit.wires.push(terminals);resetSelection();commit(before)
+ }
  paper.onpointerdown=e=>{
   if(e.button!==0||drag||!e.isPrimary)return;
+  if(wiring){
+   e.preventDefault();paper.setPointerCapture(e.pointerId);
+   drag={id:e.pointerId,start:xy(e),finish:!!origin};
+   origin??=wirePoint(e);traceWire(wirePoint(e));hint();return
+  }
   const hit=e.target.closest('[data-part],[data-port],[data-wire]');
-  if(!hit){choose(null);return}
+  if(!hit){
+   choose(null);paper.setPointerCapture(e.pointerId);
+   pan={id:e.pointerId,x:e.clientX,y:e.clientY,from:center,scale:paper.getScreenCTM().a};return
+  }
   e.preventDefault();
   const start=xy(e),item=find(hit.dataset.part||hit.dataset.port?.split(':')[0]);
   const p=hit.dataset.part||item?.type==='junction'?item:null;
@@ -635,6 +720,10 @@
   previewSnap(d.snap,p.type)
  }
  paper.onpointermove=e=>{
+  if(pan?.id===e.pointerId){
+   frame({x:pan.from.x+(pan.x-e.clientX)/pan.scale,y:pan.from.y+(pan.y-e.clientY)/pan.scale});return
+  }
+  if(wiring&&origin){traceWire(wirePoint(e));return}
   if(!drag||drag.id!==e.pointerId)return;
   const end=xy(e),dx=end.x-drag.start.x,dy=end.y-drag.start.y;
   if(!drag.moved&&Math.hypot(dx,dy)<7)return;
@@ -648,13 +737,20 @@
   }
  };
  paper.onpointerup=e=>{
+  if(pan?.id===e.pointerId){pan=null;return}
   if(!drag||drag.id!==e.pointerId)return;
   const d=drag;drag=null;
+  if(wiring){
+   const pt=xy(e);
+   if(d.finish||Math.hypot(pt.x-d.start.x,pt.y-d.start.y)>8)finishWire(wirePoint(e));
+   return
+  }
   $('loose').removeAttribute('d');
   if(d.p&&d.moved){
    previewSnap(null);
    if(d.snap&&!e.shiftKey)insertOnWire(circuit,d.p,d.snap);
    else if(d.snap){d.p.turn=d.turn;place(d.p,d.at.x,d.at.y)}
+   else if(d.p.anchor&&!e.shiftKey)moveEnd(d.p,e);
    commit(d.old)
   }
   else if(d.port&&d.moved){
@@ -697,29 +793,45 @@
  };
 
  function centrePart(p){
+  if(Math.abs(p.x-center.x)>360||Math.abs(p.y-center.y)>220)frame(p);
   const view=$('viewport'),box=view.getBoundingClientRect();
   const pt=new DOMPoint(p.x,p.y).matrixTransform(paper.getScreenCTM());
   view.scrollBy(pt.x-box.left-box.width/2,pt.y-box.top-box.height/2);
   if(box.top<0&&matchMedia('(max-width:965px)').matches)view.scrollIntoView({block:'start',behavior:'instant'})
  }
+ function expanded(){
+  return circuit.parts.some(p=>{
+   const m=p.type==='junction'?10:70;
+   return p.x<m||p.x>840-m||p.y<m||p.y>560-m
+  })
+ }
+ function frame(at){
+  const scale=Math.min(zoom,1),w=420/scale,h=280/scale;
+  center={x:range(at.x,w-420,1260-w),y:range(at.y,h-280,840-h)};
+  paper.setAttribute('viewBox',[center.x-w,center.y-h,w*2,h*2].join(' '))
+ }
+ function fitDrawing(){
+  center={x:420,y:280};adjustZoom(expanded() ? .5 : 1)
+ }
  function adjustZoom(z){
   const wasZoomed=zoom>1;
-  zoom=range(z,1,3.5);
+  zoom=range(z,.5,3.5);
+  frame(zoom>1&&pick?find(pick)||center:center);
   lab.classList.toggle('zoomed',zoom>1);
-  paper.style.setProperty('--magnification',zoom);
-  paper.style.width=zoom*100+'%';
+  paper.style.setProperty('--magnification',Math.max(1,zoom));
+  paper.style.width=Math.max(1,zoom)*100+'%';
   $('fit').textContent=Math.round(zoom*100)+'%';
   $('fit').title=lang('Fit to view','适应画布');
-  $('zoomOut').disabled=zoom===1;$('zoomIn').disabled=zoom===3.5;
+  $('zoomOut').disabled=zoom===.5;$('zoomIn').disabled=zoom===3.5;
   if(solution){
    if(wasZoomed!==(zoom>1))inspector();
-   if(zoom>1)centrePart(find(pick)||{x:420,y:280});
+   if(zoom>1)centrePart(find(pick)||center);
    else $('viewport').scrollTo(0,0)
   }
  }
- $('zoomOut').onclick=()=>adjustZoom(zoom-.5);
- $('zoomIn').onclick=()=>adjustZoom(zoom+.5);
- $('fit').onclick=()=>adjustZoom(1);
+ $('zoomOut').onclick=()=>adjustZoom(zoom-(zoom>1 ? .5 : .25));
+ $('zoomIn').onclick=()=>adjustZoom(zoom+(zoom>=1 ? .5 : .25));
+ $('fit').onclick=fitDrawing;
  $('blank').onclick=()=>loadDrawing(example('blank'));
  $('preset').onchange=e=>{
   const k=e.target.value;if(k)loadDrawing(example(k));e.target.value=''
@@ -766,14 +878,17 @@
  };
  $('image').onclick=()=>{
   const {cables,symbols}=render(circuit,solution,{pick:null,wire:-1,first:null,focus:null,law,show:false,arrows:false,white:true,printing:true,lang});
-  const picture=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" width="1260" height="840" font-family="Arial,sans-serif">
-   <rect width="840" height="560" fill="white"/>${cables}${symbols}</svg>`;
+  const bounds=expanded()?'-420 -280 1680 1120':'0 0 840 560';
+  const picture=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${bounds}" width="1260" height="840" font-family="Arial,sans-serif">
+   <rect x="-420" y="-280" width="1680" height="1120" fill="white"/>${cables}${symbols}</svg>`;
   download('diagram-'+circuit.key+'.svg',picture,'image/svg+xml')
  };
  document.addEventListener('keydown',e=>{
   if(lab.hidden||$('guide').open||$('scopeDialog').open||e.target.closest('input,select,textarea'))return;
-  if(e.key==='Escape'){
-   if(!first&&!drag&&!pick&&wire<0&&lab.classList.contains('projecting'))$('project').click();
+  if(e.key.toLowerCase()==='w'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing&&!e.repeat&&!drag){
+   e.preventDefault();$('wireTool').click()
+  }else if(e.key==='Escape'){
+   if(!wiring&&!first&&!drag&&!pick&&wire<0&&lab.classList.contains('projecting'))$('project').click();
    else cancel()
   }else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();remove()}
   else if((e.code==='KeyR'||e.key.toLowerCase()==='r')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
@@ -803,6 +918,6 @@
   history.push(snapshot());future.length=0;resetSelection();boardScope.reset();
   circuit=example(key);scopeView=true;law='kvl';index=0;angle=90
  }
- addEventListener('hashchange',()=>{if(lessonKey()){openLesson();solve()}});
- openLesson();text();adjustZoom(1);solve();mode()
+ addEventListener('hashchange',()=>{if(lessonKey()){openLesson();fitDrawing();solve()}});
+ openLesson();text();fitDrawing();solve();mode()
 })();

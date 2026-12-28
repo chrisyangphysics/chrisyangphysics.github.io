@@ -54,6 +54,20 @@ test('vertical drops rotate components and leave probes and ambiguous crossings 
  assert.equal(drawing.snapWire(sheet,{type:'lamp'},at),null)
 });
 
+test('straight joins are quiet and only branches get a solid dot',()=>{
+ const svg=draw('parallel');
+ assert.match(svg,/class="port quiet" data-port="R1:0"/);
+ assert.match(svg,/class="port" data-port="J1:0"/);
+ assert.equal((svg.match(/class="socket" r="5.5"/g)||[]).length,2);
+ const sheet=parts.example('parallel');
+ sheet.wires=sheet.wires.filter(w=>!w.includes('A3:0'));
+ const result=solver.solve(sheet.parts,sheet.wires);
+ const render=printing=>drawing.render(sheet,result,{printing,lang:en=>en}).symbols;
+ assert.match(render(false),/class="port quiet" data-port="J1:0"/);
+ assert.doesNotMatch(render(true),/cx="540" cy="100" r="6"/);
+ assert.match(render(true),/cx="540" cy="460" r="6"/)
+});
+
 test('changing the canvas colour keeps the circuit and readings intact',()=>{
  for(const options of [{},{white:true},{black:true}]){
   const svg=draw('parallel',options);

@@ -160,7 +160,7 @@ const boardDrawing=(()=>{
      ${marked?`<rect class="loopPart" x="-60" y="-31" width="120" height="62" rx="16" fill="${accent}" fill-opacity=".14" stroke="${accent}" stroke-width="2"/>`:''}
      ${printing?'':hit+halo}
      ${lit&&!white?'<circle r="31" fill="#ffbc50" opacity=".24"/>':''}
-     <g class="symbol" color="${colour}" fill="none" stroke="currentColor" stroke-width="${white?2.4:3}" stroke-linecap="round" stroke-linejoin="round">${shape(p)}</g>
+     <g class="symbol" color="${colour}" fill="none" stroke="currentColor" stroke-width="${white?2.4:3}" stroke-linecap="round" stroke-linejoin="round">${junction?'':shape(p)}</g>
      ${arrow}
     </g>${polarity}</g>`);
    if(!junction){
@@ -169,17 +169,18 @@ const boardDrawing=(()=>{
    }
    for(let n=0;n<ports(p);n++){
     const t=id+':'+n,pos=point(p,n),count=counts.get(t)||0,hot=first===t;
-    const dot=junction||count>=2;
+    const dot=junction?count>=3:count>=2,open=junction?count<2:!count;
     if(printing){
-     if(dot&&!junction)contacts.push(`<circle cx="${pos.x}" cy="${pos.y}" r="6" fill="${ink}"/>`);
+     if(dot)contacts.push(`<circle cx="${pos.x}" cy="${pos.y}" r="6" fill="${ink}"/>`);
      continue
     }
-    const radius=hot?10:dot?7:count?4.3:6;
+    const quiet=!hot&&!dot&&!open;
+    const radius=hot?9:dot?5.5:open?5:4;
     const tag=!junction&&count===0?lang('open','待接'):'';
-    const highlight=net.has(t)&&!mono;
-    contacts.push(`<g class="port" data-port="${t}" transform="translate(${pos.x} ${pos.y})" role="button" tabindex="0" aria-label="${id} ${n+1} ${tag}">
+    const highlight=dot&&net.has(t)&&!mono;
+    contacts.push(`<g class="port${quiet?' quiet':''}" data-port="${t}" transform="translate(${pos.x} ${pos.y})" role="button" tabindex="0" aria-label="${id} ${n+1} ${tag}">
      ${highlight?'<circle r="14" fill="#8fffe4" fill-opacity=".17"/>':''}
-     ${!mono||dot||!count||hot?`<circle class="socket" r="${radius}" fill="${hot?selected:dot?ink:count?mint:bg}" stroke="${hot?selected:!count?gold:mint}" stroke-width="${count?1:2.5}"/>`:''}
+     ${!mono||dot||hot?`<circle class="socket" r="${radius}" fill="${hot?selected:dot?(highlight?mint:ink):open?bg:mint}" stroke="${hot?selected:open?gold:dot?'none':mint}" stroke-width="${open?2:1}"/>`:''}
      <circle fill="transparent" r="15"/></g>`)
    }
   }
