@@ -107,7 +107,9 @@
  }
  function countdown(r){
   if(r.ended)return tr('Ended','已结束');
-  if(r.active)return r.start===r.end&&!r.time?tr('Today','今天考试'):tr('In progress','进行中');
+  if(r.active&&r.start===r.end&&!r.time)return tr('Today','今天考试');
+  if(r.active&&r.time&&!r.time.includes('–'))return tr('Started','已开考');
+  if(r.active)return tr('In progress','进行中');
   if(!r.days)return {exam:tr('Today','今天考试'),close:tr('Due today','今天截止'),open:tr('Opens today','今天开放')}[r.kind];
   const label={close:tr('to register','距报名截止'),open:tr('until registration','距报名开始'),exam:tr('to exam','距考试')}[r.kind];
   const days='<strong>'+r.days+'</strong> '+tr(r.days===1?'day':'days','天');
@@ -135,7 +137,7 @@
  }
  function monthView(rows,months){
   const m=state.month;
-  const today=local(new Date(),'Asia/Shanghai').date;
+  const today=local(new Date(),regions[state.region]?.[2]||'Asia/Shanghai').date;
   const first=m+'-01',pad=(new Date(first+'T00:00:00Z').getUTCDay()+6)%7;
   let calendar=tr(['M','T','W','T','F','S','S'],[...'一二三四五六日']).map(s=>'<small>'+s+'</small>').join('')+'<i></i>'.repeat(pad);
   for(let date=first;monthOf(date)===m;date=shift(date,1)){

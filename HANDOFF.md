@@ -203,3 +203,4 @@ python3 -m http.server 8000 --bind 127.0.0.1
 - [日历](https://chrisyangphysics.github.io/competitions.html) 与[分数线](https://chrisyangphysics.github.io/competitions.html?view=marks) 涵盖 4 科 17 项，含轮次。分数线、排名数据和赛历为人工核实的快照，地区与来源保留在 `competition-guide.js`、`competition-marks.js` 中。请根据主办方新公告更新。
 - IB 目录 `task/ib-papers` 的 `9aee476` 与本次记录一起按日常流程发布到 `main`。[试卷页](https://chrisyangphysics.github.io/ib-papers.html) 在下载区、学科页及站内搜索有入口。只列官网已核实链接，2025 年 5 月考季以外的卷、数学 AA HL 第三卷评分标准待核实。部分浏览器会要求通过 IBO 的访问验证。
 - 85 项程序测试通过。Chrome 检查了双语、深色模式、筛选与分享地址、同年真题、日历文件导出和手机布局。小程序本地原型已同步编译，未真机验证或发布。最终发布状态以 [Pages 记录](https://github.com/chrisyangphysics/chrisyangphysics.github.io/deployments/github-pages) 为准。
+- [IB 目录部署](https://github.com/chrisyangphysics/chrisyangphysics.github.io/actions/runs/52420027007) 已成功，线上核对了 12 组课程与级别、68 个文件入口、搜索、CIE 分卷和竞赛导航。竞赛日历后续补充按赛区导出开考、截止时刻的功能。加拿大 CCC 公告在 12 月使用 EDT / HAE，按公告偏移量保留。只有开考时间的场次不填结束时间。86 项程序测试和竞赛页 364 组布局检查通过。

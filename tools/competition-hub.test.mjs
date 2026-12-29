@@ -66,6 +66,30 @@ test('iCalendar includes only remaining deadlines, UTC exam times, exclusive end
  assert.equal(ics(item('2027-01-06','BBO')).match(/BEGIN:VEVENT/g).length,1);
  assert.match(ics(item(now,'IEO','jp')),/DTEND;VALUE=DATE:20270815/);
 });
+test('Timed deadlines and exam starts preserve announced offsets and local daylight saving rules',()=>{
+ const now=new Date('2026-12-29T10:00Z');
+ const ics=r=>time.calendar(r,r.id,{close:'close',open:'open',exam:'exam'},now);
+ const us=ics(item(now,'USABO','us'));
+ assert.match(us,/DTSTART:20270203T210000Z/);
+ assert.doesNotMatch(us,/DTEND|20261122/);
+ assert.match(ics(item(now,'Semi','us')),/DTSTART:20270302T210000Z/);
+ assert.match(ics(item(now,'NEC','cn')),/DTSTART:20270108T155900Z/);
+ const ca=item(now,'CCC','ca');
+ assert.equal(ca.cutTime,'12:00 EDT');
+ assert.match(ics(ca),/DTSTART:20261229T160000Z/);
+ assert.equal(item('2026-12-29T15:59Z','CCC','ca').closed,false);
+ assert.equal(item('2026-12-29T16:01Z','CCC','ca').closed,true);
+ assert.doesNotMatch(ics(item('2026-12-29T16:01Z','CCC','ca')),/SUMMARY:CCC · close/);
+ const summer={...ca,close:null,start:'2027-06-03',end:'2027-06-03',time:'16:00–17:00'};
+ assert.match(ics(summer),/DTSTART:20270603T200000Z\r\nDTEND:20270603T210000Z/);
+ for(const row of when(now)){
+  const entries=ics(row).split('BEGIN:VEVENT').slice(1);
+  for(const entry of entries){
+   assert.equal((entry.match(/DTSTART/g)||[]).length,1);
+   assert.doesNotMatch(entry,/undefined|Invalid|NaN/);
+  }
+ }
+});
 test('Score rows have real linked sources, unique years and coherent series',()=>{
  assert.deepEqual(new Set(grades.map(g=>g.id)),new Set(events));
  for(const group of grades){

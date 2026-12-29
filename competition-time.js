@@ -23,17 +23,32 @@ const competitionTime=(()=>{
    return {date:iso.slice(0,10),time:iso.slice(11,16)};
   }
  }
- function status(row,clock){
+ // Convert the organiser's wall time, independently of the student's system time zone.
+ function instant(date,time,zone,offset){
+  const wall=date+'T'+time.slice(0,5)+':00';
+  if(offset)return new Date(wall+offset);
+  const target=Date.parse(wall+'Z');
+  let guess=new Date(target);
+  for(let n=0;n<3;n++){
+   const value=local(guess,zone);
+   const drift=target-Date.parse(value.date+'T'+value.time+':00Z');
+   if(!drift)return guess;
+   guess=new Date(+guess+drift);
+  }
+  return null;
+ }
+ function status(row,clock,deadline){
   const {date,time}=clock;
   const {start,end,close,open,cutTime}=row;
   const range=(row.time||'').split('–');
-  const closed=!!close&&(close<date||close===date&&!!cutTime&&time>cutTime.slice(0,5));
+  const lastDay=deadline?.date||close,cutoff=deadline?.time||cutTime?.slice(0,5);
+  const closed=!!lastDay&&(lastDay<date||lastDay===date&&!!cutoff&&time>cutoff);
   const ended=end<date||end===date&&!!range[1]&&time>=range[1];
   const active=!ended&&start<=date&&(start<date||!range[0]||time>=range[0].slice(0,5));
   let kind='exam',next=start;
   if(ended){kind='past';next=end}
   else if(open&&open>date){kind='open';next=open}
-  else if(!closed&&close&&close<start){kind='close';next=close}
+  else if(!closed&&lastDay&&lastDay<start){kind='close';next=lastDay}
   else if(active){kind='active';next=end}
   return {kind,next,days:diff(next,date),closed,ended,active,today:date,examDays:diff(start,date)};
  }
@@ -42,7 +57,8 @@ const competitionTime=(()=>{
   return guide.schedule.map((row,index)=>{
    const zone=guide.regions[row.region][2];
    if(!clocks[zone])clocks[zone]=local(now,zone);
-   return {...row,index,...status(row,clocks[zone])};
+   const deadline=row.cutOffset?local(instant(row.close,row.cutTime,zone,row.cutOffset),zone):null;
+   return {...row,index,zone,...status(row,clocks[zone],deadline)};
   }).sort((a,b)=>Number(a.ended)-Number(b.ended)||(a.ended?b.end.localeCompare(a.end):
    a.next.localeCompare(b.next)||a.start.localeCompare(b.start))||a.id.localeCompare(b.id));
  }
@@ -82,18 +98,22 @@ const competitionTime=(()=>{
   const stamp=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d+Z/,'Z');
   const escape=s=>s.replace(/[\\,;]/g,'\\$&').replace(/\r?\n/g,'\\n');
   const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Chris Utopia//Competitions//EN','CALSCALE:GREGORIAN'];
-  function entry(key,first,last,label,timed=false){
+  function entry(key,first,last,label){
    const uid=[row.id,row.region,row.start,key].join('-')+'@chrisyangphysics.github.io';
    lines.push('BEGIN:VEVENT','UID:'+uid,'DTSTAMP:'+stamp(now),'SUMMARY:'+escape(title+' · '+label),'URL:'+row.source);
-   if(timed){
-    const [a,b]=row.time.split('–').map(t=>stamp(new Date(first+'T'+t+':00+08:00')));
-    lines.push('DTSTART:'+a,'DTEND:'+b);
+   const time=key==='exam'?row.time:key==='close'?row.cutTime:null;
+   const [start,end]=(time||'').split('–');
+   const from=start&&instant(first,start,row.zone,key==='close'?row.cutOffset:null);
+   const to=end&&instant(last,end,row.zone);
+   if(from){
+    lines.push('DTSTART:'+stamp(from));
+    if(to)lines.push('DTEND:'+stamp(to));
    }else lines.push('DTSTART;VALUE=DATE:'+first.replace(/-/g,''),'DTEND;VALUE=DATE:'+shift(last,1).replace(/-/g,''));
-   lines.push('DESCRIPTION:'+escape([key==='exam'&&!timed?row.time:key==='close'?row.cutTime:'',row.source].filter(Boolean).join('\n')),'END:VEVENT');
+   lines.push('DESCRIPTION:'+escape([time,row.source].filter(Boolean).join('\n')),'END:VEVENT');
   }
   if(row.open&&row.open>=row.today)entry('open',row.open,row.open,strings.open);
   if(row.close&&!row.closed)entry('close',row.close,row.close,strings.close);
-  entry('exam',row.start,row.end,strings.exam,row.region==='cn'&&row.time&&row.time.includes('–'));
+  entry('exam',row.start,row.end,strings.exam);
   lines.push('END:VCALENDAR');
   return lines.map(fold).join('\r\n')+'\r\n';
  }

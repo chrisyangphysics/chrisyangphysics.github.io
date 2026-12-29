@@ -12,7 +12,7 @@ const competitionGuide=(()=>{
   bbo:bc+'british-biology-olympiad/',ibo:bc+'intermediate-biology-olympiad/',
   ukChem:'https://edu.rsc.org/enrichment/uk-chemistry-olympiad',
   caCCC:'https://www.cheminst.ca/discover/canadian-chemistry-contest/',
-  usabo:'https://www.usabo-trc.org/usabo-2027-calendar',
+  usabo:'https://usabo-trc.org/usabo-2027-calendar',
   nec:'https://nec.councilforeconed.org/',ieo:'https://2027.ieo-official.org/',
   ukC3:'https://www.c3l6.com/',usBowl:'https://www.aapt.org/Programs/PhysicsBowl/'
  };
@@ -60,7 +60,8 @@ const competitionGuide=(()=>{
  add('iBO','gb','ibo','2027-06-04',{open:'2027-04-17',end:'2027-06-18'});
  add('UKChO','gb','ukChem','2027-01-21',{open:'2026-09-16',close:'2027-01-11'});
  add('C3L6','gb','ukC3','2027-06-01',{open:'2026-09-02',close:'2027-05-31',end:'2027-06-22'});
- add('CCC','ca','caCCC','2027-01-19',{close:'2026-12-29',cutTime:'12:00 ET',label:['Parts A & B','A、B 卷']});
+ // Both language versions specify EDT / HAE even in December. Preserve that exact offset.
+ add('CCC','ca','caCCC','2027-01-19',{close:'2026-12-29',cutTime:'12:00 EDT',cutOffset:'-04:00',label:['Parts A & B','A、B 卷']});
  add('USABO','us','usabo','2027-02-03',{open:'2026-08-07',close:'2026-11-22',cutTime:'23:59 ET',time:'16:00 ET',rule:['Student registration','学生报名']});
  add('Semi','us','usabo','2027-03-02',{time:'16:00 ET',qualify:true});
  add('Bowl','us','usBowl','2026-03-18',{end:'2026-04-03',close:'2026-02-25',cutTime:'23:59 ET',group:'top'});
