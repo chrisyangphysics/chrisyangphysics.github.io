@@ -63,8 +63,8 @@ const competitionMarks=(()=>{
   "2026": "2026-uk-chemistry-olympiad-round-one-results/4023143.article"
 };
  data('UKChO','round1',['Round 1','第一轮'],medals,[
-  [2020,37,22,12],[2021,36,25,17],[2022,26,16,9],[2023,38,24,14],[2024,30,18,10],[2025,29,16,9],[2026,38,23,13]
- ],y=>primary('RSC','https://edu.rsc.org/rsc-education-news/'+rsc[y]));
+  [2018,40,25,16],[2020,37,22,12],[2021,36,25,17],[2022,26,16,9],[2023,38,24,14],[2024,30,18,10],[2025,29,16,9],[2026,38,23,13]
+ ],y=>y===2018?secondary('UKChO.org.cn','https://ukcho.org.cn/news/787.html'):primary('RSC','https://edu.rsc.org/rsc-education-news/'+rsc[y]));
  const rg=['rg','gold','silver','copper'];
  // Archive references are resolved from the same file catalogue as the papers tab.
  data('C3L6','uk',['UK · June','英国 · 6 月'],rg,[
@@ -72,10 +72,11 @@ const competitionMarks=(()=>{
   [2016,48,33,26,16],[2017,50,33,25,15],[2018,49,30,22,14],[2019,49,29,21,14],[2020,54,43,35,25],
   [2021,45,27,19,11],[2022,54,35,25,17],[2023,59,38,28,18],[2024,50,27,19,13],[2025,52,29,21,15],[2026,51,30,21,14]
  ],y=>y===2026?primary('C3L6','https://www.c3l6.com/downloads'):{name:'C3L6',file:'ER'});
- data('C3CN','cn',['China · December','中国区 · 12 月'],rg,[[2025,50,29,18,12]],{name:'C3L6',file:'ER'});
+ data('C3CN','cn',['China · December','中国区 · 12 月'],rg,[[2024,54,30,20,14],[2025,50,29,18,12]],
+  y=>y===2024?secondary('XDF','https://liuxue.xdf.cn/blog/blog_7871203.shtml'):{name:'C3L6',file:'ER'});
  data('CCC','cn',['China · National awards','中国区 · 全国奖项'],medals,[
-  [2024,21,16,14],[2025,18,15,13],[2026,20,17,15]
- ],secondary('XDF','https://liuxue.xdf.cn/blog/blog_8103036.shtml'));
+  [2022,19,16,14],[2023,20,16,14],[2024,21,16,14],[2025,18,15,13],[2026,20,17,15]
+ ],y=>y<2024?secondary('CCOlympiad','https://ccc.ccolympiad.org.cn/ssjs'):secondary('XDF','https://liuxue.xdf.cn/blog/blog_8103036.shtml'));
  const ukbc={name:'UKBC',file:'QP',page:2};
  data('BBO','global',['Global awards','全球奖项'],medals,[
   [2019,53,47,41],[2020,65,59,55],[2021,64,58,55],[2022,63.63,56.53,50.87],[2023,65.81,60.76,56.62],
@@ -94,8 +95,9 @@ const competitionMarks=(()=>{
   [2020,73.35],[2021,121],[2022,110.5],[2023,95.4],[2024,73.5],[2025,95.5],[2026,92.5]
  ],usabo);
  data('NEC','cn',['China round · Team qualification by season','中国站 · 各赛季团队晋级线'],['as','dr','pre'],[
-  [2026,880,810,450],[2027,960,950,500]
- ],secondary('NEC.org.cn','https://nec.org.cn/cjwt'));
+  [2023,740,840,null],[2024,740,840,540],[2025,820,820,480],[2026,880,810,450],[2027,960,950,500]
+ ],y=>y<=2024?secondary('NEC.org.cn','https://nec.org.cn/news/2060.html'):
+  y===2025?secondary('Hanlin','https://www.hanlin.com/archives/1166839'):secondary('NEC.org.cn','https://nec.org.cn/cjwt'));
  const eoReports={2024:'09/05',2025:'08/26',2026:'08/17'};
  const eo=y=>primary('EO','https://economicsolympiad.org/'+y+'/'+eoReports[y]+'/'+y+'-international-final-round/');
  data('EO','top',['International final · Score at rank 10','国际总决赛 · 第 10 名总成绩'],['tenth'],[
@@ -106,9 +108,20 @@ const competitionMarks=(()=>{
  ],eo);
  // Minimum published individual medalist scores, not team scores or advance predictions.
  data('IEO','individual',['Individual medals · Lowest published score','个人奖牌 · 榜单最低分'],medals,[
-  [2024,160.295,135.830,105.798],[2025,151.137,130.583,104.164]
- ],y=>primary('IEO','https://files.ieo-official.org/'+y+'/IEO_Final_Report_'+y+'.pdf'));
+  [2019,151.178,131.428,110.166],[2020,153.304,131.824,110.919],[2021,154.173,128.467,101.104],
+  [2022,150.301,130.326,106.266],[2023,159.68,132.578,97.693],[2024,160.295,135.830,105.798],
+  [2025,151.137,130.583,104.164],[2026,157.054,127.475,99.594]
+ ],y=>primary('IEO',y===2026?'https://tools.ieo-official.org/results':
+  'https://files.ieo-official.org/'+y+(y<=2023?'/IEO_Results_'+y+'.xlsx':'/IEO_Final_Report_'+y+'.pdf')));
+ const math=typeof module==='undefined'?addMathMarks:require('./math-marks.js');
+ math(data,primary,secondary);
  const legends={
+  top1:['Top 1%','前 1%'],top5:['Top 5%','前 5%'],top10:['Top 10%','前 10%'],top25:['Top 25%','前 25%'],
+  aime:['AIME','AIME 晋级'],ai:['A + I','A + I'],aii:['A + II','A + II'],bi:['B + I','B + I'],bii:['B + II','B + II'],
+  jmo1:['JMO I','JMO I'],jmo2:['JMO II','JMO II'],mo1:['MO I','MO I'],mo2:['MO II','MO II'],
+  jK:['Kangaroo','袋鼠赛'],jmo:['JMO','JMO'],sK:['Kangaroo','袋鼠赛'],bmo1:['BMO 1','BMO 1'],
+  grey:['Grey','灰袋鼠'],pink:['Pink','粉袋鼠'],cayley:['Cayley','Cayley'],hamilton:['Hamilton','Hamilton'],maclaurin:['Maclaurin','Maclaurin'],
+  y13:['Y13','Y13'],y12:['Y12','Y12'],y11:['Y11','Y11'],y10:['≤ Y10','≤ Y10'],
   tenth:['10th','第 10 名'],
   as:['AS','AS'],dr:['DR','DR'],pre:['Pre','Pre'],distinction:['Distinction','Distinction'],merit:['Merit','Merit'],
   gold:['Gold','金奖'],silver:['Silver','银奖'],bronze:['Bronze','铜奖'],b1:['Bronze I','铜Ⅰ'],b2:['Bronze II','铜Ⅱ'],

@@ -197,35 +197,36 @@ const ibSearch=ibCatalog.flatMap(s=>['sl','hl'].map(stage=>({
   (s.key==='math-aa'?'analysis approaches 分析与方法':s.key==='math-ai'?'applications interpretation 应用与解释':''),
  path:ibUrl(s,stage)
 })));
-const competitionSearch=paperCatalog.flatMap(s=>s.events.map(([id,name,en,zh])=>({
+const competitionSearch=contestCatalog.flatMap(s=>s.events.map(([id,name,en,zh])=>({
  i:s.i,type:'files',en:en.startsWith(name)?en:name+' · '+en,zh,tag:'Competitions',
- keywords:'竞赛 真题 试卷 答案 competitions '+(id==='NEC'?'全美经济学挑战赛 样题':''),
+ keywords:id+' 竞赛 真题 试卷 答案 competitions '+(id==='NEC'?'全美经济学挑战赛 样题':''),
  path:contestUrl(s,id)
 })));
-for(const s of paperCatalog){
+for(const s of contestCatalog){
  for(const [id,name,en,zh] of s.events){
   for(const [view,label,cnLabel,keywords] of [
    ['calendar','Calendar','竞赛日历','报名 时间 截止 倒计时 日期 dates'],
    ['marks','Cut-offs','历年分数线','奖项 金奖 银奖 趋势 cutoffs scores']
   ])competitionSearch.push({i:s.i,type:'files',en:name+' · '+label,zh:cnLabel,tag:'Competitions',
-   keywords:en+' '+zh+' '+keywords,path:'competitions.html?view='+view+'&event='+id+(view==='calendar'?'&region=all':'')});
+   keywords:id+' '+en+' '+zh+' '+keywords,path:'competitions.html?view='+view+'&event='+id+(view==='calendar'?'&region=all':'')});
  }
 }
 function hasPapers(i,stage){
- return ((!stage||['ig','as','a2'].includes(stage))&&paperCatalog.some(s=>i<0||s.i===i))||
+ return ((!stage||['ig','as','a2'].includes(stage))&&contestCatalog.some(s=>i<0||s.i===i))||
   ((!stage||['sl','hl'].includes(stage))&&ibCatalog.some(s=>i<0||s.i===i));
 }
 let archiveView='examRows';
 function paperLinks(i,stage,jump=false){
  if(!hasPapers(i,stage))return '';
  const subjects=paperCatalog.filter(s=>(i<0||s.i===i)&&!['sl','hl'].includes(stage));
+ const contestSubjects=contestCatalog.filter(s=>(i<0||s.i===i)&&!['sl','hl'].includes(stage));
  const ib=ibCatalog.filter(s=>(i<0||s.i===i)&&(!stage||['sl','hl'].includes(stage)));
  const row=(k,links)=>{
   const icon='<span class="archive-icon" style="background:'+models[k][4]+';color:'+models[k][5]+'">'+graphic(courseNav.symbols[k])+'</span>';
   const title=i<0?'<strong>'+icon+'<span>'+subjectLabel(k)+'</span></strong>':'';
   return '<div class="archive-row">'+title+'<div class="archive-options'+(k===0&&links.length===4?' ib-pairs':'')+'">'+links.join('')+'</div></div>';
  };
- const rows=contest=>subjects.map(s=>{
+ const rows=contest=>(contest?contestSubjects:subjects).map(s=>{
   const links=contest?s.events.map(([id,name,en,zh])=>
    '<a href="'+contestUrl(s,id)+'" title="'+en+' · '+zh+'">'+name+(id==='Bowl'?' '+cn('物理碗'):id==='NEC'?' '+cn('样题'):'')+'</a>'
   ):['ig','as','a2'].filter(key=>!stage||stage===key).map(key=>{
@@ -244,14 +245,14 @@ function paperLinks(i,stage,jump=false){
   const content=[...new Set(ib.map(s=>s.i))].map(k=>row(k,ib.filter(s=>s.i===k).flatMap(s=>
    levels.map(l=>{
     const level=l.toUpperCase(),prefix=k===0?s.key.slice(-2).toUpperCase()+' ':'';
-    const label=(prefix||'IB ')+level+(stage||(!subjects.length&&i===0)?' '+past:'');
+    const label=(prefix||'IB ')+level+(stage?' '+past:'');
     return '<a href="'+ibUrl(s,l)+'" aria-label="IB '+s.en+' '+level+' past papers">'+label+'</a>';
    })
   ))).join('');
   panels.push(['ibRows','IB '+past,content]);
  }
- if(subjects.length){
-  const filter=i<0?'':'&subject='+subjects[0].key;
+ if(contestSubjects.length){
+  const filter=i<0?'':'&subject='+contestSubjects[0].key;
   panels.push(['contestRows','Competitions '+cn('竞赛试卷'),
    '<div class="archive-options hub-links"><a href="competitions.html?view=calendar'+filter+'">Calendar '+cn('竞赛日历')+'</a>'+
    '<a href="competitions.html?view=marks'+filter+'">Cut-offs '+cn('历年分数线')+'</a></div>'+rows(true)]);

@@ -4,9 +4,9 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
 const read=name=>readFileSync(new URL('../'+name+'.js',import.meta.url),'utf8');
-const {catalog,rows,events}=runInNewContext(
- ['paper-catalog','physics-data','cie-data','competition-data','contest-archives'].map(read).join('\n')+
- '\n({catalog:paperCatalog,rows:{...sessions,...cieSessions},events:{...competitions,...contestArchives}})'
+const {catalog,contests,rows,events}=runInNewContext(
+ ['paper-catalog','physics-data','cie-data','competition-data','contest-archives','math-archives'].map(read).join('\n')+
+ '\n({catalog:paperCatalog,contests:contestCatalog,rows:{...sessions,...cieSessions},events:{...competitions,...contestArchives,...mathArchives}})'
 );
 test('All subjects have both syllabuses and correctly assigned AS and A2 components',()=>{
  const codes=new Set();
@@ -41,8 +41,43 @@ test('Every question, key and insert belongs to the indicated syllabus, session 
  }
  assert.equal(rows['9700_m20'].files.qp22,'9700_m20_qp_22.pdf');
 });
-test('All competition selectors resolve to official documents, with NEC samples separated',()=>{
- const ids=catalog.flatMap(s=>s.events.map(e=>e[0]));
+test('Verified alternative files preserve their exact syllabus, series and component',()=>{
+ const alt=runInNewContext(read('paper-catalog')+'\n'+read('cie-sources')+'\nalternatePdf');
+ const seen=new Set();
+ for(const course of Object.values(rows))for(const file of Object.values(course.files)){
+  const href=alt(file);
+  if(!href)continue;
+  const url=new URL(href);
+  assert.equal(url.protocol,'https:');
+  assert.ok(['exam.now','www.cienotes.com','bestexamhelp.com'].includes(url.hostname));
+  assert.equal(url.pathname.split('/').at(-1),file);
+  seen.add(file);
+ }
+ assert.equal(seen.size,2548);
+ assert.equal(alt('9702_s26_ms_21.pdf'),'');
+ assert.equal(alt('9700_w09_qp_32.pdf'),'');
+ assert.equal(alt('9701_w03_ms.pdf'),'');
+ assert.equal(alt('9702_s26_qp_14.pdf'),'https://bestexamhelp.com/exam/cambridge-international-a-level/physics-9702/2026/9702_s26_qp_14.pdf');
+});
+test('Mathematics keeps spring and autumn papers, keys and worked solutions together',()=>{
+ const ids=contests.find(s=>s.key==='mathematics').events.map(e=>e[0]);
+ const years=ids.flatMap(id=>Object.values(events[id].years));
+ assert.equal(ids.length,9);
+ assert.equal(years.length,231);
+ const links=years.flatMap(row=>Object.values(row));
+ assert.equal(links.length,814);
+ assert.equal(new Set(links).size,links.length);
+ for(const key of ['SA','SB','FA','FB']){
+  const year=events.AMC10.years[2021];
+  assert.ok(year[key]&&year[key+'Key']&&year[key+'Solutions']);
+ }
+ assert.equal(events.AMC8.years[2021],undefined);
+ for(const event of ['JMC','IMC','SMC'])for(const row of Object.values(events[event].years)){
+  assert.ok(row.QP&&row.MS&&row.Ext);
+ }
+});
+test('All competition selectors resolve to official or licensed papers, with NEC samples separated',()=>{
+ const ids=contests.flatMap(s=>s.events.map(e=>e[0]));
  assert.equal(ids.length,Object.keys(events).length);
  assert.equal(new Set(ids).size,ids.length);
  for(const id of ids){
@@ -51,8 +86,8 @@ test('All competition selectors resolve to official documents, with NEC samples 
   assert.equal(new URL(source).protocol,'https:');
   for(const [year,files] of Object.entries(years)){
    if(id==='NEC')assert.ok(['Adam Smith','David Ricardo'].includes(year));
-   else assert.match(year,/^20\d{2}$/);
-   assert.ok(Object.keys(files).some(k=>['QP','QP1','A','MCQ','Combined','OQ','Micro'].includes(k)),id+year);
+   else assert.match(year,/^(19|20)\d{2}$/);
+   assert.ok(Object.keys(files).some(k=>['QP','QP1','A','MCQ','Combined','OQ','Micro','I','PaperA','SA','Jan'].includes(k)),id+year);
    for(const url of Object.values(files)){
     assert.equal(new URL(url).protocol,'https:');
     assert.doesNotMatch(url,/["<>\s]/);

@@ -41,18 +41,21 @@ function action(file,type,base){
  const label=qp?'QP <span>试卷</span>':'MS <span>答案</span>';
  if(base)return '<div class="file">'+external(base+file,label,'download '+type,file)+'</div>';
  const url=defaultPdf+file;
+ const alternate=alternatePdf(file);
+ if(alternate)return '<div class="file">'+external(alternate,label,'download '+type,file)+
+  external(url,english?'Backup':'备用','preview','PapaCambridge · '+file)+'</div>';
  return '<div class="file">'+external(host+'download_file.php?files='+encodeURIComponent(url),label,'download '+type,file)+external(url,'PDF','preview','Preview · 预览 '+file)+'</div>';
 }
 function section({year,season,files,numbers,slug,base,archive}){
  const prefix=base||defaultPdf;
  const links=[['gt','GT <span>分数线</span>'],['er','ER <span>考官报告</span>'],['ms','MS <span>合并答案</span>']]
-  .map(([k,label])=>files[k]?external(prefix+files[k],label):'').join('');
+  .map(([k,label])=>files[k]?external(alternatePdf(files[k])||prefix+files[k],label):'').join('');
  const source=external(archive||host+'papers/caie/'+slug,(base?'Qualified Quest':'Source')+' <span>来源目录</span>');
  return '<section><div class="heading"><h2>'+year+' · '+series[season]+'</h2><div class="links">'+links+source+'</div></div>'+
   numbers.map(n=>{
    const insert=files['in'+n];
    return '<div class="row"><div class="ident"><strong class="num">'+code+' / '+n+'</strong>'+
-    (insert?external(prefix+insert,'Insert <span>附页</span>'):'')+'</div><div class="actions">'+
+    (insert?external(alternatePdf(insert)||prefix+insert,'Insert <span>附页</span>'):'')+'</div><div class="actions">'+
     action(files['qp'+n],'qp',base)+action(files['ms'+n]||files.ms,'ms',base)+'</div></div>';
   }).join('')+'</section>';
 }

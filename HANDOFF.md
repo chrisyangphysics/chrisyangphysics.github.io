@@ -204,3 +204,10 @@ python3 -m http.server 8000 --bind 127.0.0.1
 - IB 目录 `task/ib-papers` 的 `9aee476` 与本次记录一起按日常流程发布到 `main`。[试卷页](https://chrisyangphysics.github.io/ib-papers.html) 在下载区、学科页及站内搜索有入口。只列官网已核实链接，2025 年 5 月考季以外的卷、数学 AA HL 第三卷评分标准待核实。部分浏览器会要求通过 IBO 的访问验证。
 - 85 项程序测试通过。Chrome 检查了双语、深色模式、筛选与分享地址、同年真题、日历文件导出和手机布局。小程序本地原型已同步编译，未真机验证或发布。最终发布状态以 [Pages 记录](https://github.com/chrisyangphysics/chrisyangphysics.github.io/deployments/github-pages) 为准。
 - [IB 目录部署](https://github.com/chrisyangphysics/chrisyangphysics.github.io/actions/runs/52420027007) 已成功，线上核对了 12 组课程与级别、68 个文件入口、搜索、CIE 分卷和竞赛导航。竞赛日历后续补充按赛区导出开考、截止时刻的功能。加拿大 CCC 公告在 12 月使用 EDT / HAE，按公告偏移量保留。只有开考时间的场次不填结束时间。86 项程序测试和竞赛页 364 组布局检查通过。
+
+## 2026-12-29 数学竞赛与 CIE 试卷来源
+
+- [数学竞赛](https://chrisyangphysics.github.io/competitions.html?event=AMC10) 增加 AMC 8 / 10 / 12、AIME、JMC、IMC、SMC、BMO 1 / 2 的赛历、分数线和试卷入口。数学目录共收录 814 个 PDF 链接，按考试实际发生年份分类，保留 2021 年 AMC 两季和 AIME 的两种报名渠道。奖项、晋级线、指数与按成绩表统计的最低获奖分按来源分别标注。
+- 美国数学资料来自 [LIVE](https://live.poshenloh.com/past-contests)，英国数学资料来自 UKMT 与 BMOS。维护 math-archives.js、math-marks.js 时请逐份核实新卷和答案，单独核对考季、奖项规则与年份。
+- cie-sources.js 按具体文件选用已核验的替代来源，原有来源仍可访问。第一批含 2,548 个链接，主要覆盖 2026 年及 2002–2012 年的旧卷。没有修改或重新托管 PDF，未核实的文件保留原路径。
+- 首批在本地通过 89 项程序测试，Chrome 核对了 780 次页面布局、数学竞赛检索与日历，以及全部 2,548 个替代地址。任务分支 task/physics-papers。小程序暂缓。

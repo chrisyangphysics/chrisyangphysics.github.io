@@ -2,17 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-const {guide,grades,time,events}=runInNewContext(
- ['paper-catalog','competition-data','contest-archives','competition-guide','competition-marks','competition-time']
+const {guide,grades,time,events,legends}=runInNewContext(
+ ['paper-catalog','competition-data','contest-archives','math-archives','competition-guide','math-marks','competition-marks','competition-time']
  .map(n=>readFileSync(new URL('../'+n+'.js',import.meta.url),'utf8')).join('\n')+
- '\n({guide:competitionGuide,grades:competitionMarks.resolve({...competitions,...contestArchives}),time:competitionTime,events:paperCatalog.flatMap(s=>s.events.map(e=>e[0]))})');
+ '\n({guide:competitionGuide,grades:competitionMarks.resolve({...competitions,...contestArchives,...mathArchives}),time:competitionTime,events:contestCatalog.flatMap(s=>s.events.map(e=>e[0])),legends:competitionMarks.legends})');
 const when=d=>time.agenda(guide,new Date(d));
 const item=(d,id,region='cn')=>when(d).find(r=>r.id===id&&r.region===region);
 test('Competition dates resolve to a catalogue entry, area, valid date and public source',()=>{
  const keys=new Set();
  for(const row of guide.schedule){
   assert.ok(events.includes(row.id)&&guide.regions[row.region]);
-  const key=[row.id,row.start,row.region].join('/');
+  const key=[row.id,row.start,row.region,row.channel].join('/');
   assert(!keys.has(key),key);keys.add(key);
   assert.equal(new URL(row.source).protocol,'https:');
   for(const date of [row.open,row.close,row.start,row.end].filter(Boolean))assert.equal(time.shift(date,0),date);
@@ -93,6 +93,7 @@ test('Timed deadlines and exam starts preserve announced offsets and local dayli
 test('Score rows have real linked sources, unique years and coherent series',()=>{
  assert.deepEqual(new Set(grades.map(g=>g.id)),new Set(events));
  for(const group of grades){
+  for(const k of group.columns)assert.ok(legends[k]?.length===2,group.id+' '+k);
   const years=group.rows.map(r=>r.year);
   assert.equal(new Set(years).size,years.length);
   assert.deepEqual(years,years.slice().sort((a,b)=>a-b));
@@ -113,4 +114,15 @@ test('Score rows have real linked sources, unique years and coherent series',()=
  assert.equal(mark('IPC','online',2026)[0],22);
  assert.equal(mark('BBO','global',2024)[0],58.96);
  assert.equal(mark('IEO','individual',2025)[0],151.137);
+ assert.equal(mark('AMC10','springA',2021)[0],103.5);
+ assert.notEqual(mark('AMC10','springA',2021)[0],mark('AMC10','a',2021)[0]);
+});
+test('AIME calendar files remain separate for the two registration channels',()=>{
+ const now=new Date('2026-12-01T00:00Z');
+ const rows=when(now).filter(r=>r.id==='AIME'&&r.region==='cn');
+ assert.equal(rows.length,2);
+ const ids=rows.flatMap(row=>time.calendar(row,row.id,{close:'close',open:'open',exam:'exam'},now)
+  .match(/^UID:.+$/gm));
+ assert.equal(new Set(ids).size,ids.length);
+ assert.ok(ids.length>=2);
 });

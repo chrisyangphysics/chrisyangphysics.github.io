@@ -99,7 +99,7 @@ const competitionTime=(()=>{
   const escape=s=>s.replace(/[\\,;]/g,'\\$&').replace(/\r?\n/g,'\\n');
   const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Chris Utopia//Competitions//EN','CALSCALE:GREGORIAN'];
   function entry(key,first,last,label){
-   const uid=[row.id,row.region,row.start,key].join('-')+'@chrisyangphysics.github.io';
+   const uid=[row.id,row.region,row.channel,row.start,key].filter(Boolean).join('-')+'@chrisyangphysics.github.io';
    lines.push('BEGIN:VEVENT','UID:'+uid,'DTSTAMP:'+stamp(now),'SUMMARY:'+escape(title+' · '+label),'URL:'+row.source);
    const time=key==='exam'?row.time:key==='close'?row.cutTime:null;
    const [start,end]=(time||'').split('–');

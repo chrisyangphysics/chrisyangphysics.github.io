@@ -7,6 +7,10 @@ const competitionGuide=(()=>{
  const sources={
   cnPhysics:cn+'bpho/',cnBowl:cn+'physicsbowl/',cnChallenge:cn+'ipcspc/',cnMCQ:cn+'en/ipcspc-en/',
   cnBBO:cn+'bbo/',cniBO:cn+'ibo/',cnChem:cn+'ukcho/',cnCCC:cn+'ccc/',cnC3:cn+'c3l6/',
+  cnAMC:'https://amcclub.org.cn/ssbm/',cnAMC8:cn+'amc8/',cnAIME:'https://contest.hanlin.com/competitions/aime/',
+  cnJMC:cn+'jmc/',cnIMC:cn+'imc/',cnSMC:cn+'smc/',cnBMO:cn+'bmo/',
+  amc:'https://maa.org/student-programs/amc/',aime:'https://maa.org/maa-invitational-competitions/',
+  ukmt:'https://ukmt.org.uk/competition-calendar',
   cnEO:'https://ieo.seedasdan.com/programs/',cnNEC:'https://nec.org.cn/hwsq',
   bpho:uk+'Competitions/',ipc:uk+'bpho/IPC.html',spc:uk+'bpho/as-challenge.html',
   bbo:bc+'british-biology-olympiad/',ibo:bc+'intermediate-biology-olympiad/',
@@ -43,7 +47,31 @@ const competitionGuide=(()=>{
  add('C3CN','cn','cnC3','2026-12-05',{close:'2026-11-30',time:'14:00–15:30'});
  // IOA's Economics Olympiad uses the IEO name locally. It is distinct from the Tokyo IEO.
  add('EO','cn','cnEO','2026-11-26',{time:'17:00–18:20',label:['High school qualifier','高中初选']});
+ add('AMC8','cn','cnAMC8','2027-01-22',{time:'17:00–17:40',close:'2027-01-12'});
+ add('AMC8','us','amc','2027-01-21',{end:'2027-01-27',close:'2027-01-05',rule:['Regular school registration','学校常规报名']});
+ for(const id of ['AMC10','AMC12']){
+  for(const [letter,usDate,cnDate,close] of [['A','2026-11-05','2026-11-06','2026-10-26'],['B','2026-11-13','2026-11-14','2026-11-03']]){
+   const view={label:['Paper '+letter,letter+' 卷'],group:letter.toLowerCase()};
+   add(id,'cn','cnAMC',cnDate,{...view,close,time:'17:00–18:15',secondary:true});
+   add(id,'us','amc',usDate,{...view,close:'2026-10-15',rule:['Regular school registration','学校常规报名']});
+  }
+ }
+ // The two providers have different deadlines and exam end times on the same day.
+ add('AIME','cn','cnAIME','2027-02-07',{channel:'amc',label:['AMC-China','AMC-China'],time:'13:00–16:00',close:'2027-01-10',cutTime:'24:00',qualify:true,secondary:true});
+ add('AIME','cn','cnAIME','2027-02-07',{channel:'aseeder',label:['ASEEDER','阿思丹'],time:'13:00–16:10',close:'2027-01-26',qualify:true,secondary:true});
+ add('AIME','us','aime','2027-02-05',{end:'2027-02-06',qualify:true});
+ add('JMC','cn','cnJMC','2026-04-30',{time:'17:00–18:00',close:'2026-04-21'});
+ add('IMC','cn','cnIMC','2027-01-28',{time:'17:00–18:00',close:'2027-01-18'});
+ add('SMC','cn','cnSMC','2026-10-08',{time:'17:00–18:30',close:'2026-09-28'});
+ add('BMO1','cn','cnBMO','2026-11-19',{time:'17:00–20:30',close:'2026-11-09'});
+ add('BMO2','cn','cnBMO','2027-01-21',{time:'17:00–20:30',close:'2027-01-11',qualify:true});
+ add('JMC','gb','ukmt','2027-05-05');
+ add('IMC','gb','ukmt','2027-01-27');
+ add('SMC','gb','ukmt','2026-10-07');
+ add('BMO1','gb','ukmt','2026-11-18');
+ add('BMO2','gb','ukmt','2027-01-30',{qualify:true});
  const partial=[
+  {id:'JMC',region:'cn',month:'2027-05',label:['China','中国区'],source:sources.cnJMC},
   {id:'EO',region:'cn',month:'2027-01',label:['Asia round','亚洲轮'],source:sources.cnEO},
   {id:'EO',region:'intl',month:'2027-08',label:['International final','全球总决战'],source:sources.cnEO}
  ];

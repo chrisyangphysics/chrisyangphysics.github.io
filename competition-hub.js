@@ -22,7 +22,7 @@
  const {agenda,local,shift,milestones,monthsFor,periodMatch}=competitionTime;
  const {legends,resolve}=competitionMarks;
  const grades=resolve(archives);
- const events=paperCatalog.flatMap(s=>s.events.map(([id,name,en,zh])=>({id,name:id==='NEC'?'NEC':name,en,zh,subject:s})));
+ const events=contestCatalog.flatMap(s=>s.events.map(([id,name,en,zh])=>({id,name:id==='NEC'?'NEC':name,en,zh,subject:s})));
  const event=id=>events.find(e=>e.id===id);
  const short=id=>id==='Bowl'&&!english?'PhysicsBowl 物理碗':event(id).name;
  const full=id=>english?event(id).en:event(id).zh;
@@ -39,7 +39,7 @@
  const state={};
  const paperLink=(id,y)=>contestUrl(event(id).subject,id)+(y?'&year='+y:'');
  const page=(view,id,group)=>'?view='+view+(id?'&event='+id:'')+(group?'&group='+group:'');
- const external=(url,label)=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+'</a>';
+ const external=(url,label,title='')=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer"'+(title?' title="'+title+'" aria-label="'+label+' · '+title+'"':'')+'>'+label+'</a>';
  const byMonth=(date,fmt={month:'short',day:'numeric'})=>new Date(date+'T12:00:00Z').toLocaleDateString(english?'en-GB':'zh-CN',{...fmt,timeZone:'UTC'});
  const dateText=d=>byMonth(d,{year:'numeric',month:'short',day:'numeric'});
  const monthText=m=>byMonth(m+'-01',{year:'numeric',month:'long'});
@@ -50,7 +50,7 @@
  function restore(){
   const q=new URLSearchParams(location.search);
   state.id=event(q.get('event'))?.id||'';
-  state.subject=paperCatalog.find(s=>s.key===q.get('subject'))?.key||'';
+  state.subject=contestCatalog.find(s=>s.key===q.get('subject'))?.key||'';
   if(state.id&&state.subject&&event(state.id).subject.key!==state.subject)state.subject='';
   state.group=q.get('group')||'';
   state.award=q.get('award')||'';
@@ -80,8 +80,8 @@
   for(const {id} of choices)picker.add(new Option(short(id),id));
   picker.value=state.id;
   region.value=state.region;
-  $('disciplines').innerHTML=[{key:'',en:'All',zh:'全部'},...paperCatalog].map(s=>
-   '<button data-focus="sub-'+s.key+'" data-subject="'+s.key+'" aria-pressed="'+(state.subject===s.key)+'">'+tr(s.en,s.zh)+'</button>').join('');
+  $('disciplines').innerHTML=[{key:'',en:'All',zh:'全部'},...contestCatalog].map(s=>
+   '<button data-focus="sub-'+s.key+'" data-subject="'+s.key+'" aria-pressed="'+(state.subject===s.key)+'">'+tr(s.key==='mathematics'?'Maths':s.en,s.zh)+'</button>').join('');
   const id=state.id;
   const first=id||choices[0].id;
   $('papersLink').href=paperLink(first);
@@ -236,14 +236,16 @@
    return '<button class="stat s'+i+'" data-focus="award-'+k+'" data-award="'+k+'" aria-pressed="'+(selected===k)+'"><small>'+lang(legends[k])+'</small>'+
     '<strong>'+show(v)+'</strong>'+(change==null?'':'<small class="delta">'+(change>0?'+':'')+change+(percent?tr(' pp',' 个百分点'):'')+'</small>')+'</button>';
   }).join('');
+  const yearLabel=y=>group.fall2021&&y===2021?tr('2021 Fall','2021 秋'):y;
   const table=reversed.map(r=>{
    const label=r.ref.secondary?tr('Secondary','第三方'):r.ref.name;
-   return '<tr'+(latest===r?' class="chosen"':'')+'><th scope="row">'+r.year+'</th>'+r.values.map((v,i)=>'<td class="s'+i+(selected===columns[i]?' selected':'')+'">'+show(v)+'</td>').join('')+
-    '<td class="meta">'+external(r.href,label)+(r.hasPaper?'<a href="'+paperLink(id,r.year)+'">'+tr('Paper','真题')+'</a>':'')+'</td></tr>';
+   return '<tr'+(latest===r?' class="chosen"':'')+'><th scope="row">'+yearLabel(r.year)+'</th>'+r.values.map((v,i)=>'<td class="s'+i+(selected===columns[i]?' selected':'')+'">'+show(v)+'</td>').join('')+
+    '<td class="meta">'+external(r.href,label,r.ref.secondary?r.ref.name:'')+(r.hasPaper?'<a href="'+paperLink(id,r.year)+'">'+tr('Paper','真题')+'</a>':'')+'</td></tr>';
   }).join('');
-  const details=previous?tr('vs '+previous.year,'较 '+previous.year+' 年'):'';
-  const yearSelect=rows.length===1?latest.year:'<select id="markYear" data-focus="year" aria-label="'+tr('Year','年份')+'">'+reversed.map(r=>'<option'+(r===latest?' selected':'')+'>'+r.year+'</option>').join('')+'</select>';
-  content.innerHTML=caption+tabs+'<section class="trend"><div class="plotHead">'+yearSelect+'<b>'+(percent?tr('Score (%)','得分率'):tr('Points','分数'))+'</b>'+
+  const details=previous?tr('vs '+yearLabel(previous.year),'较 '+yearLabel(previous.year)+(group.fall2021&&previous.year===2021?'':' 年')):'';
+  const yearSelect=rows.length===1?latest.year:'<select id="markYear" data-focus="year" aria-label="'+tr('Year','年份')+'">'+reversed.map(r=>'<option value="'+r.year+'"'+(r===latest?' selected':'')+'>'+yearLabel(r.year)+'</option>').join('')+'</select>';
+  const unit=id==='AIME'?tr('US index','美国晋级指数'):percent?tr('Score (%)','得分率'):tr('Points','分数');
+  content.innerHTML=caption+tabs+'<section class="trend"><div class="plotHead">'+yearSelect+'<b>'+unit+'</b>'+
    (rows.length<2?'':'<small>'+details+'</small><button data-focus="all-series" data-award="" aria-pressed="'+!selected+'">'+tr('All','全部')+'</button>')+'</div>'+
    '<div class="stats">'+summary+'</div>'+chart(group,selected,latest.year)+'</section>'+
    '<div class="tableBox" style="--count:'+columns.length+'"><table aria-label="'+short(id)+' · '+lang(group.title)+'"><thead><tr><th scope="col">'+tr('Year','年份')+'</th>'+columns.map((k,i)=>'<th class="s'+i+'" scope="col">'+lang(legends[k])+'</th>').join('')+
@@ -267,7 +269,7 @@
    const title=[short(row.id),row.label&&lang(row.label),lang(regions[row.region])].filter(Boolean).join(' · ');
    const a=document.createElement('a');
    a.href=URL.createObjectURL(new Blob([competitionTime.calendar(row,title,register)],{type:'text/calendar;charset=utf-8'}));
-   a.download=row.id+'-'+row.region+'-'+row.start+'.ics';
+   a.download=[row.id,row.region,row.channel,row.start].filter(Boolean).join('-')+'.ics';
    document.body.append(a);a.click();a.remove();
    setTimeout(()=>URL.revokeObjectURL(a.href),30000);
   }

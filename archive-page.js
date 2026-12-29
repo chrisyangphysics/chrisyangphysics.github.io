@@ -9,7 +9,7 @@ try{
 const english=document.documentElement.classList.contains('en');
 const dual=(en,zh)=>en+(english?'':' · '+zh);
 const subjectPicker=byId('subject');
-for(const s of paperCatalog)subjectPicker.add(new Option(dual(s.en,s.zh),s.key));
+for(const s of (byId('archive')?contestCatalog:paperCatalog))subjectPicker.add(new Option(dual(s.en,s.zh),s.key));
 
 function showArchive(s,area){
  const contest=area==='competitions';
@@ -19,6 +19,7 @@ function showArchive(s,area){
  byId('heading').innerHTML=title+' <span>'+chinese+'</span>';
  subjectPicker.value=s.key;
  byId('back').href='index.html#'+s.key+'-files';
+ if(contest)return;
  const tabs=[
   ['ig',paperUrl(s,'ig'),'IGCSE <small>'+s.ig+'</small>'],
   ['as',paperUrl(s,'as'),'AS <small>'+s.al+'</small>'],

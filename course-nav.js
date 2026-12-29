@@ -40,6 +40,7 @@ function createCourseNav(){
  ];
  function panelBody(programme,i){
   const ib=programme==='ib',subject=!ib&&paperCatalog.find(s=>s.i===i);
+  const contests=!ib&&contestCatalog.find(s=>s.i===i);
   const stagesHTML=programmes[programme].map(s=>{
    const [key,title]=stages[s],target=path(i,s);
    const links=['files','videos'].map(kind=>{
@@ -56,8 +57,8 @@ function createCourseNav(){
   return '<div class="directory-title"><h2>'+models[i][0]+' '+cn(models[i][1])+'</h2>'+
    '<a href="'+path(i)+'">Overview '+cn('学科概览')+'</a></div>'+
    '<div class="level-grid">'+stagesHTML+'</div>'+
-   '<div class="common-links">'+(subject?
-    '<a href="'+contestUrl(subject)+'">Competitions '+cn('竞赛')+'</a>':'')+
+   '<div class="common-links">'+(contests?
+    '<a href="'+contestUrl(contests)+'">Competitions '+cn('竞赛')+'</a>':'')+
    '<a href="#labs-'+keys[i]+'">'+graphic(groups.labs[2])+models[i][0]+' labs '+cn(models[i][1]+'实验室')+'</a></div>'
  }
  function overview(i,s){
