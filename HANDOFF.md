@@ -196,3 +196,10 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 - 负责人已确认将实验室版本 `ff6a83a` 发布到正式站。基于 `a733fef`，本次包含物理目录、交直流电路与 CRO、光路、IG 与测量实验，以及实验和课程练习分开显示。此前各阶段的未发布说明仅代表当时的状态。
 - 发布前 35 项程序测试通过。以 [Pages 部署记录](https://github.com/chrisyangphysics/chrisyangphysics.github.io/deployments/github-pages) 和[正式站物理目录](https://chrisyangphysics.github.io/index.html#labs-physics)核实部署结果。
+
+## 2026-12-29 · 竞赛中心与 IB 试卷
+
+- 竞赛中心 `task/competition-hub` 的 `3ac6c31` 已发布。[部署记录](https://github.com/chrisyangphysics/chrisyangphysics.github.io/actions/runs/52418007982) 和正式站已核对。首页、下载区、全站搜索均可进入，旧赛事试卷链接保持有效。
+- [日历](https://chrisyangphysics.github.io/competitions.html) 与[分数线](https://chrisyangphysics.github.io/competitions.html?view=marks) 涵盖 4 科 17 项，含轮次。分数线、排名数据和赛历为人工核实的快照，地区与来源保留在 `competition-guide.js`、`competition-marks.js` 中。请根据主办方新公告更新。
+- IB 目录 `task/ib-papers` 的 `9aee476` 与本次记录一起按日常流程发布到 `main`。[试卷页](https://chrisyangphysics.github.io/ib-papers.html) 在下载区、学科页及站内搜索有入口。只列官网已核实链接，2025 年 5 月考季以外的卷、数学 AA HL 第三卷评分标准待核实。部分浏览器会要求通过 IBO 的访问验证。
+- 85 项程序测试通过。Chrome 检查了双语、深色模式、筛选与分享地址、同年真题、日历文件导出和手机布局。小程序本地原型已同步编译，未真机验证或发布。最终发布状态以 [Pages 记录](https://github.com/chrisyangphysics/chrisyangphysics.github.io/deployments/github-pages) 为准。
