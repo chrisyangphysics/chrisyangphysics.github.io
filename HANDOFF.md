@@ -211,3 +211,9 @@ python3 -m http.server 8000 --bind 127.0.0.1
 - 美国数学资料来自 [LIVE](https://live.poshenloh.com/past-contests)，英国数学资料来自 UKMT 与 BMOS。维护 math-archives.js、math-marks.js 时请逐份核实新卷和答案，单独核对考季、奖项规则与年份。
 - cie-sources.js 按具体文件选用已核验的替代来源，原有来源仍可访问。第一批含 2,548 个链接，主要覆盖 2026 年及 2002–2012 年的旧卷。没有修改或重新托管 PDF，未核实的文件保留原路径。
 - 首批在本地通过 89 项程序测试，Chrome 核对了 780 次页面布局、数学竞赛检索与日历，以及全部 2,548 个替代地址。任务分支 task/physics-papers。小程序暂缓。
+
+## 2026-12-29 中国大陆考区 A Level 分数线
+
+- 数学竞赛及 CIE 替代来源提交 e3191ce 已通过 [Pages 部署](https://github.com/chrisyangphysics/chrisyangphysics.github.io/actions/runs/52480138100)，手机端线上复核 AMC 10 春秋卷、分数线、赛历与 9702 的主备地址。
+- [分数线页](https://chrisyangphysics.github.io/grade-boundaries.html) 按考试局、学科、考季和等级分享筛选状态，绘图与表格共用 grade-data.js 中的 130 份来源、2,154 行数据。CIE 2025 年 6 月起按大陆专用卷号，旧考季按当时对应的卷号组合。A2 合分包含带入的 AS，末位代码不能作试卷下载。2025 年 11 月 9700 含 37 的全考组合原表未列，保留缺口。Edexcel 和 OxfordAQA 按单元原始分显示，a* 或 A* 为换算点。
+- 更新 grade-data.js 时加对应原表，核实封面、科目、考季、组合和满分。执行 node tools/grade-links.mjs 重新生成存在真题的组合，再执行 node --test tools/grade-boundaries.test.mjs。本次本地通过 93 项测试及中英文、深浅色 156 次布局检查。

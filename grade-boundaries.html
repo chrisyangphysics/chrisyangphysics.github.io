@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>中国考区 A Level 分数线 · Chris’s Utopia</title>
+<meta name="description" content="查看中国大陆考区 CIE、Edexcel 与 OxfordAQA 的 A Level 历年分数线，按科目、考季、试卷组合和等级比较。">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="brand.css">
+<link rel="stylesheet" href="papers.css?v=3">
+<link rel="stylesheet" href="grade-boundaries.css?v=1">
+<script defer src="grade-data.js?v=1"></script>
+<script defer src="grade-trends.js?v=1"></script>
+<script defer src="grade-links.js?v=1"></script>
+<script defer src="grade-boundaries.js?v=1"></script>
+</head>
+<body class="boundaries">
+<header>
+ <a class="utopia-home" href="index.html"><img src="utopia.svg" alt="Chris’s Utopia"></a>
+ <a id="back" href="index.html#downloads">Downloads <span>资料下载</span></a>
+</header>
+<p id="loading" role="status">Loading… <span>加载中</span></p>
+<main hidden>
+ <div class="mast">
+  <div><div id="region" class="kicker"></div><h1 id="title"></h1></div>
+  <label class="subject"><b id="subject-label"></b><select id="subject"></select></label>
+ </div>
+ <nav class="courses" id="boards" aria-label="考试局"></nav>
+ <form id="options">
+  <label id="kind-filter"><b id="kind-label"></b><select id="kind"></select></label>
+  <label id="route-filter"><b id="route-label"></b><select id="route"></select></label>
+  <label><b id="season-label"></b><select id="season"></select></label>
+ </form>
+ <section class="plot" aria-labelledby="plot-title">
+  <div class="plot-actions">
+   <div id="grades" role="group"></div>
+   <div id="scale" role="group"></div>
+  </div>
+  <div class="reading" aria-live="polite">
+   <div><h2 id="plot-title"></h2><div class="score"><strong id="point"></strong><small id="maximum"></small><b id="change"></b></div></div>
+   <div class="context"><b id="combination"></b><small id="variant"></small></div>
+  </div>
+  <div id="chart"></div>
+  <div class="plot-links">
+   <small id="scope"></small>
+   <div class="links"><a id="active-paper"></a><a id="active-source" target="_blank" rel="noopener noreferrer"></a></div>
+  </div>
+ </section>
+ <div class="table-title"><h2 id="history"></h2><small id="range"></small></div>
+ <section class="table-panel">
+  <table aria-labelledby="history"><thead></thead><tbody></tbody></table>
+ </section>
+</main>
+</body>
+</html>

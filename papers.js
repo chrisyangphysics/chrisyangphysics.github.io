@@ -8,6 +8,7 @@ const archive=Object.entries({...sessions,...cieSessions}).map(([key,row])=>{
 }).sort((a,b)=>b.year-a.year||b.season.localeCompare(a.season));
 const [year,season,paper,query]=['year','series','paper','query'].map(byId);
 const subjectFor=value=>paperCatalog.find(s=>s.ig===value||s.al===value);
+const fromTrend=/^(al|as|cf|paper)-[a-z0-9]+$/.test(params.get('route'))?params.get('route'):'';
 let code,subject,limit,stage;
 
 function choose(value,filter=''){
@@ -64,6 +65,7 @@ function matchesPaper(n,r,q){
  if(stage&&stage!=='ig'&&!subject[stage].includes(n[0]))return false;
  if(p&&!n.startsWith(p))return false;
  if(/^\d{1,2}$/.test(q))return n.startsWith(q);
+ if(/^\d{2}(?:,\d{2}){1,5}$/.test(q))return q.split(',').includes(n);
  return [r.year,r.files['qp'+n],r.files['ms'+n],r.files['in'+n],code+'/'+n].some(v=>v?.toLowerCase().includes(q));
 }
 function render(reset=true){
@@ -71,6 +73,27 @@ function render(reset=true){
  byId('back').href='index.html#'+subject.key+(stage?'-'+stage:'')+'-files';
  const q=query.value.trim().toLowerCase().replace(/\.pdf$/,'').replace(/^(?:p|paper)\s*(?=\d)/,'').replace(/\s*\/\s*/g,'/');
  const matches=[];
+ const trend=byId('boundaries');
+ trend.hidden=stage==='ig';
+ if(!trend.hidden){
+  const target=new URLSearchParams({board:'cie',subject:subject.key});
+  if(stage==='as'||stage==='a2')target.set('stage',stage==='as'?'as':'cf');
+  if(season.value==='s'||season.value==='w'){
+   const month=season.value==='s'?6:11;
+   target.set('season',month);
+   if(year.value)target.set('date',Number(year.value)*100+month);
+  }
+  if(/^\d{1,2}$/.test(q)||paper.value){
+   const num=q.match(/^\d{1,2}$/)?.[0]||paper.value;
+   const lab=num[0]==='3'&&['9700','9701','9702'].includes(code);
+   target.set('route','paper-'+(lab?'3'+(num[1]&&+num[1]%2===0?'2':'1'):num[0]));
+  }
+  if(fromTrend&&params.get('code')===code&&q===(params.get('components')||params.get('variant'))){
+   target.set('route',fromTrend);
+  }
+  trend.textContent=english?'A Level grade boundaries · Mainland China':'中国考区 A Level 分数线趋势';
+  trend.href='grade-boundaries.html?'+target;
+ }
  for(const r of archive){
   if(r.code!==code||year.value&&year.value!==r.year||season.value&&season.value!==r.season)continue;
   const numbers=r.numbers.filter(n=>matchesPaper(n,r,q));
@@ -84,6 +107,8 @@ function render(reset=true){
  if(stage==='as'||stage==='a2')state.paper=stage;
  for(const el of [year,season,paper])if(el.value)state[el.id]=el.value;
  if(/^\d{1,2}$/.test(q))state.variant=q;
+ if(/^\d{2}(?:,\d{2}){1,5}$/.test(q))state.components=q;
+ if(fromTrend&&q===(params.get('components')||params.get('variant')))state.route=fromTrend;
  saveFilters(state);
 }
 subjectPicker.onchange=()=>{
@@ -93,9 +118,10 @@ subjectPicker.onchange=()=>{
 choose(params.get('code'),params.get('paper')||'');
 for(const el of [year,season,paper]){
  if([...el.options].some(o=>o.value===params.get(el.id)))el.value=params.get(el.id);
- el.onchange=()=>render();
+ el.onchange=()=>{if(query.value.includes(','))query.value='';render()};
 }
 if(/^\d{1,2}$/.test(params.get('variant')))query.value=params.get('variant');
+if(/^\d{2}(?:,\d{2}){1,5}$/.test(params.get('components')))query.value=params.get('components');
 query.oninput=()=>{
  const match=query.value.trim().toLowerCase().match(/^(\d{4})(?:\s*\/\s*|_(?:[msw]\d{2}_(?:qp|ms|in)_)?)(\d{0,2})/);
  if(match&&subjectFor(match[1])){

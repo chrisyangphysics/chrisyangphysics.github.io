@@ -191,6 +191,12 @@ const pastPapers=paperCatalog.flatMap(s=>['ig','al'].map(level=>{
   keywords:'CIE Cambridge past papers 试卷 评分标准 答案 '+(ig?'IG':'A Level'),
   path:paperUrl(s,level)};
 }));
+const gradeSearch=contestCatalog.flatMap(s=>['CIE','Edexcel','OxfordAQA'].map(board=>({
+ i:s.i,type:'files',levels:['as','a2'],tag:board,
+ en:board+' '+s.en+' · Grade boundaries',zh:s.zh+'中国考区分数线趋势',
+ keywords:'alevel A Level 中国大陆 历年分数线 变化 等级 grade thresholds China '+(board==='CIE'?(s.al||'9709'):board==='Edexcel'?'爱德思 IAL':'牛津 AQA'),
+ path:'grade-boundaries.html?board='+board.toLowerCase()+'&subject='+s.key
+})));
 const ibSearch=ibCatalog.flatMap(s=>['sl','hl'].map(stage=>({
  i:s.i,type:'files',stage,tag:'IB '+stage.toUpperCase(),en:'IB '+s.en+' '+stage.toUpperCase(),zh:s.zh+'历年真题',
  keywords:'IBDP past papers 试卷 真题 答案 评分标准 markscheme 2025 M25 '+(s.specimen?'样卷 specimen ':'')+
@@ -260,7 +266,10 @@ function paperLinks(i,stage,jump=false){
  const active=panels.some(p=>p[0]===archiveView)?archiveView:panels[0][0];
  const tabs=panels.length>1?'<div role="group" aria-label="Paper type · 试卷类型">'+panels.map(([id,label])=>
   '<button type="button" aria-controls="'+id+'" aria-pressed="'+(id===active)+'">'+label+'</button>').join('')+'</div>':'';
- const bar=tabs||jump?'<div class="archive-bar">'+tabs+
+ const gradeLink=contestSubjects.length&&stage!=='ig'?'<a class="grade-link" href="grade-boundaries.html?board=cie'+
+  (i>=0?'&amp;subject='+contestSubjects[0].key:'')+(stage?'&amp;stage='+(stage==='as'?'as':'cf'):'')+'">'+
+  '<span class="only-en">A Level grade boundaries · Mainland China</span>'+cn('中国考区 A Level 分数线趋势')+'</a>':'';
+ const bar=tabs||jump||gradeLink?'<div class="archive-bar">'+tabs+gradeLink+
   (jump?'<button type="button" data-study-jump>Study files '+cn('学习资料')+'</button>':'')+'</div>':'';
  return '<section class="archive-panel'+(i<0?' all-archives':'')+'" aria-label="Exam papers · 查找试卷">'+
   bar+panels.map(([id,,html])=>'<div id="'+id+'"'+(id===active?'':' hidden')+'>'+html+'</div>').join('')+'</section>';
@@ -528,7 +537,7 @@ function indexResource(r){
  const codes=r.levels?.map(s=>(s==='ig'?'IGCSE ':'A Level ')+courseNav.stageName(r.i,s)).join(' ')||'';
  return {r,names,subject,text:names+subject+norm(kind[0]+kind[1]+(r.type==='labs'?'':r.tag)+r.keywords+codes+(labEntries.includes(r)?' labs 实验室 interactive 可视化':''))}
 }
-const indexItems=[...pastPapers,...ibSearch,...competitionSearch,...folderLinks,...records,...courseNav.searchItems()].map(indexResource);
+const indexItems=[...pastPapers,...ibSearch,...competitionSearch,...gradeSearch,...folderLinks,...records,...courseNav.searchItems()].map(indexResource);
 function find(value){
  const filename=value.trim().toLowerCase().match(/^(\d{4})_([msw])(\d{2})_(?:qp|ms|in)_(\d{1,2})(?:\.pdf)?$/);
  if(filename){

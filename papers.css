@@ -12,6 +12,8 @@ h1,h2{font:normal clamp(30px,4vw,46px)/1.2 Georgia,serif;margin:8px 0 0;letter-s
 h1 span{font:600 .55em system-ui;letter-spacing:.04em;white-space:nowrap}
 .courses{justify-content:start;gap:6px}
 .courses small{font:14px Consolas,monospace}
+#boundaries:not([hidden]){display:inline-flex;align-items:center;min-height:40px;font-size:14px;gap:6px;margin-top:8px}
+#boundaries:not([hidden])+form{margin-top:6px}
 .summary{margin-bottom:16px}
 button,input,select,.download{min-height:44px;border-radius:9px;font:inherit;border:1px solid var(--line);color:inherit;background:var(--paper);padding:8px 12px}
 button,select{cursor:pointer}
