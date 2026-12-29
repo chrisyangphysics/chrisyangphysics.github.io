@@ -162,7 +162,7 @@ header:has(.directory:not([hidden]))::after{content:"";position:fixed;inset:var(
 }
 
 
-/* The three destinations stay in sight on small screens. */
+/* The four destinations stay in sight on small screens. */
 #nav [data-area]{position:relative;height:100%;white-space:nowrap}
 #nav [data-area][aria-current]{color:var(--teal)}
 #nav [data-area][aria-current]:after{content:"";position:absolute;inset:auto 0 0;height:3px;border-radius:2px;background:var(--teal)}
@@ -203,3 +203,22 @@ header:has(.directory:not([hidden]))::after{content:"";position:fixed;inset:var(
  #nav [data-area],.programme>button{font-size:12px}
  #pathways::after{display:none}
 }
+#nav [data-area=competitions] :is(i,b){font:inherit}
+#nav [data-area=competitions] i{display:none}
+#lang{white-space:nowrap}
+.archive-options.hub-links{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:3px 0 13px}
+#contestRows .hub-links a{background:var(--pill);border-color:transparent}
+@media(max-width:1440px){#nav [data-area] .cn{display:none}}
+@media(min-width:1441px){header .wrap.row{--gap:19px}}
+@media(min-width:721px) and (max-width:970px){
+ header .wrap.row{--gap:10px;width:96%}
+ header .brand.utopia-home{width:clamp(142px,18vw,171px)}
+ header .tools,.programme>button{gap:2px}
+ #nav,.programme>button{font-size:13px}
+ header .tools .icon{width:32px}
+}
+@media(max-width:460px),(min-width:721px) and (max-width:840px){
+ #nav [data-area=competitions] b{display:none}
+ #nav [data-area=competitions] i{display:block}
+}
+@media(max-width:390px){header .wrap.row{grid-template-columns:29% 1fr auto;width:96%}}

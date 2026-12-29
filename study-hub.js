@@ -196,6 +196,15 @@ const competitionSearch=paperCatalog.flatMap(s=>s.events.map(([id,name,en,zh])=>
  keywords:'竞赛 真题 试卷 答案 competitions '+(id==='NEC'?'全美经济学挑战赛 样题':''),
  path:contestUrl(s,id)
 })));
+for(const s of paperCatalog){
+ for(const [id,name,en,zh] of s.events){
+  for(const [view,label,cnLabel,keywords] of [
+   ['calendar','Calendar','竞赛日历','报名 时间 截止 倒计时 日期 dates'],
+   ['marks','Cut-offs','历年分数线','奖项 金奖 银奖 趋势 cutoffs scores']
+  ])competitionSearch.push({i:s.i,type:'files',en:name+' · '+label,zh:cnLabel,tag:'Competitions',
+   keywords:en+' '+zh+' '+keywords,path:'competitions.html?view='+view+'&event='+id+(view==='calendar'?'&region=all':'')});
+ }
+}
 function hasPapers(i,stage){
  return (i===-1||paperCatalog.some(s=>s.i===i))&&(!stage||['ig','as','a2'].includes(stage));
 }
@@ -221,7 +230,9 @@ function paperLinks(i,stage,jump=false){
   '<button type="button" aria-controls="examRows" aria-pressed="'+!contestView+'">CIE '+cn('历年真题')+'<span class="only-en"> papers</span></button>'+
   '<button type="button" aria-controls="contestRows" aria-pressed="'+contestView+'">Competitions '+cn('竞赛试卷')+'</button></div>'+
   (jump?'<button type="button" data-study-jump>Study files '+cn('学习资料')+'</button>':'')+'</div>'+
-  '<div id="examRows"'+(contestView?' hidden':'')+'>'+rows(false)+'</div><div id="contestRows"'+(contestView?'':' hidden')+'>'+rows(true)+'</div></section>';
+  '<div id="examRows"'+(contestView?' hidden':'')+'>'+rows(false)+'</div><div id="contestRows"'+(contestView?'':' hidden')+'>'+
+  '<div class="archive-options hub-links"><a href="competitions.html?view=calendar'+(i<0?'':'&subject='+subjects[0].key)+'">Calendar '+cn('竞赛日历')+'</a>'+
+  '<a href="competitions.html?view=marks'+(i<0?'':'&subject='+subjects[0].key)+'">Cut-offs '+cn('历年分数线')+'</a></div>'+rows(true)+'</div></section>';
 }
 $('resources').addEventListener('click',e=>{
  const tab=e.target.closest('.archive-bar [aria-controls]');

@@ -27,6 +27,8 @@ function select(id,y){
  subject=paperCatalog.find(s=>s.events.some(e=>e[0]===id))||paperCatalog[0];
  const [key,,title,zh]=subject.events.find(e=>e[0]===id)||subject.events[0];
  eventId=key;
+ byId('calLink').href='?view=calendar&event='+key+'&region=all';
+ byId('marksLink').href='?view=marks&event='+key;
  const data=archives[eventId];
  showArchive(subject,'competitions');
  byId('events').innerHTML=subject.events.map(([k,name])=>'<button data-event="'+k+'" aria-pressed="'+(k===key)+'">'+name+(k==='Bowl'?' <span>物理碗</span>':'')+'</button>').join('');
@@ -47,5 +49,9 @@ byId('events').onclick=e=>{
  const button=e.target.closest('button');
  if(button){select(button.dataset.event);byId('events').querySelector('[aria-pressed="true"]').focus({preventScroll:true})}
 };
-select(params.get('event'),params.get('year'));
-archiveReady();
+if(params.get('view')==='papers'||(!params.has('view')&&(params.has('event')||params.has('year')))){
+ byId('archive').hidden=false;
+ byId('papersLink').setAttribute('aria-current','page');
+ select(params.get('event'),params.get('year'));
+ archiveReady();
+}

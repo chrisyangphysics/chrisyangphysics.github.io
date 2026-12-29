@@ -1,0 +1,92 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+const {guide,grades,time,events}=runInNewContext(
+ ['paper-catalog','competition-data','contest-archives','competition-guide','competition-marks','competition-time']
+ .map(n=>readFileSync(new URL('../'+n+'.js',import.meta.url),'utf8')).join('\n')+
+ '\n({guide:competitionGuide,grades:competitionMarks.resolve({...competitions,...contestArchives}),time:competitionTime,events:paperCatalog.flatMap(s=>s.events.map(e=>e[0]))})');
+const when=d=>time.agenda(guide,new Date(d));
+const item=(d,id,region='cn')=>when(d).find(r=>r.id===id&&r.region===region);
+test('Competition dates resolve to a catalogue entry, area, valid date and public source',()=>{
+ const keys=new Set();
+ for(const row of guide.schedule){
+  assert.ok(events.includes(row.id)&&guide.regions[row.region]);
+  const key=[row.id,row.start,row.region].join('/');
+  assert(!keys.has(key),key);keys.add(key);
+  assert.equal(new URL(row.source).protocol,'https:');
+  for(const date of [row.open,row.close,row.start,row.end].filter(Boolean))assert.equal(time.shift(date,0),date);
+  assert(row.start<=row.end);
+  if(row.close)assert(row.close<=row.end);
+  if(row.open&&row.close)assert(row.open<row.close);
+  if(row.group)assert(grades.some(g=>g.id===row.id&&g.key===row.group));
+ }
+ assert.deepEqual(new Set(guide.schedule.map(r=>r.id)),new Set(events));
+ for(const row of guide.partial){
+  assert.match(row.month,/^20\d\d-(0[1-9]|1[012])$/);
+  assert.equal(row.start,undefined);
+ }
+});
+test('China countdown uses Beijing midnight and local exam times; UK dates remain independent',()=>{
+ const b=d=>item(d,'BBO');
+ assert.equal(b('2026-12-28T17:30Z').days,7);
+ assert.equal(b('2027-01-04T15:59Z').days,1);
+ assert.equal(b('2027-01-04T16:00Z').days,0);
+ assert.equal(b('2027-01-05T16:00Z').kind,'exam');
+ assert.equal(b('2027-01-16T01:59Z').kind,'exam');
+ assert.equal(b('2027-01-16T02:00Z').kind,'active');
+ assert.equal(b('2027-01-16T03:30Z').kind,'past');
+ assert.equal(item('2027-01-16T03:30Z','BBO','gb').kind,'active');
+ assert.equal(item('2027-01-16T03:30Z','iBO','gb').kind,'open');
+ assert.equal(item('2027-01-22T11:30Z','UKChO','gb').kind,'past');
+ assert.equal(item('2027-01-22T10:30Z','UKChO').kind,'active');
+ assert.equal(item('2026-12-29T17:01Z','CCC','ca').closed,true);
+ assert.equal(time.diff('2027-03-29','2027-03-27'),2);
+ assert.ok(when('2029-01-01').every(r=>r.ended));
+});
+test('Filters include deadlines in a different month, overlapping windows and month-only dates',()=>{
+ const test=when('2026-12-29T02:00Z');
+ const nec=test.find(r=>r.id==='NEC'&&r.region==='us'&&r.start==='2027-01-02');
+ assert(time.monthsFor([nec],[]).includes('2027-02'));
+ assert(time.periodMatch(nec,'2027-02'));
+ assert(time.periodMatch(nec,'2027-03-15'));
+ assert(!time.periodMatch(nec,'2027-03-16'));
+ assert(time.periodMatch(nec,'2026-11-02'));
+ assert(time.monthsFor([],guide.partial).includes('2027-08'));
+ assert.equal(test.find(r=>r.id==='BBO'&&r.region==='cn').examDays,18);
+});
+test('iCalendar includes only remaining deadlines, UTC exam times, exclusive end dates and UTF-8-safe folding',()=>{
+ const now=new Date('2026-12-29T12:00Z');
+ const ics=r=>time.calendar(r,'竞赛日历'.repeat(15)+', A;B',{close:'截止',open:'开放',exam:'考试'},now);
+ const bio=ics(item(now,'BBO'));
+ assert.match(bio,/DTSTART;VALUE=DATE:20270105\r\nDTEND;VALUE=DATE:20270106/);
+ assert.match(bio,/DTSTART:20270116T020000Z\r\nDTEND:20270116T033000Z/);
+ assert(bio.split('\r\n').every(s=>Buffer.byteLength(s)<=75));
+ assert(bio.includes('\\, A\\;B'));
+ assert.equal(ics(item('2027-01-06','BBO')).match(/BEGIN:VEVENT/g).length,1);
+ assert.match(ics(item(now,'IEO','jp')),/DTEND;VALUE=DATE:20270815/);
+});
+test('Score rows have real linked sources, unique years and coherent series',()=>{
+ assert.deepEqual(new Set(grades.map(g=>g.id)),new Set(events));
+ for(const group of grades){
+  const years=group.rows.map(r=>r.year);
+  assert.equal(new Set(years).size,years.length);
+  assert.deepEqual(years,years.slice().sort((a,b)=>a-b));
+  for(const row of group.rows){
+   assert.equal(new URL(row.href).protocol,'https:');
+   assert.doesNotMatch(row.href,/undefined|[<>"\s]/);
+   assert.equal(row.values.length,group.columns.length);
+   const scores=row.values.filter(v=>v!=null);
+   assert(scores.length&&scores.every(v=>Number.isFinite(v)&&v>=0&&(!group.percent||v<=100)));
+   if(group.columns.includes('gold'))assert.deepEqual(scores,scores.slice().sort((a,b)=>b-a));
+  }
+ }
+ const mark=(id,k,y)=>grades.find(g=>g.id===id&&g.key===k).rows.find(r=>r.year===y).values;
+ assert.equal(mark('Bowl','cn1',2026)[1],30);
+ assert.equal(mark('Bowl','cn2',2026)[1],36);
+ assert.equal(mark('Bowl','top',2026)[1],40);
+ assert.equal(mark('SPC','written',2026)[2],null);
+ assert.equal(mark('IPC','online',2026)[0],22);
+ assert.equal(mark('BBO','global',2024)[0],58.96);
+ assert.equal(mark('IEO','individual',2025)[0],151.137);
+});
