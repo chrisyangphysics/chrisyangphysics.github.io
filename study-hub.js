@@ -191,6 +191,12 @@ const pastPapers=paperCatalog.flatMap(s=>['ig','al'].map(level=>{
   keywords:'CIE Cambridge past papers 试卷 评分标准 答案 '+(ig?'IG':'A Level'),
   path:paperUrl(s,level)};
 }));
+const ibSearch=ibCatalog.flatMap(s=>['sl','hl'].map(stage=>({
+ i:s.i,type:'files',stage,tag:'IB '+stage.toUpperCase(),en:'IB '+s.en+' '+stage.toUpperCase(),zh:s.zh+'历年真题',
+ keywords:'IBDP past papers 试卷 真题 答案 评分标准 markscheme 2025 M25 '+(s.specimen?'样卷 specimen ':'')+
+  (s.key==='math-aa'?'analysis approaches 分析与方法':s.key==='math-ai'?'applications interpretation 应用与解释':''),
+ path:ibUrl(s,stage)
+})));
 const competitionSearch=paperCatalog.flatMap(s=>s.events.map(([id,name,en,zh])=>({
  i:s.i,type:'files',en:en.startsWith(name)?en:name+' · '+en,zh,tag:'Competitions',
  keywords:'竞赛 真题 试卷 答案 competitions '+(id==='NEC'?'全美经济学挑战赛 样题':''),
@@ -206,15 +212,20 @@ for(const s of paperCatalog){
  }
 }
 function hasPapers(i,stage){
- return (i===-1||paperCatalog.some(s=>s.i===i))&&(!stage||['ig','as','a2'].includes(stage));
+ return ((!stage||['ig','as','a2'].includes(stage))&&paperCatalog.some(s=>i<0||s.i===i))||
+  ((!stage||['sl','hl'].includes(stage))&&ibCatalog.some(s=>i<0||s.i===i));
 }
-let contestView=false;
+let archiveView='examRows';
 function paperLinks(i,stage,jump=false){
  if(!hasPapers(i,stage))return '';
- const subjects=paperCatalog.filter(s=>i===-1||s.i===i);
+ const subjects=paperCatalog.filter(s=>(i<0||s.i===i)&&!['sl','hl'].includes(stage));
+ const ib=ibCatalog.filter(s=>(i<0||s.i===i)&&(!stage||['sl','hl'].includes(stage)));
+ const row=(k,links)=>{
+  const icon='<span class="archive-icon" style="background:'+models[k][4]+';color:'+models[k][5]+'">'+graphic(courseNav.symbols[k])+'</span>';
+  const title=i<0?'<strong>'+icon+'<span>'+subjectLabel(k)+'</span></strong>':'';
+  return '<div class="archive-row">'+title+'<div class="archive-options'+(k===0&&links.length===4?' ib-pairs':'')+'">'+links.join('')+'</div></div>';
+ };
  const rows=contest=>subjects.map(s=>{
-  const icon='<span class="archive-icon" style="background:'+models[s.i][4]+';color:'+models[s.i][5]+'">'+graphic(courseNav.symbols[s.i])+'</span>';
-  const title=i===-1?'<strong>'+icon+'<span>'+subjectLabel(s.i)+'</span></strong>':'';
   const links=contest?s.events.map(([id,name,en,zh])=>
    '<a href="'+contestUrl(s,id)+'" title="'+en+' · '+zh+'">'+name+(id==='Bowl'?' '+cn('物理碗'):id==='NEC'?' '+cn('样题'):'')+'</a>'
   ):['ig','as','a2'].filter(key=>!stage||stage===key).map(key=>{
@@ -223,21 +234,40 @@ function paperLinks(i,stage,jump=false){
    return '<a href="'+paperUrl(s,key)+'" aria-label="'+s.en+' '+label+' '+code+'">'+label+
     '<small>'+code+'</small></a>';
   });
-  return '<div class="archive-row">'+title+'<div class="archive-options">'+links.join('')+'</div></div>';
+  return row(s.i,links);
  }).join('');
+ const panels=[];
+ const past=cn('历年真题')+'<span class="only-en"> papers</span>';
+ if(subjects.length)panels.push(['examRows','CIE '+past,rows(false)]);
+ if(ib.length){
+  const levels=stage?[stage]:['sl','hl'];
+  const content=[...new Set(ib.map(s=>s.i))].map(k=>row(k,ib.filter(s=>s.i===k).flatMap(s=>
+   levels.map(l=>{
+    const level=l.toUpperCase(),prefix=k===0?s.key.slice(-2).toUpperCase()+' ':'';
+    const label=(prefix||'IB ')+level+(stage||(!subjects.length&&i===0)?' '+past:'');
+    return '<a href="'+ibUrl(s,l)+'" aria-label="IB '+s.en+' '+level+' past papers">'+label+'</a>';
+   })
+  ))).join('');
+  panels.push(['ibRows','IB '+past,content]);
+ }
+ if(subjects.length){
+  const filter=i<0?'':'&subject='+subjects[0].key;
+  panels.push(['contestRows','Competitions '+cn('竞赛试卷'),
+   '<div class="archive-options hub-links"><a href="competitions.html?view=calendar'+filter+'">Calendar '+cn('竞赛日历')+'</a>'+
+   '<a href="competitions.html?view=marks'+filter+'">Cut-offs '+cn('历年分数线')+'</a></div>'+rows(true)]);
+ }
+ const active=panels.some(p=>p[0]===archiveView)?archiveView:panels[0][0];
+ const tabs=panels.length>1?'<div role="group" aria-label="Paper type · 试卷类型">'+panels.map(([id,label])=>
+  '<button type="button" aria-controls="'+id+'" aria-pressed="'+(id===active)+'">'+label+'</button>').join('')+'</div>':'';
+ const bar=tabs||jump?'<div class="archive-bar">'+tabs+
+  (jump?'<button type="button" data-study-jump>Study files '+cn('学习资料')+'</button>':'')+'</div>':'';
  return '<section class="archive-panel'+(i<0?' all-archives':'')+'" aria-label="Exam papers · 查找试卷">'+
-  '<div class="archive-bar"><div role="group" aria-label="Paper type · 试卷类型">'+
-  '<button type="button" aria-controls="examRows" aria-pressed="'+!contestView+'">CIE '+cn('历年真题')+'<span class="only-en"> papers</span></button>'+
-  '<button type="button" aria-controls="contestRows" aria-pressed="'+contestView+'">Competitions '+cn('竞赛试卷')+'</button></div>'+
-  (jump?'<button type="button" data-study-jump>Study files '+cn('学习资料')+'</button>':'')+'</div>'+
-  '<div id="examRows"'+(contestView?' hidden':'')+'>'+rows(false)+'</div><div id="contestRows"'+(contestView?'':' hidden')+'>'+
-  '<div class="archive-options hub-links"><a href="competitions.html?view=calendar'+(i<0?'':'&subject='+subjects[0].key)+'">Calendar '+cn('竞赛日历')+'</a>'+
-  '<a href="competitions.html?view=marks'+(i<0?'':'&subject='+subjects[0].key)+'">Cut-offs '+cn('历年分数线')+'</a></div>'+rows(true)+'</div></section>';
+  bar+panels.map(([id,,html])=>'<div id="'+id+'"'+(id===active?'':' hidden')+'>'+html+'</div>').join('')+'</section>';
 }
 $('resources').addEventListener('click',e=>{
  const tab=e.target.closest('.archive-bar [aria-controls]');
  if(tab){
-  contestView=tab.getAttribute('aria-controls')==='contestRows';
+  archiveView=tab.getAttribute('aria-controls');
   for(const b of tab.parentElement.children){
    $(b.getAttribute('aria-controls')).hidden=b!==tab;
    b.setAttribute('aria-pressed',b===tab);
@@ -497,7 +527,7 @@ function indexResource(r){
  const codes=r.levels?.map(s=>(s==='ig'?'IGCSE ':'A Level ')+courseNav.stageName(r.i,s)).join(' ')||'';
  return {r,names,subject,text:names+subject+norm(kind[0]+kind[1]+(r.type==='labs'?'':r.tag)+r.keywords+codes+(labEntries.includes(r)?' labs 实验室 interactive 可视化':''))}
 }
-const indexItems=[...pastPapers,...competitionSearch,...folderLinks,...records,...courseNav.searchItems()].map(indexResource);
+const indexItems=[...pastPapers,...ibSearch,...competitionSearch,...folderLinks,...records,...courseNav.searchItems()].map(indexResource);
 function find(value){
  const filename=value.trim().toLowerCase().match(/^(\d{4})_([msw])(\d{2})_(?:qp|ms|in)_(\d{1,2})(?:\.pdf)?$/);
  if(filename){

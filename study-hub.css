@@ -588,8 +588,8 @@ svg.campus{width:100%;height:100%;display:block;stroke:none;stroke-width:1;fill:
 .archive-bar button[aria-pressed=true]{color:var(--paper);background:var(--ink)}
 .archive-bar button:hover:not([aria-pressed=true]),.archive-bar [data-study-jump]{color:var(--teal);text-decoration:underline;text-underline-offset:4px}
 .archive-bar .cn,.archive-options .cn,#studyFiles .cn{font:400 13px 'Microsoft YaHei',sans-serif}
-.archive-bar .only-en{display:none}
-.en .archive-bar .only-en{display:inline}
+.archive-panel .only-en{display:none}
+.en .archive-panel .only-en{display:inline}
 .archive-row{gap:12px;padding-block:13px;border-top:1px solid var(--line)}
 .archive-row:last-child{border-bottom:1px solid var(--line)}
 .archive-row strong{gap:12px;font:400 21px/1.2 var(--serif);flex:0 0 27%}
@@ -602,6 +602,7 @@ svg.campus{width:100%;height:100%;display:block;stroke:none;stroke-width:1;fill:
 .archive-options small{font:14px var(--mono);color:var(--dim)}
 #examRows .archive-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #examRows .archive-options a:only-child{grid-column:1/-1}
+#ibRows .archive-options{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 #contestRows .archive-options a{font-size:14px;padding-inline:11px}
 #studyFiles{padding-top:22px;font:400 26px var(--serif);scroll-margin-top:118px}
 #studyFiles+.collection{margin-top:18px}
@@ -623,9 +624,16 @@ svg.campus{width:100%;height:100%;display:block;stroke:none;stroke-width:1;fill:
  .archive-options{gap:6px}
  .archive-options a,#contestRows .archive-options a{gap:4px;padding-inline:6px;font-size:13px;min-height:44px}
  .archive-options small{font-size:12px}
+ .archive-bar [role=group]{width:100%}
+ .archive-bar [role=group] button{flex:auto;padding-inline:4px}
+ #ibRows .archive-options.ib-pairs{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #ibRows .archive-options a{flex-wrap:wrap}
+}
+@media(max-width:460px){
+ .archive-bar [role=group] .cn{display:block}
+ .en .archive-bar [role=group] .cn{display:none}
 }
 @media(max-width:385px){
  #examRows .archive-options a{flex-direction:column;padding:5px;gap:1px}
- .archive-bar [role=group]{width:100%}
- .archive-bar [role=group] button{flex:auto;padding-inline:4px}
+ #ibRows .archive-options a{padding-inline:2px}
 }
