@@ -139,5 +139,5 @@
   for(const id of ['month','unit','year','q'])if(!$(id).disabled||id==='month')$(id).value='';
   render();
  };
- const script=document.createElement('script');script.src=board+'-papers.js?v=1';script.onload=init;document.head.append(script);
+ const script=document.createElement('script');script.src=board+'-papers.js?v=2';script.onload=init;document.head.append(script);
 })();

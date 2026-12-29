@@ -45,7 +45,7 @@ for(const board of ['edexcel','aqa']){
    if(level==='ial')for(const stage of ['as','a2'])
     assert.ok(group.some(r=>r[2]&&E.unitStage(r[3])===stage),subject+' '+stage);
   }
-  assert.ok(files.filter(r=>r[2]&&r[6]).length>=(board==='edexcel'?1467:772));
+  assert.ok(files.filter(r=>r[2]&&r[6]).length>=(board==='edexcel'?1509:772));
  });
  test(board+' grade trends link only to the indicated year, month, subject and variant',()=>{
   const b=board==='aqa'?'oxfordaqa':board;
@@ -81,6 +81,19 @@ for(const board of ['edexcel','aqa']){
   }
  });
 }
+test('Each 2019–2025 mainland boundary links to its exact component or set of question papers',()=>{
+ let count=0;
+ for(const [board,subjects] of Object.entries(marks)){
+  for(const [subject,routes] of Object.entries(subjects)){
+   for(const [route,rows] of Object.entries(routes))for(const [date] of rows){
+    if(date<201901||date>202512)continue;
+    assert.ok(links[board][subject][date]?.includes(route),[board,subject,route,date].join(' '));
+    count++;
+   }
+  }
+ }
+ assert.ok(count>=1645);
+});
 test('Stage selection separates AS and A2, keeping flexible maths units accessible',()=>{
  for(const code of ['WMA12R','WPH13A','WEC12','CH02','PH02'])assert.equal(E.unitStage(code),'as',code);
  for(const code of ['WMA13A','WPH14','WEC13','CH03','MA03','WST02'])assert.equal(E.unitStage(code),'a2',code);

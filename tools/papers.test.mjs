@@ -40,6 +40,10 @@ test('Every question, key and insert belongs to the indicated syllabus, session 
   }
  }
  assert.equal(rows['9700_m20'].files.qp22,'9700_m20_qp_22.pdf');
+ for(const k of ['qp12','ms12']){
+  const econ=rows['9708_s24'];
+  assert.equal(new URL(econ.sources[k]).pathname.split('/').at(-1),econ.files[k]);
+ }
 });
 test('Cambridge maths has paired papers, including the independently checked 33 and 41 files',()=>{
  let count=0;
