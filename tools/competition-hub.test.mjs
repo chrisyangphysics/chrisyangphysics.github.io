@@ -39,10 +39,12 @@ test('IPsyO distinguishes qualification from its two July modules',()=>{
 });
 test('China countdown uses Beijing midnight and local exam times; UK dates remain independent',()=>{
  const b=d=>item(d,'BBO');
- assert.equal(b('2026-12-28T17:30Z').days,7);
- assert.equal(b('2027-01-04T15:59Z').days,1);
- assert.equal(b('2027-01-04T16:00Z').days,0);
- assert.equal(b('2027-01-05T16:00Z').kind,'exam');
+ assert.equal(b('2026-12-28T17:30Z').days,9);
+ assert.equal(b('2027-01-05T16:00Z').next,'2027-01-07');
+ assert.equal(b('2027-01-06T15:59Z').days,1);
+ assert.equal(b('2027-01-06T16:00Z').days,0);
+ assert.equal(b('2027-01-07T15:59Z').closed,false);
+ assert.equal(b('2027-01-07T16:00Z').kind,'exam');
  assert.equal(b('2027-01-16T01:59Z').kind,'exam');
  assert.equal(b('2027-01-16T02:00Z').kind,'active');
  assert.equal(b('2027-01-16T03:30Z').kind,'past');
@@ -53,6 +55,11 @@ test('China countdown uses Beijing midnight and local exam times; UK dates remai
  assert.equal(item('2026-12-29T17:01Z','CCC','ca').closed,true);
  assert.equal(time.diff('2027-03-29','2027-03-27'),2);
  assert.ok(when('2029-01-01').every(r=>r.ended));
+ const months=['2027-02','2027-03','2028-02'];
+ for(const date of ['2027-03','2027-02-28','2028-02-29','past'])assert.equal(time.validPeriod(date,months),date);
+ for(const bad of ['2027-02-29','2027-03-00','2027-03-32','2027-04','2027-03-1','other']){
+  assert.equal(time.validPeriod(bad,months),'upcoming');
+ }
 });
 test('Filters include deadlines in a different month, overlapping windows and month-only dates',()=>{
  const test=when('2026-12-29T02:00Z');
@@ -69,11 +76,12 @@ test('iCalendar includes only remaining deadlines, UTC exam times, exclusive end
  const now=new Date('2026-12-29T12:00Z');
  const ics=r=>time.calendar(r,'竞赛日历'.repeat(15)+', A;B',{close:'截止',open:'开放',exam:'考试'},now);
  const bio=ics(item(now,'BBO'));
- assert.match(bio,/DTSTART;VALUE=DATE:20270105\r\nDTEND;VALUE=DATE:20270106/);
+ assert.match(bio,/DTSTART;VALUE=DATE:20270107\r\nDTEND;VALUE=DATE:20270108/);
  assert.match(bio,/DTSTART:20270116T020000Z\r\nDTEND:20270116T033000Z/);
  assert(bio.split('\r\n').every(s=>Buffer.byteLength(s)<=75));
  assert(bio.includes('\\, A\\;B'));
- assert.equal(ics(item('2027-01-06','BBO')).match(/BEGIN:VEVENT/g).length,1);
+ assert.equal(ics(item('2027-01-06','BBO')).match(/BEGIN:VEVENT/g).length,2);
+ assert.equal(ics(item('2027-01-08','BBO')).match(/BEGIN:VEVENT/g).length,1);
  assert.match(ics(item(now,'IEO','jp')),/DTEND;VALUE=DATE:20270815/);
 });
 test('Timed deadlines and exam starts preserve announced offsets and local daylight saving rules',()=>{

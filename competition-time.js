@@ -78,6 +78,13 @@ const competitionTime=(()=>{
   }
   return [...months].sort();
  }
+ function validPeriod(period,months){
+  if(period==='past')return period;
+  const match=/^(20\d\d-\d\d)(?:-(\d\d))?$/.exec(period);
+  if(!match||!months.includes(match[1]))return 'upcoming';
+  if(match[2]&&shift(match[1]+'-01',Number(match[2])-1)!==period)return 'upcoming';
+  return period;
+ }
  function periodMatch(r,p){
   if(p==='upcoming')return !r.ended;
   if(p==='past')return r.ended;
@@ -117,6 +124,6 @@ const competitionTime=(()=>{
   lines.push('END:VCALENDAR');
   return lines.map(fold).join('\r\n')+'\r\n';
  }
- return {agenda,calendar,local,status,shift,diff,milestones,monthsFor,periodMatch};
+ return {agenda,calendar,local,status,shift,diff,milestones,monthsFor,validPeriod,periodMatch};
 })();
 if(typeof module!=='undefined')module.exports=competitionTime;

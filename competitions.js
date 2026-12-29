@@ -42,7 +42,8 @@ function render(){
  saveFilters(year.value?{event:eventId,year:year.value}:{event:eventId});
 }
 function select(id,y){
- subject=contestCatalog.find(s=>s.events.some(e=>e[0]===id))||contestCatalog[0];
+ subject=contestCatalog.find(s=>s.events.some(e=>e[0]===id))||
+  contestCatalog.find(s=>s.key===params.get('subject'))||contestCatalog[0];
  const [key,,title,zh]=subject.events.find(e=>e[0]===id)||subject.events[0];
  eventId=key;
  byId('calLink').href='?view=calendar&event='+key+'&region=all';

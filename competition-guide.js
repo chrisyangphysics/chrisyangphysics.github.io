@@ -2,7 +2,7 @@
 // Local dates at the host venue. Never infer a registration deadline from an exam date.
 // This catalogue is shared with the mini program. Keep primary and secondary sources distinct.
 const competitionGuide=(()=>{
- const checked='2026-12-29';
+ const checked='2026-12-30';
  const cn='https://aseeder.asia/',uk='https://www.bpho.org.uk/',bc='https://ukbiologycompetitions.org/';
  const sources={
   cnPhysics:cn+'bpho/',cnBowl:cn+'physicsbowl/',cnChallenge:cn+'ipcspc/',cnMCQ:cn+'en/ipcspc-en/',
@@ -31,7 +31,7 @@ const competitionGuide=(()=>{
   schedule.push({id,region,source:sources[source],start,end:options.end||start,...options})
  }
  // China. Separate MCQ from the written challenge and experimental final.
- add('BBO','cn','cnBBO','2027-01-16',{close:'2027-01-05',time:'10:00–11:30'});
+ add('BBO','cn','cnBBO','2027-01-16',{close:'2027-01-07',time:'10:00–11:30'});
  add('UKChO','cn','cnChem','2027-01-22',{close:'2027-01-11',time:'17:00–19:00'});
  for(const id of ['IPC','SPC']){
   add(id,'cn','cnMCQ','2027-02-03',{close:'2027-01-25',time:'17:00–18:00',label:['MCQ','选择题'],group:'online'});

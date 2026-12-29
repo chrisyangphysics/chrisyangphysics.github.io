@@ -96,18 +96,22 @@
   region.value=state.region;
   $('disciplines').innerHTML=[{key:'',en:'All',zh:'全部'},...contestCatalog].map(s=>
    '<button data-focus="sub-'+s.key+'" data-subject="'+s.key+'" aria-pressed="'+(state.subject===s.key)+'">'+tr(s.key==='mathematics'?'Maths':s.en,s.zh)+'</button>').join('');
-  const id=state.id;
-  const first=id||choices[0].id;
-  $('papersLink').href=paperLink(first);
-  $('g5Link').href='?view=g5'+(event(first).subject.key==='psychology'?'&major=psychology':'');
   const subjectQuery=state.subject?'&subject='+state.subject:'';
+  let selected=state.id;
   if(marks){
-   $('calLink').href=page('calendar',id)+'&region=all'+subjectQuery;
+   $('calLink').href=page('calendar',selected)+'&region=all'+subjectQuery;
    renderMarks();
   }else{
-   $('marksLink').href=page('marks',id)+subjectQuery;
-   renderCalendar();
+   const visible=renderCalendar();
+   // With no explicit competition, follow the scoped agenda instead of the first subject in the catalogue.
+   if(!selected&&(state.subject||!['cn','all'].includes(state.region)||!['upcoming','past'].includes(state.period))){
+    selected=visible?.id||'';
+   }
+   $('marksLink').href=page('marks',selected,selected===visible?.id?visible.group:'')+subjectQuery;
   }
+  const first=selected||choices[0].id;
+  $('papersLink').href=paperLink(first);
+  $('g5Link').href='?view=g5'+(event(first).subject.key==='psychology'?'&major=psychology':'');
   if(key)document.querySelector('[data-focus="'+key+'"]')?.focus({preventScroll:true});
  }
  $('disciplines').onclick=e=>{
@@ -169,10 +173,10 @@
  function renderCalendar(){
   const rows=agenda(competitionGuide).filter(match);
   const pending=partial.filter(match);
-  const p=state.period;
   const list=monthsFor(rows,pending);
+  state.period=competitionTime.validPeriod(state.period,list);
+  if(!['past','upcoming'].includes(state.period))state.month=monthOf(state.period);
   if(!list.includes(state.month))state.month=rows.length&&!rows[0].ended?monthOf(rows[0].next):pending[0]?.month||monthOf(rows[0]?.next||checked);
-  if(!['past','upcoming'].includes(p)&&(!/^20\d\d-\d\d(-\d\d)?$/.test(p)||!list.includes(monthOf(p))))state.period='upcoming';
   const filtered=rows.filter(r=>periodMatch(r,state.period));
   if(!['past','upcoming'].includes(state.period))filtered.sort((a,b)=>a.start.localeCompare(b.start));
   const incomplete=pending.filter(r=>state.period==='upcoming'?r.month>=local(new Date(),regions[r.region][2]).date.slice(0,7):state.period===r.month);
@@ -187,6 +191,7 @@
    '<div class="agenda">'+tools+(day?'<h2>'+dateText(state.period)+'</h2>':'')+
    '<div role="status" class="sr">'+(filtered.length+incomplete.length)+tr(' entries',' 场')+'</div>'+
    (filtered.length||incomplete.length?filtered.map(agendaItem).join('')+pendingList:empty)+'</div></div>';
+  return filtered[0]||incomplete[0]||rows[0]||pending[0];
  }
  function chart(group,visible,year){
   const {rows,columns,percent}=group;
