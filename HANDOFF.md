@@ -217,3 +217,10 @@ python3 -m http.server 8000 --bind 127.0.0.1
 - 数学竞赛及 CIE 替代来源提交 e3191ce 已通过 [Pages 部署](https://github.com/chrisyangphysics/chrisyangphysics.github.io/actions/runs/52480138100)，手机端线上复核 AMC 10 春秋卷、分数线、赛历与 9702 的主备地址。
 - [分数线页](https://chrisyangphysics.github.io/grade-boundaries.html) 按考试局、学科、考季和等级分享筛选状态，绘图与表格共用 grade-data.js 中的 130 份来源、2,154 行数据。CIE 2025 年 6 月起按大陆专用卷号，旧考季按当时对应的卷号组合。A2 合分包含带入的 AS，末位代码不能作试卷下载。2025 年 11 月 9700 含 37 的全考组合原表未列，保留缺口。Edexcel 和 OxfordAQA 按单元原始分显示，a* 或 A* 为换算点。
 - 更新 grade-data.js 时加对应原表，核实封面、科目、考季、组合和满分。执行 node tools/grade-links.mjs 重新生成存在真题的组合，再执行 node --test tools/grade-boundaries.test.mjs。本次本地通过 93 项测试及中英文、深浅色 156 次布局检查。
+
+## 2026-12-29 五科真题与分数线互跳
+
+- 分数线提交 fbdd203 已通过 [Pages 部署](https://github.com/chrisyangphysics/chrisyangphysics.github.io/actions/runs/52483355842)。正式站已验证考季、等级、折线图、AS 带入与试卷互跳。
+- 资料下载增加 Edexcel、AQA 两个入口，国际与英国课程独立。Edexcel 共 1,467 份历年真题，OxfordAQA 和英国 AQA 共 772 份历年真题及 36 份样卷，均配有评分标准。两库收录至 2025 年，不保证每门课程各考季齐全。OxfordAQA 国际 GCSE 经济 9214 现有两份公开样卷。目录按考试局分别加载，仅发布已核对的公开链接。
+- CIE 数学 0580、9709 从 2020 年 3 月到 2026 年 6 月共 448 份试题，均配有评分标准。0580_s21_ms_33.pdf 原件页眉标为 31，核对各题内容后确认对应 33 卷。0580_s26_ms_41.pdf 使用单独的 Dynamic Papers 地址。
+- 本次通过 101 项自动化测试，检查两家考试局 228 个布局、分数线 156 个布局、竞赛与 CIE 780 个布局、IB 与首页 474 个布局。另核对站内搜索 WPH14/01A 和 CH03、样卷切换、分数线与对应卷别的往返。具体更新命令见 README.md。

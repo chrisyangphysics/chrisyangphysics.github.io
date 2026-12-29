@@ -592,6 +592,31 @@ svg.campus{width:100%;height:100%;display:block;stroke:none;stroke-width:1;fill:
 .archive-panel .grade-link{display:inline-flex;align-items:center;color:var(--teal);min-height:40px;text-decoration:none;font-size:14px;font-weight:600}
 .archive-panel .grade-link .cn{font:inherit}
 .archive-panel .grade-link:hover{text-decoration:underline;text-underline-offset:4px}
+.archive-panel [hidden]{display:none!important}
+.archive-bar [role=group]{flex:1;max-width:640px;min-width:min(100%,425px)}
+.archive-bar [role=group] button{flex:1;padding:6px 7px}
+.archive-bar [role=group] .cn{font:inherit}
+.board-region{display:flex;gap:20px;margin-bottom:3px}
+.board-region button{border-bottom:2px solid transparent;color:var(--dim);padding:9px 3px;font-size:14px;min-height:44px;font-weight:600}
+.board-region button[aria-pressed=true]{color:var(--teal);border-color:var(--teal)}
+.board-links .archive-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.board-links .archive-options a:only-child{grid-column:1/-1}
+.board-links .archive-options a{padding-inline:4px}
+@media(max-width:700px){
+ .archive-panel .archive-bar [role=group]{min-width:100%;gap:1px;max-width:none;padding:3px}
+ .archive-panel .archive-bar [role=group] button{padding-inline:1px;flex:1 1 0;min-width:0}
+ .archive-panel .archive-bar [role=group] button:nth-child(2){flex-grow:1.4}
+ .archive-panel .archive-bar [role=group] button:last-child{flex-grow:1.25}
+ .archive-panel .archive-bar [role=group] button:only-child{flex:1}
+ .archive-panel .grade-link{font-size:13px}
+ .board-region{gap:13px}
+ .board-region button{font-size:13px}
+}
+@media(max-width:420px){
+ .board-links .archive-options a{flex-direction:column;padding:5px;gap:1px}
+ .archive-panel .archive-bar [role=group] button{font-size:12px}
+ .archive-panel .archive-bar [data-study-jump] .cn{display:none}
+}
 .en .archive-panel .only-en{display:inline}
 .archive-row{gap:12px;padding-block:13px;border-top:1px solid var(--line)}
 .archive-row:last-child{border-bottom:1px solid var(--line)}

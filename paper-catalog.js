@@ -28,8 +28,8 @@ const paperCatalog = [
   ['NEC','NEC · Samples','National Economics Challenge · Samples','全美经济学挑战赛样题']
  ]}
 ];
-// Competition subjects can have papers independently of a Cambridge archive.
-const contestCatalog=[...paperCatalog,{i:0,key:'mathematics',en:'Mathematics',zh:'数学',events:[
+// For 9709, Mechanics and Statistics 1 can be taken in either year.
+paperCatalog.push({i:0,key:'mathematics',en:'Mathematics',zh:'数学',ig:'0580',al:'9709',as:'1245',a2:'3456',events:[
  ['AMC8','AMC 8','American Mathematics Competition 8','美国数学竞赛 8'],
  ['AMC10','AMC 10','American Mathematics Competition 10','美国数学竞赛 10'],
  ['AMC12','AMC 12','American Mathematics Competition 12','美国数学竞赛 12'],
@@ -39,6 +39,7 @@ const contestCatalog=[...paperCatalog,{i:0,key:'mathematics',en:'Mathematics',zh
  ['SMC','SMC','UKMT Senior Mathematical Challenge','英国高级数学挑战赛'],
  ['BMO1','BMO 1','British Mathematical Olympiad · Round 1','英国数学奥林匹克第一轮'],
  ['BMO2','BMO 2','British Mathematical Olympiad · Round 2','英国数学奥林匹克第二轮']
-]}];
+]});
+const contestCatalog=paperCatalog;
 const paperUrl=(s,stage='')=>'papers.html?code='+(stage==='ig'?s.ig:s.al)+(['as','a2'].includes(stage)?'&paper='+stage:'');
 const contestUrl=(s,event=s.events[0][0])=>'competitions.html?event='+event;

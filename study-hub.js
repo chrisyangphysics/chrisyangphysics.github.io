@@ -208,6 +208,20 @@ const competitionSearch=contestCatalog.flatMap(s=>s.events.map(([id,name,en,zh])
  keywords:id+' 竞赛 真题 试卷 答案 competitions '+(id==='NEC'?'全美经济学挑战赛 样题':''),
  path:contestUrl(s,id)
 })));
+const boardSearch=[];
+for(const s of contestCatalog)for(const board of ['edexcel','aqa']){
+ for(const level of examBoards.levels){
+  const codes=examBoards.codes(board,s.key,level);
+  if(!codes)continue;
+  const title=examBoards.title(board,level),uk=examBoards.uk(level);
+  const levels=level==='ial'?['as','a2']:[{ig:'ig',gcse:'ig',as:'as',al:'a2'}[level]];
+  const desc=examBoards.labels[level],prefix=title+(uk?' UK':'');
+  boardSearch.push({i:s.i,type:'files',levels,tag:prefix,
+   en:prefix+' '+desc+' '+s.en,zh:s.zh+(level==='ig'&&board==='aqa'&&s.key==='economics'?'样卷':'历年真题'),
+   keywords:codes+' '+(board==='edexcel'?'Pearson 爱德思':uk?'AQA 英国':'Oxford AQA 牛津')+' '+(uk?'UK 英国':level==='ig'?'IGCSE 国际':'IAL International A Level')+' past papers 试卷 答案 真题',
+   path:examBoards.href(board,s.key,level)});
+ }
+}
 for(const s of contestCatalog){
  for(const [id,name,en,zh] of s.events){
   for(const [view,label,cnLabel,keywords] of [
@@ -245,7 +259,34 @@ function paperLinks(i,stage,jump=false){
  }).join('');
  const panels=[];
  const past=cn('历年真题')+'<span class="only-en"> papers</span>';
- if(subjects.length)panels.push(['examRows','CIE '+past,rows(false)]);
+ if(subjects.length)panels.push(['examRows','CIE',rows(false)]);
+ for(const board of ['edexcel','aqa']){
+  if(!contestSubjects.length)continue;
+  const title=board==='aqa'?'AQA':'Edexcel';
+  const choices=[['ig','ig','IGCSE'],['as','ial','AS'],['a2','ial','A2']];
+  const content=uk=>contestSubjects.map(s=>{
+   const links=choices.filter(([k])=>!stage||k===stage).map(([k,l,label])=>{
+    const level=uk?{ig:'gcse',as:'as',a2:'al'}[k]:l;
+    const codes=examBoards.codes(board,s.key,level);
+    if(!codes)return '';
+    const sample=level==='ig'&&board==='aqa'&&s.key==='economics';
+    const text=uk?examBoards.labels[level]:label;
+    let hint=codes.split(' ')[0];
+    if(sample)hint=cn('样卷')+'<span class="only-en">Specimen</span>';
+    if(level==='ial'&&board==='edexcel'){
+     const units=codes.split(' ').filter(c=>c.startsWith(hint.slice(0,4))&&examBoards.unitStage(c)===k);
+     hint=s.key==='mathematics'?(k==='as'?'P1 · P2':'P3 · P4'):units[0]+'–'+units.at(-1).slice(-2);
+    }
+    return '<a href="'+examBoards.href(board,s.key,level,k)+'" aria-label="'+title+' '+s.en+' '+text+'">'+text+' <small>'+hint+'</small></a>';
+   }).filter(Boolean);
+   return links.length?row(s.i,links):'';
+  }).join('');
+  const domestic=content(true);
+  panels.push([board+'Rows',title,
+   (domestic?'<div class="board-region" role="group" aria-label="Curriculum · 课程"><button type="button" aria-pressed="true" data-region="international">'+
+    (board==='aqa'?'OxfordAQA':'International')+' '+cn('国际')+'</button><button type="button" aria-pressed="false" data-region="uk">'+title+' UK '+cn('英国')+'</button></div>':'')+
+   '<div class="board-links" data-courses="international">'+content(false)+'</div><div class="board-links" data-courses="uk" hidden>'+domestic+'</div>']);
+ }
  if(ib.length){
   const levels=stage?[stage]:['sl','hl'];
   const content=[...new Set(ib.map(s=>s.i))].map(k=>row(k,ib.filter(s=>s.i===k).flatMap(s=>
@@ -255,18 +296,19 @@ function paperLinks(i,stage,jump=false){
     return '<a href="'+ibUrl(s,l)+'" aria-label="IB '+s.en+' '+level+' past papers">'+label+'</a>';
    })
   ))).join('');
-  panels.push(['ibRows','IB '+past,content]);
+  panels.push(['ibRows','IB',content]);
  }
  if(contestSubjects.length){
   const filter=i<0?'':'&subject='+contestSubjects[0].key;
-  panels.push(['contestRows','Competitions '+cn('竞赛试卷'),
+  panels.push(['contestRows',cn('竞赛')+'<span class="only-en">Contests</span>',
    '<div class="archive-options hub-links"><a href="competitions.html?view=calendar'+filter+'">Calendar '+cn('竞赛日历')+'</a>'+
    '<a href="competitions.html?view=marks'+filter+'">Cut-offs '+cn('历年分数线')+'</a></div>'+rows(true)]);
  }
  const active=panels.some(p=>p[0]===archiveView)?archiveView:panels[0][0];
  const tabs=panels.length>1?'<div role="group" aria-label="Paper type · 试卷类型">'+panels.map(([id,label])=>
   '<button type="button" aria-controls="'+id+'" aria-pressed="'+(id===active)+'">'+label+'</button>').join('')+'</div>':'';
- const gradeLink=contestSubjects.length&&stage!=='ig'?'<a class="grade-link" href="grade-boundaries.html?board=cie'+
+ const boardKey=({edexcelRows:'edexcel',aqaRows:'oxfordaqa'})[active]||'cie';
+ const gradeLink=contestSubjects.length&&stage!=='ig'?'<a class="grade-link" '+(['contestRows','ibRows'].includes(active)?'hidden ':'')+'href="grade-boundaries.html?board='+boardKey+
   (i>=0?'&amp;subject='+contestSubjects[0].key:'')+(stage?'&amp;stage='+(stage==='as'?'as':'cf'):'')+'">'+
   '<span class="only-en">A Level grade boundaries · Mainland China</span>'+cn('中国考区 A Level 分数线趋势')+'</a>':'';
  const bar=tabs||jump||gradeLink?'<div class="archive-bar">'+tabs+gradeLink+
@@ -275,12 +317,29 @@ function paperLinks(i,stage,jump=false){
   bar+panels.map(([id,,html])=>'<div id="'+id+'"'+(id===active?'':' hidden')+'>'+html+'</div>').join('')+'</section>';
 }
 $('resources').addEventListener('click',e=>{
+ const region=e.target.closest('.board-region button');
+ if(region){
+  const panel=region.parentElement.parentElement;
+  for(const b of region.parentElement.children)b.setAttribute('aria-pressed',String(b===region));
+  for(const group of panel.querySelectorAll('[data-courses]'))group.hidden=group.dataset.courses!==region.dataset.region;
+ }
  const tab=e.target.closest('.archive-bar [aria-controls]');
  if(tab){
   archiveView=tab.getAttribute('aria-controls');
   for(const b of tab.parentElement.children){
    $(b.getAttribute('aria-controls')).hidden=b!==tab;
    b.setAttribute('aria-pressed',b===tab);
+  }
+ }
+ if(region||tab){
+  const root=e.target.closest('.archive-panel');
+  const grade=root.querySelector('.grade-link');
+  const active=root.querySelector('.archive-bar [aria-pressed=true]')?.getAttribute('aria-controls');
+  if(grade&&active){
+   grade.hidden=['contestRows','ibRows'].includes(active)||!!$(active).querySelector('[data-region=uk][aria-pressed=true]');
+   const url=new URL(grade.href);
+   url.searchParams.set('board',({edexcelRows:'edexcel',aqaRows:'oxfordaqa'})[active]||'cie');
+   grade.href=url.href;
   }
  }
  if(e.target.closest('[data-study-jump]')){
@@ -537,8 +596,13 @@ function indexResource(r){
  const codes=r.levels?.map(s=>(s==='ig'?'IGCSE ':'A Level ')+courseNav.stageName(r.i,s)).join(' ')||'';
  return {r,names,subject,text:names+subject+norm(kind[0]+kind[1]+(r.type==='labs'?'':r.tag)+r.keywords+codes+(labEntries.includes(r)?' labs 实验室 interactive 可视化':''))}
 }
-const indexItems=[...pastPapers,...ibSearch,...competitionSearch,...gradeSearch,...folderLinks,...records,...courseNav.searchItems()].map(indexResource);
+const indexItems=[...pastPapers,...ibSearch,...competitionSearch,...gradeSearch,...boardSearch,...folderLinks,...records,...courseNav.searchItems()].map(indexResource);
 function find(value){
+ const unit=value.trim().toUpperCase().match(/^(W(?:MA|PH|BI|EC|CH|ST|ME|DM)\d\d|(?:MA|PH|BL|CH|EC)0\d)(?:\s*\/\s*01)?([AR]?)$/);
+ if(unit){
+  const c=unit[1],r=boardSearch.find(r=>r.keywords.split(' ').includes(c));
+  if(r)return [{...r,en:c+unit[2]+' · '+r.en,path:r.path+'&unit='+c+unit[2]}];
+ }
  const filename=value.trim().toLowerCase().match(/^(\d{4})_([msw])(\d{2})_(?:qp|ms|in)_(\d{1,2})(?:\.pdf)?$/);
  if(filename){
   const [,code,series,yy,n]=filename;

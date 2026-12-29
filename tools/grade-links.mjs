@@ -2,8 +2,8 @@ import {readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 const file=name=>new URL('../'+name+'.js',import.meta.url);
 const read=name=>readFileSync(file(name),'utf8');
-const {tables,T,cie}=runInNewContext(['physics-data','cie-data','grade-data','grade-trends'].map(read).join('\n')+
- '\n({tables:boundaryData,T:gradeTrends,cie:{...sessions,...cieSessions}})');
+const {tables,T,cie}=runInNewContext(['physics-data','cie-data','math-papers','grade-data','grade-trends'].map(read).join('\n')+
+ '\n({tables:boundaryData,T:gradeTrends,cie:{...sessions,...cieSessions,...mathsSessions}})');
 const available={};
 for(const board of Object.keys(tables)){
  available[board]={};

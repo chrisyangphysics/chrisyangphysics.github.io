@@ -5,30 +5,30 @@ import {runInNewContext} from 'node:vm';
 
 const read=name=>readFileSync(new URL('../'+name+'.js',import.meta.url),'utf8');
 const {catalog,contests,rows,events}=runInNewContext(
- ['paper-catalog','physics-data','cie-data','competition-data','contest-archives','math-archives'].map(read).join('\n')+
- '\n({catalog:paperCatalog,contests:contestCatalog,rows:{...sessions,...cieSessions},events:{...competitions,...contestArchives,...mathArchives}})'
+ ['paper-catalog','physics-data','cie-data','math-papers','competition-data','contest-archives','math-archives'].map(read).join('\n')+
+ '\n({catalog:paperCatalog,contests:contestCatalog,rows:{...sessions,...cieSessions,...mathsSessions},events:{...competitions,...contestArchives,...mathArchives}})'
 );
 test('All subjects have both syllabuses and correctly assigned AS and A2 components',()=>{
  const codes=new Set();
  for(const s of catalog){
-  assert.equal(s.as,s.key==='economics'?'12':'123');
-  assert.equal(s.a2,s.key==='economics'?'34':'45');
+  assert.equal(s.as,s.key==='economics'?'12':s.i===0?'1245':'123');
+  assert.equal(s.a2,s.key==='economics'?'34':s.i===0?'3456':'45');
   for(const code of [s.ig,s.al]){
    assert.ok(!codes.has(code));
    codes.add(code);
    const series=Object.keys(rows).filter(k=>k.startsWith(code+'_'));
-   assert.ok(series.length>=60,code);
+   assert.ok(series.length>=(s.i===0?19:60),code);
    for(const season of ['m','s','w'])assert.ok(rows[code+'_'+season+'24']);
   }
  }
- assert.equal(codes.size,8);
+ assert.equal(codes.size,10);
 });
 test('Every question, key and insert belongs to the indicated syllabus, session and variant',()=>{
  const ids=new Set(catalog.flatMap(s=>[s.ig,s.al]));
  for(const [key,row] of Object.entries(rows)){
   assert.ok(ids.has(key.slice(0,4)),key);
   if(row.slug)assert.ok(row.slug.includes(key.slice(0,4))&&/^[a-z0-9-]+$/.test(row.slug));
-  else assert.equal(new URL(row.base).hostname,'cdn.qualifiedquest.com');
+  else assert.equal(new URL(row.base).hostname,/^(9709|0580)_/.test(key)?'bestexamhelp.com':'cdn.qualifiedquest.com');
   assert.ok(Object.keys(row.files).some(k=>k.startsWith('qp')),key);
   for(const [k,file] of Object.entries(row.files)){
    assert.ok(file.startsWith(key+'_'+k.slice(0,2)),file);
@@ -40,6 +40,19 @@ test('Every question, key and insert belongs to the indicated syllabus, session 
   }
  }
  assert.equal(rows['9700_m20'].files.qp22,'9700_m20_qp_22.pdf');
+});
+test('Cambridge maths has paired papers, including the independently checked 33 and 41 files',()=>{
+ let count=0;
+ for(const [id,row] of Object.entries(rows)){
+  if(!/^(0580|9709)_/.test(id))continue;
+  for(const k of Object.keys(row.files).filter(k=>k.startsWith('qp'))){
+   assert.ok(row.files['ms'+k.slice(2)],id+' '+k);
+   count++;
+  }
+ }
+ assert.ok(count>=448);
+ assert.equal(rows['0580_s21'].files.ms33,'0580_s21_ms_33.pdf');
+ assert.match(decodeURIComponent(rows['0580_s26'].sources.ms41),/June 2026 Mark Scheme +41\.pdf$/);
 });
 test('Verified alternative files preserve their exact syllabus, series and component',()=>{
  const alt=runInNewContext(read('paper-catalog')+'\n'+read('cie-sources')+'\nalternatePdf');

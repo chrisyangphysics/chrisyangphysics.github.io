@@ -9,7 +9,7 @@ function createCourseNav(){
   hl:['HL','Higher Level','高水平课程']
  };
  const programmes={cambridge:['ig','as','a2'],ib:['sl','hl']};
- const codes=[['0580','9709'],...paperCatalog.map(s=>[s.ig,s.al])];
+ const codes=Object.fromEntries(paperCatalog.map(s=>[s.i,[s.ig,s.al]]));
  const isIB=s=>programmes.ib.includes(s);
  const code=(i,s)=>codes[i][s==='ig'?0:1];
  const path=(i,s='',type='')=>'#'+(i<0?(type==='videos'?'videos':'downloads'):keys[i])+
