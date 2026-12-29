@@ -8,7 +8,7 @@
       !website || typeof fetch !== 'function') return;
 
   // Never forward raw URLs, arbitrary fragments, form values, searches or answers.
-  const subjects=['mathematics','physics','chemistry','biology','economics'];
+  const subjects=['mathematics','physics','chemistry','biology','economics','psychology'];
   const stages=['','-ig','-as','-a2','-sl','-hl'];
   const directory=['','subjects','courses','resources','labs','labs-chemistry-nacl',
     ...subjects.map(s=>'labs-'+s),

@@ -4,7 +4,7 @@
  const query=new URLSearchParams(location.search);
  const board=query.get('board')==='aqa'?'aqa':'edexcel';
  const choose=(value,options,defaultValue)=>options.includes(value)?value:defaultValue;
- const subs={physics:['Physics','物理'],chemistry:['Chemistry','化学'],biology:['Biology','生物'],economics:['Economics','经济'],mathematics:['Mathematics','数学']};
+ const subs={physics:['Physics','物理'],chemistry:['Chemistry','化学'],biology:['Biology','生物'],psychology:['Psychology','心理学'],economics:['Economics','经济'],mathematics:['Mathematics','数学']};
  let sub=choose(query.get('subject'),Object.keys(subs),'physics');
  let level=choose(query.get('level'),E.levels,'ial');
  const selectedUnit=query.get('unit')||'';
@@ -31,7 +31,7 @@
   $(id).replaceChildren(...items.map(([k,n])=>new Option(n,k,false,k===value)));
  }
  function init(){
-  if(!valid(board,sub,level))level='al';
+  if(!valid(board,sub,level))level=level==='ig'&&valid(board,sub,'gcse')?'gcse':'al';
   const intl=!E.uk(level);
   const [name,zh]=subs[sub];
   const title=E.title(board,level)+(intl?'':' UK');
@@ -128,7 +128,7 @@
  }
  $('subject').onchange=()=>{
   const s=$('subject').value;
-  location.href=E.href(board,s,valid(board,s,level)?level:'al',stage);
+  location.href=E.href(board,s,valid(board,s,level)?level:level==='ig'&&valid(board,s,'gcse')?'gcse':'al',stage);
  };
  for(const id of ['unit','year','month'])$(id).onchange=()=>render();
  $('q').oninput=()=>render();
@@ -139,5 +139,5 @@
   for(const id of ['month','unit','year','q'])if(!$(id).disabled||id==='month')$(id).value='';
   render();
  };
- const script=document.createElement('script');script.src=board+'-papers.js?v=2';script.onload=init;document.head.append(script);
+ const script=document.createElement('script');script.src=board+'-papers.js?v=3';script.onload=init;document.head.append(script);
 })();

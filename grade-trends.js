@@ -3,7 +3,7 @@
 // Keep the exact entry combination with the sitting, including carried AS codes.
 const gradeTrends=(()=>{
  const boards={cie:'CIE',edexcel:'Edexcel',oxfordaqa:'OxfordAQA'};
- const subjects={mathematics:['Mathematics','数学','9709'],physics:['Physics','物理','9702'],chemistry:['Chemistry','化学','9701'],biology:['Biology','生物','9700'],economics:['Economics','经济','9708']};
+ const subjects={mathematics:['Mathematics','数学','9709'],physics:['Physics','物理','9702'],chemistry:['Chemistry','化学','9701'],biology:['Biology','生物','9700'],economics:['Economics','经济','9708'],psychology:['Psychology','心理学','9990']};
  const grades=['A*','A','B','C','D','E'];
  const unitName=key=>{
   const math={MA01:'P1',MA02:'PSM1',MA03:'P2',MA04:'S2',MA05:'M2',WDM11:'D1'};
@@ -15,6 +15,9 @@ const gradeTrends=(()=>{
  const options=(board,subject)=>Object.keys(boundaryData[board][subject]);
  const select=(board,subject,requested,preferred)=>{
   const keys=options(board,subject);
+  if(subject==='psychology'&&board!=='cie'&&preferred==='cf'&&!keys.includes(requested)){
+   return board==='edexcel'?'WPS03':'PS03';
+  }
   return keys.includes(requested)?requested:
    keys.find(key=>kind(board,key)===preferred)||keys[0];
  };

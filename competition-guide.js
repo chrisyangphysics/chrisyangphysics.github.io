@@ -18,6 +18,7 @@ const competitionGuide=(()=>{
   caCCC:'https://www.cheminst.ca/discover/canadian-chemistry-contest/',
   usabo:'https://usabo-trc.org/usabo-2027-calendar',
   nec:'https://nec.councilforeconed.org/',ieo:'https://2027.ieo-official.org/',
+  ipsyo:'https://www.ipsyo.org/current-ipsyo.html',
   ukC3:'https://www.c3l6.com/',usBowl:'https://www.aapt.org/Programs/PhysicsBowl/'
  };
  const regions={
@@ -97,6 +98,11 @@ const competitionGuide=(()=>{
  add('NEC','us','nec','2027-03-15',{end:'2027-05-01',label:['State rounds','州赛']});
  add('NEC','us','nec','2027-06-09',{end:'2027-06-11',label:['National finals','全美决赛'],qualify:true});
  add('IEO','jp','ieo','2027-08-06',{end:'2027-08-14',label:['Tokyo','东京'],qualify:true});
+ // Asia & Oceania dates (UTC+8). June 30 is the qualification deadline.
+ add('IPsyO','cn','ipsyo','2027-07-10',{open:'2027-01-01',close:'2027-06-30',qualification:true,
+  label:['Module A · Analytical Reasoning','模块 A · 分析推理'],rule:['Qualification bundle · 470+','资格课程满 470 分']});
+ add('IPsyO','cn','ipsyo','2027-07-31',{label:['Module B · Advanced Thinking','模块 B · 高阶思维'],
+  rule:['Top 6 per country or region in A','模块 A 各国家或地区前 6 名'],qualify:true});
  return {checked,schedule,partial,regions};
 })();
 if(typeof module!=='undefined')module.exports=competitionGuide;

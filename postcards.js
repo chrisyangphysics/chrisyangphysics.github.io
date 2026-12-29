@@ -1,4 +1,4 @@
-// The browser stores five small records. No student ID, image data or server requests.
+// The browser stores a small record per subject. No student ID, image data or server requests.
 (()=>{
  const box=$('mailbox'), tabs=$('mailSubjects'), draw=$('drawPost'), notice=$('mailNotice');
  const icon=d=>'<svg aria-hidden="true" viewBox="0 0 24 24">'+d+'</svg>';
@@ -6,7 +6,8 @@
  const down=icon('<path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/>');
  const tick=icon('<path d="m4 12 5 5L20 6"/>');
  const prefix='utopia.postcards.v1.';
- const slots=[0,1,2,3], shortNames=['Maths','Physics','Chem','Bio','Econ'];
+ const slots=[0,1,2,3], shortNames=['Maths','Physics','Chem','Bio','Econ','Psych'];
+ const collectionSize=models.length*slots.length;
  const dateKey=()=>{
   const now=new Date();
   return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-')
@@ -45,8 +46,8 @@
   records=keys.map((_,i)=>read(i));
   if(temporary)box.querySelector('.mail-local').innerHTML='Storage is off. Saved until you leave this page. '+cn('本地存储已关闭，记录仅在当前页面有效。');
   const total=records.reduce((n,r)=>n+r.owned.length,0);
-  $('postCount').textContent=$('totalCards').textContent=total+' / 20';
-  $('postBtn').classList.toggle('complete',total===20);
+  $('postCount').textContent=$('totalCards').textContent=total+' / '+collectionSize;
+  $('postBtn').classList.toggle('complete',total===collectionSize);
   for(const button of tabs.children){
    const i=Number(button.dataset.box), count=records[i].owned.length;
    button.querySelector('small').textContent=(records[i].day===dateKey()?'✓ ':'')+count+' / 4';
@@ -85,7 +86,7 @@
    if(arriving)notice.innerHTML+=' · Repeat '+cn('重复款');
   }else if(owned.length===4&&arriving&&done)notice.innerHTML+=totalMessage();
   function totalMessage(){
-   return records.every(r=>r.owned.length===4)?' · All 20! '+cn('全套集齐！'):' · Set complete! '+cn('本套集齐！')
+   return records.every(r=>r.owned.length===4)?' · All '+collectionSize+'! '+cn('全套集齐！'):' · Set complete! '+cn('本套集齐！')
   }
  }
  function open(i){

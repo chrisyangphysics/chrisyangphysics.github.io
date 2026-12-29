@@ -19,7 +19,7 @@ legacyLesson();
 addEventListener('hashchange',legacyLesson);
 </script>
 <link rel="stylesheet" href="pdf-viewer.css?v=1">
-<script defer src="site-stats.js?v=12"></script>
+<script defer src="site-stats.js?v=13"></script>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#f9f7ef;--paper:#fffef9;--ink:#122f32;--dim:#486362;--line:#cdd2c6;--teal:#006963;--accent:#bd4622;--grid:#28595913;--serif:Georgia,'Times New Roman',SimSun,serif;--mono:Consolas,monospace;color-scheme:light}
@@ -55,29 +55,28 @@ dialog{width:min(560px,92%);padding:25px;color:var(--ink);background:var(--paper
 @media(max-width:730px){.tools .icon{width:38px}#lang{font-size:12px;padding:0 7px}.head h2{font-size:30px}.head span{font-size:15px;margin-left:7px}.head{margin-bottom:20px}footer .row{flex-wrap:wrap;gap:10px}}
 @media(max-width:370px){.tools .icon{width:34px}#lang{padding:0 4px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-/* Five illustrated book covers */
+/* Illustrated book covers */
 #subjects{--serif:Georgia,'Times New Roman',SimSun,serif}
 #subjects .head{margin-bottom:23px}
 #subjects .head h2 .cn{color:var(--dim)}
-#cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.35vw,20px)}
+#cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(12px,1.35vw,20px)}
 .subject-entry{--cover:#fffcf3;--edge:#122f3221;--tone:#265888;position:relative;min-width:0;isolation:isolate;container-type:inline-size;border-radius:18px;background:var(--cover);box-shadow:0 0 0 1px var(--edge),0 3px 4px #17383806,0 9px 18px -8px #33241116;transition:box-shadow .25s,transform .35s cubic-bezier(.2,.7,.2,1)}
 .subject-entry:nth-child(2){--tone:#44418f}
 .subject-entry:nth-child(3){--tone:#813c74}
 .subject-entry:nth-child(4){--tone:#2d694c}
 .subject-entry:nth-child(5){--tone:#8a4f1c}
+.subject-entry:nth-child(6){--tone:#963854}
 .dark .subject-entry{--cover:#19363a;--edge:#ffffff25;--tone:#c2e5db}
 .subject-entry::after{content:'';inset:0;border:1px solid #20333012;border-radius:inherit;pointer-events:none;position:absolute}
 .card{display:block;width:100%;border-radius:inherit;text-align:left;color:var(--ink);padding-bottom:5px}
 .scene{display:block;position:relative;isolation:isolate;aspect-ratio:300/280;width:100%;overflow:hidden;border-radius:18px 18px 0 0;background:var(--grid)}
 .scene::after{content:'';position:absolute;inset:0;pointer-events:none;background:var(--fiber);opacity:.18;mix-blend-mode:soft-light}
 svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-width:1;transition:transform .5s cubic-bezier(.16,.65,.36,1)}
-.card-title{display:flex;align-items:baseline;gap:7px;font:400 clamp(21px,11.9cqw,30px)/1.25 var(--serif);letter-spacing:-.04em;margin:0 7%;padding:14px 0 12px;border-bottom:1px solid var(--edge)}
-.card-title .cn{font:400 clamp(13px,6.1cqw,16px)/1.3 'Microsoft YaHei',sans-serif;letter-spacing:.04em;color:var(--dim);white-space:nowrap}
+.card-title{display:block;font:400 clamp(21px,12.8cqw,30px)/1.15 var(--serif);letter-spacing:-.04em;margin:0 7%;padding:12px 0 9px;border-bottom:1px solid var(--edge)}
+.card-title .cn{display:block;margin:4px 0 0;font:400 clamp(13px,6.1cqw,16px)/1.3 'Microsoft YaHei',sans-serif;letter-spacing:.04em;color:var(--dim);white-space:nowrap}
 .model-link{display:flex;align-items:center;gap:6px;min-height:45px;line-height:1.25;font-size:clamp(13px,6.05cqw,15px);font-weight:500;color:var(--tone)}
 .model-link{padding:4px 7% 1px}
 .model-link .cn{font-size:.91em;font-weight:400}
-.model-link svg{width:17px;flex:none}
-.model-link svg:last-child{margin-left:auto;width:15px;transform:rotate(-45deg);transition:transform .25s}
 #cards .card:focus-visible{outline-offset:2px}
 #starBtn,.pocket,.secret,.page,.page button{display:flex;align-items:center}
 #starBtn{font-size:14px;gap:8px;min-height:44px;border-radius:10px;color:var(--dim)}
@@ -100,7 +99,7 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
 .celebrate .ill-joy{display:initial}
 .subject-entry.celebrate{z-index:2}
 #starNote{position:absolute;left:-2px;min-width:calc(100% + 4px);width:266px;top:63cqw;background:var(--paper);color:var(--ink);padding:11px 15px 15px;border-radius:13px;border:1px solid var(--line);box-shadow:0 8px 27px #0a243231;font-size:14px;text-align:left;line-height:1.48;z-index:3}
-.subject-entry:last-child #starNote{left:auto;right:-2px;top:70cqw}
+.subject-entry:last-child #starNote{left:auto;right:-2px}
 #starNote strong{display:block;font:600 18px/1.3 var(--serif);margin-bottom:6px}
 #starNote strong .cn{display:inline-block;font:400 13px/1.4 'Microsoft YaHei',sans-serif}
 #clue>span{color:var(--dim)}
@@ -131,7 +130,6 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  .subject-entry:has(.card:hover){transform:translateY(-5px);box-shadow:0 0 0 1px var(--edge),0 15px 30px -10px #102e3b35}
  .card:hover .painting{transform:scale(1.035)}
- .card:hover .model-link svg:last-child{transform:none}
 }
 @media(prefers-reduced-motion:no-preference){
  .ill-blink,.ill-tail,.ill-orbit,.ill-float,.ill-bubbles,.ill-butterfly,.ill-mill,.ill-rain,.ill-tip,.ill-pencil{transform-box:fill-box;transform-origin:center}
@@ -166,65 +164,39 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
  @keyframes reward{50%{transform:translateY(-9px) scale(1.45) rotate(180deg)}100%{transform:rotate(360deg)}}
 }
 @media(max-width:1040px){
- #cards{grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}
- .subject-entry{grid-column:span 2}
- .subject-entry:nth-child(4){grid-column:2/span 2}
+ #cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
  .subject-entry:nth-child(3) #starNote{left:auto;right:-2px}
 }
 @media(max-width:680px){
  #cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
- .subject-entry,.subject-entry:nth-child(4){grid-column:auto}
- .subject-entry:last-child{grid-column:1/-1;display:grid;grid-template-columns:48% 1fr}
- .subject-entry:last-child .card{display:grid;grid-template-columns:48% 1fr;grid-template-rows:1fr 1fr;grid-column:1/-1;align-items:center;padding-bottom:0}
- .subject-entry:last-child .scene{grid-row:1/-1;border-radius:18px 0 0 18px}
- .subject-entry:last-child .card-title{align-self:end;font-size:clamp(20px,6vw,29px)}
- .subject-entry:last-child .model-link{align-self:start;font-size:14px}
- .subject-entry:last-child .secret{left:40.32%!important;top:8.64cqw!important}
  .subject-entry:nth-child(3) #starNote{left:-2px;right:auto}
  .subject-entry:nth-child(even) #starNote{right:0;left:auto}
- .subject-entry:last-child #starNote{top:15%;left:43%;right:0;width:auto;min-width:0}
  #subjects .head{gap:5px}
  #starBtn{gap:5px}
  #starBtn>span:not(.pocket){display:none}
- .card-title{gap:5px}
- .card-title .cn{font-size:12px}
 }
-@container(max-width:228px){
- .model-link{gap:4px}
-}
-/* Switch an entire row at once, even when grid tracks round differently. */
-@media(max-width:470px),(min-width:681px) and (max-width:730px),(min-width:1041px) and (max-width:1259px){
- .card-title{display:block;line-height:1.15;padding:11px 0 7px}
- .card-title .cn{display:block;font-size:13px;margin:4px 0 0}
- .model-link{font-size:13px}
- .model-link .cn{display:none}
- .model-link svg{width:15px}
+@container(max-width:156px){
+ .model-link{gap:4px;font-size:12px}
 }
 @media(max-width:470px){
- .subject-entry:last-child .card-title{display:block;line-height:1.15;padding:9px 0 7px}
- .subject-entry:last-child .card-title .cn{display:block;margin-top:4px;font-size:13px}
- .subject-entry:last-child .model-link{font-size:13px}
- .subject-entry:last-child .model-link .cn{display:none}
  #starNote{width:calc(200% + 14px);left:0;top:80cqw}
  .subject-entry:nth-child(3) #starNote{left:0}
- .subject-entry:last-child #starNote{width:100%;left:0;top:36cqw}
  #album{padding:18px}
  #subjects .head h2{font-size:clamp(22px,6.3vw,29px)}
  #subjects .head h2 .cn{font-size:13px}
 }
 @media(max-width:360px){
  .card-title{font-size:19px}
- .model-link svg:last-child{display:none}
  #starBtn{gap:1px}
  #starBtn b{padding-inline:4px}
  #starBtn svg{width:17px}
 }
 
 </style>
-<link rel="stylesheet" href="study-hub.css?v=17">
+<link rel="stylesheet" href="study-hub.css?v=18">
 <link rel="stylesheet" href="nacl.css?v=1">
-<link rel="stylesheet" href="postcards.css?v=1">
-<link rel="stylesheet" href="course-nav.css?v=5">
+<link rel="stylesheet" href="postcards.css?v=2">
+<link rel="stylesheet" href="course-nav.css?v=6">
 </head>
 <body>
 <a href="#subjects" class="skip">Skip to subjects <span class="cn">进入学科目录</span></a>
@@ -282,13 +254,13 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
 <section id="subjects" class="wrap">
 <div class="head"><h2>Explore subjects<span class="cn">学科探索</span></h2>
 <div class="keepsakes">
- <button id="postBtn" aria-haspopup="dialog" aria-controls="mailbox"><span class="mail-icon"></span>Postcards <span class="cn">明信片册</span><b id="totalCards">0 / 20</b></button>
- <button id="starBtn" aria-haspopup="dialog" aria-controls="album" title="Collect the five hidden stars"></button>
+ <button id="postBtn" aria-haspopup="dialog" aria-controls="mailbox"><span class="mail-icon"></span>Postcards <span class="cn">明信片册</span><b id="totalCards">0 / 24</b></button>
+ <button id="starBtn" aria-haspopup="dialog" aria-controls="album" title="Collect the six hidden stars"></button>
 </div></div>
 <div id="cards" class="grid"></div>
 <aside hidden id="starNote"><div class="row"><span id="noteCount"></span><button id="noteClose" class="icon" aria-label="Close fact"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M6 18L18 6"/></svg></button></div><div id="clue" aria-live="polite"></div><button id="openGift" aria-haspopup="dialog" aria-controls="album">Star book <span class="cn">查看星星册</span></button></aside>
 <dialog id="album" aria-labelledby="starTitle"><div class="head"><h2 id="starTitle">Star book<span class="cn">星星册</span></h2><button id="albumClose" class="icon" aria-label="Close star book"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M6 18L18 6"/></svg></button></div>
-<div id="bonus"><img id="postcard" alt="Stay curious. The little cat rests on books beneath five stars."><button id="saveCard">Save souvenir <span class="cn">下载纪念明信片</span> ↓</button></div><p id="albumIntro"></p><div id="pages"></div></dialog>
+<div id="bonus"><img id="postcard" alt="Stay curious. The little cat rests on books beneath six stars."><button id="saveCard">Save souvenir <span class="cn">下载纪念明信片</span></button></div><p id="albumIntro"></p><div id="pages"></div></dialog>
 </section>
 <section id="labSpace" class="wrap" aria-labelledby="labHeading" hidden>
  <div class="lab-top">
@@ -412,7 +384,7 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
  <p id="mailRules">One draw per subject each day. Each card has a 25% chance, including repeats.<span class="cn">每天每科随机下载一张，四款等概率，可能重复。</span></p>
  <p class="mail-local">This browser only · Resets at local midnight <span class="cn">本机保存，零点刷新</span></p>
 </dialog>
-<script src="subject-art.js?v=3"></script>
+<script src="subject-art.js?v=4"></script>
 <script>
 const $=id=>document.getElementById(id),root=document.documentElement;
 const site='./';
@@ -422,7 +394,8 @@ const models=[
  ['Physics','物理','Atomic model','原子模型','#dceee8','#007965','Electron paths are illustrative.','示意模型，轨道不代表电子的实际路径。'],
  ['Chemistry','化学','NaCl lattice','氯化钠晶格','#f0e7f6','#83459c','Rotate the lattice and see why salt is brittle.','旋转晶格，观察盐晶体为什么易碎。'],
  ['Biology','生物','DNA double helix','DNA 双螺旋','#e7efdb','#56772f','Base pairs connect the two strands.','碱基对连接两条链。'],
- ['Economics','经济学','Coin shower','金币雨','#f9ebcf','#aa481e','What would you do if it rained coins?','如果天上下金币雨，你会怎么花？']
+ ['Economics','经济学','Coin shower','金币雨','#f9ebcf','#aa481e','What would you do if it rained coins?','如果天上下金币雨，你会怎么花？'],
+ ['Psychology','心理学','Necker cube','内克尔立方体','#fbe2e6','#9a3d5a','Pause the cube. Which face seems closer?','暂停转动，哪一面看起来更靠近你？']
 ];
 const cn=s=>'<span class="cn">'+s+'</span>';
 document.querySelectorAll('[data-path]').forEach(a=>a.href=site+a.dataset.path);
@@ -430,13 +403,14 @@ const cube='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9
 const starIcon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14.3 4.3Q16 .9 17.7 4.3L21 11l7 1q3 .4.9 2.7l-5.2 5.2 1.3 7q.5 3-2.5 1.4L16 25l-6.5 3.3Q6.5 30 7 27l1.3-7.1-5.2-5.2Q1 12.4 4 12l7-1Z"/></svg>';
 const foundStars=new Set();
 // Coordinates relative to the width of each illustration.
-const starSpots=[[16,14],[14,41],[87,15],[18,34],[84,18]];
+const starSpots=[[16,14],[14,41],[87,15],[18,34],[84,18],[15,18]];
 const facts=[
  ['One long loop','一条线的旅行','Trace a trefoil all the way round. Three crossings, but you never have to lift your pencil.','沿三叶结走一圈，穿过三个交叉点，铅笔一次也不用抬。'],
  ['A tiny neighbourhood','小小的邻居','Almost all the mass of an atom is packed into its tiny nucleus.','原子核虽然很小，却集中了原子几乎全部的质量。'],
  ['Six neighbours','六个邻居','Inside a salt crystal each sodium ion has six nearest chloride neighbours. Can you find all six?','在食盐晶体内部，每个钠离子都有六个最近的氯离子。转转模型，找齐六个了吗？'],
  ['A perfect match','最佳拍档','In a DNA double helix, A pairs with T and G pairs with C.','DNA 双螺旋里，A 和 T 配对，G 和 C 配对。'],
- ['One coin, two wishes','一枚金币，两个愿望','One last coin. A book or a cake? The value of your next best choice is the opportunity cost.','最后一枚金币，买书还是买蛋糕？你放弃的最佳选择的价值，就是机会成本。']
+ ['One coin, two wishes','一枚金币，两个愿望','One last coin. A book or a cake? The value of your next best choice is the opportunity cost.','最后一枚金币，买书还是买蛋糕？你放弃的最佳选择的价值，就是机会成本。'],
+ ['Two ways to see','两种视角','Look at the still cube for a while. The front and back can appear to swap, even as the lines stay put.','盯着静止的立方体看一会儿。线条没动，前后两个面却可能看起来对调了。']
 ];
 const keys=models.map(([en])=>en.toLowerCase());
 $('cards').innerHTML=models.map(([en,zh],i)=>{
@@ -445,7 +419,7 @@ $('cards').innerHTML=models.map(([en,zh],i)=>{
   '<a class="card" href="#'+keys[i]+'">'+
   '<span class="scene">'+subjectArt(i)+'</span>'+
   '<span class="card-title">'+en+cn(zh)+'</span>'+
-  '<span class="model-link">Browse '+cn('进入学科')+arrow+'</span></a>'+
+  '<span class="model-link">Browse '+cn('进入学科')+'</span></a>'+
   '<button class="secret" aria-expanded="false" aria-controls="starNote" style="left:clamp(23px,'+x+'%,100% - 23px);top:max(23px,'+y+'cqw)">'+starIcon+'</button></article>'
 }).join('');
 const album=$('album'),starBtn=$('starBtn'),entries=[...document.querySelectorAll('.subject-entry')];
@@ -460,9 +434,9 @@ function refreshStars(){
   el.classList.toggle('discovered',done);
   el.querySelector('.secret').setAttribute('aria-label',models[i][0]+(done?' · Read the star':' · Find the star'))
  });
- starBtn.innerHTML='<span class="pocket">'+starIcon+'</span><span>Star book '+cn('星星册')+'</span><b>'+foundStars.size+' / 5</b>';
- starBtn.setAttribute('aria-label','Star book · '+foundStars.size+' of 5 stars');
- starBtn.classList.toggle('full',foundStars.size===5)
+ starBtn.innerHTML='<span class="pocket">'+starIcon+'</span><span>Star book '+cn('星星册')+'</span><b>'+foundStars.size+' / '+entries.length+'</b>';
+ starBtn.setAttribute('aria-label','Star book · '+foundStars.size+' of '+entries.length+' stars');
+ starBtn.classList.toggle('full',foundStars.size===entries.length)
 }
 function closeNote(){
  const active=$('cards').querySelector('.celebrate');
@@ -484,7 +458,7 @@ function discover(i){
  item.append(note);
  note.hidden=false;
  $('clue').innerHTML='<strong>'+title+' '+cn(zh)+'</strong><span>'+desc+' '+cn(cnDesc)+'</span>';
- $('noteCount').innerHTML=foundStars.size===5?'5 / 5 · '+cn('集齐啦！')+' ★':foundStars.size+' / 5';
+ $('noteCount').innerHTML=foundStars.size+' / '+entries.length+(foundStars.size===entries.length?' · '+cn('集齐啦！')+' ★':'');
  const rect=note.getBoundingClientRect();
  if(rect.bottom>innerHeight-8)window.scrollBy({top:rect.bottom-innerHeight+16});
 }
@@ -503,11 +477,11 @@ document.addEventListener('focusin',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('starNote').hidden)$('noteClose').click()});
 function openAlbum(){
  closeNote();
- const complete=foundStars.size===5;
- $('albumIntro').innerHTML=complete?'Five little worlds, one curious cat. '+cn('五个小世界，一只好奇的猫。'):'Tap a star for a fun fact. '+cn('点点插画中的星星，读一条学科趣闻。');
+ const complete=foundStars.size===entries.length;
+ $('albumIntro').innerHTML=complete?'Six little worlds, one curious cat. '+cn('六个小世界，一只好奇的猫。'):'Tap a star for a fun fact. '+cn('点点插画中的星星，读一条学科趣闻。');
  $('pages').innerHTML=facts.map(([title,zh,txt,descr],i)=>{
   const unlocked=foundStars.has(i), [en,subject]=models[i];
-  return '<div class="page '+(unlocked?'unlocked':'')+'"><span>'+starIcon+'</span><div><strong>'+en+' '+cn(subject)+'</strong>'+(unlocked?'<p>'+txt+' '+cn(descr)+'</p>':'')+'</div><button aria-label="'+(unlocked?'Open 3D model · ':'Find the star · ')+en+'" data-seek="'+i+'">'+(unlocked?'3D':('Find '+cn('寻找')))+arrow+'</button></div>'
+  return '<div class="page '+(unlocked?'unlocked':'')+'"><span>'+starIcon+'</span><div><strong>'+en+' '+cn(subject)+'</strong>'+(unlocked?'<p>'+txt+' '+cn(descr)+'</p>':'')+'</div><button aria-label="'+(unlocked?'Open 3D model · ':'Find the star · ')+en+'" data-seek="'+i+'">'+(unlocked?'3D':('Find '+cn('寻找')))+'</button></div>'
  }).join('');
  if(!$('postcard').hasAttribute('src')){
   $('postcard').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(subjectArt.postcard())
@@ -667,7 +641,8 @@ function pose(k,t){
   case 1:return rotation(.12+.26*sin(t*1.5),-.72*t,.12*cos(t));
   case 2:return rotation(.39+.22*sin(1.7*t),.63+.92*t,-.09+.13*sin(t*2));
   case 3:return rotation(-1.8*t,.22*sin(1.4*t),.87+.11*cos(t*1.7));
-  case 4:return rotation(.034*sin(t*8),.155*sin(t*5),.032*cos(t*7))
+  case 4:return rotation(.034*sin(t*8),.155*sin(t*5),.032*cos(t*7));
+  case 5:return rotation(.33,.42+.43*t,0)
  }
 }
 function paint(canvas,k,t=0,small=false){
@@ -678,6 +653,22 @@ function paint(canvas,k,t=0,small=false){
  g.translate(w*.5,h*.5);
  if(k===2&&!small){saltLab.paint(g,w,h,night);return}
  const edge=Math.min(w,h),target=Math.min(1024,Math.ceil(edge*2));
+ if(k===5){
+  // Equal edges and orthographic projection keep both depth interpretations possible.
+  const turn=pose(k,t),hand=rotation(small?0:pitch,small?0:yaw,0);
+  const vertices=Array.from({length:8},(_,i)=>{
+   const [x,y]=hand(turn([1,2,4].map(bit=>i&bit?1:-1)));
+   return [x*edge*.247,-y*edge*.247]
+  });
+  g.strokeStyle=night?'#ffa3bc':'#943556';g.lineWidth=Math.max(2,edge*.011);g.lineCap='round';
+  g.beginPath();
+  vertices.forEach((p,i)=>{
+   for(const bit of [1,2,4])if(!(i&bit)){g.moveTo(...p);g.lineTo(...vertices[i|bit])}
+  });
+  g.stroke();g.fillStyle=night?'#ffd4dc':'#732546';
+  for(const p of vertices){g.beginPath();g.arc(...p,edge*.012,0,T);g.fill()}
+  return
+ }
  if(target!==size){
   size=buffer.width=buffer.height=target;
   raster=ctx.createImageData(size,size);depth=new Float32Array(size*size)
@@ -948,18 +939,19 @@ root.classList.toggle('dark',pref('theme')==='dark');language(pref('zh')==='0');
 new ResizeObserver(redraw).observe(art);
 play(run);
 </script>
-<script src="paper-catalog.js?v=3"></script>
-<script src="ib-catalog.js?v=1"></script>
-<script src="exam-catalog.js?v=1"></script>
-<script src="course-nav.js?v=8"></script>
+<script src="paper-catalog.js?v=4"></script>
+<script src="ib-catalog.js?v=2"></script>
+<script src="exam-catalog.js?v=2"></script>
+<script src="course-nav.js?v=9"></script>
 <script src="nacl.js?v=1"></script>
 <script src="library-api.js?v=5"></script>
 <script src="pdf-viewer.js?v=2"></script>
-<script src="study-hub.js?v=30"></script>
-<script src="library-student.js?v=7"></script>
+<script src="study-hub.js?v=31"></script>
+<script src="library-student.js?v=8"></script>
 <script src="postcards-mathematics.js?v=1"></script>
 <script src="postcards-physics-chemistry.js?v=1"></script>
 <script src="postcards-biology-economics.js?v=1"></script>
-<script src="postcard-print.js?v=1"></script>
-<script src="postcards.js?v=1"></script>
+<script src="postcards-psychology.js?v=1"></script>
+<script src="postcard-print.js?v=2"></script>
+<script src="postcards.js?v=2"></script>
 </body></html>

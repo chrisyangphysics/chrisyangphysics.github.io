@@ -11,23 +11,43 @@ const {catalog,contests,rows,events}=runInNewContext(
 test('All subjects have both syllabuses and correctly assigned AS and A2 components',()=>{
  const codes=new Set();
  for(const s of catalog){
-  assert.equal(s.as,s.key==='economics'?'12':s.i===0?'1245':'123');
-  assert.equal(s.a2,s.key==='economics'?'34':s.i===0?'3456':'45');
+  assert.equal(s.as,['economics','psychology'].includes(s.key)?'12':s.i===0?'1245':'123');
+  assert.equal(s.a2,['economics','psychology'].includes(s.key)?'34':s.i===0?'3456':'45');
   for(const code of [s.ig,s.al]){
    assert.ok(!codes.has(code));
    codes.add(code);
    const series=Object.keys(rows).filter(k=>k.startsWith(code+'_'));
-   assert.ok(series.length>=(s.i===0?19:60),code);
+   if(code==='0266'){
+    assert(s.igSpecimen);
+    assert.deepEqual(series,['0266_p27']);
+    assert.equal(Object.keys(rows['0266_p27'].files).length,4);
+    continue;
+   }
+   assert.ok(series.length>=(s.i===0?19:code==='9990'?27:60),code);
    for(const season of ['m','s','w'])assert.ok(rows[code+'_'+season+'24']);
   }
  }
- assert.equal(codes.size,10);
+ assert.equal(codes.size,12);
+});
+test('Psychology papers and specimens each have their own mark scheme',()=>{
+ const counts={as:0,a2:0};
+ for(const [key,row] of Object.entries(rows)){
+  if(!/^(0266|9990)_/.test(key))continue;
+  for(const part of Object.keys(row.files).filter(k=>k.startsWith('qp'))){
+   const number=part.slice(2);
+   assert(row.files['ms'+number],key+' / '+number);
+   if(key[5]!=='p')counts[Number(number[0])<=2?'as':'a2']++;
+  }
+ }
+ assert(counts.as>=120&&counts.a2>=118);
 });
 test('Every question, key and insert belongs to the indicated syllabus, session and variant',()=>{
  const ids=new Set(catalog.flatMap(s=>[s.ig,s.al]));
  for(const [key,row] of Object.entries(rows)){
   assert.ok(ids.has(key.slice(0,4)),key);
   if(row.slug)assert.ok(row.slug.includes(key.slice(0,4))&&/^[a-z0-9-]+$/.test(row.slug));
+  else if(key[5]==='p')assert.equal(new URL(row.base).hostname,'www.cambridgeinternational.org');
+  else if(key.startsWith('9990_'))assert(['cdn.qualifiedquest.com','bestexamhelp.com','exam.now','pastpapers.papacambridge.com'].includes(new URL(row.base).hostname));
   else assert.equal(new URL(row.base).hostname,/^(9709|0580)_/.test(key)?'bestexamhelp.com':'cdn.qualifiedquest.com');
   assert.ok(Object.keys(row.files).some(k=>k.startsWith('qp')),key);
   for(const [k,file] of Object.entries(row.files)){
@@ -104,7 +124,7 @@ test('All competition selectors resolve to official or licensed papers, with NEC
   for(const [year,files] of Object.entries(years)){
    if(id==='NEC')assert.ok(['Adam Smith','David Ricardo'].includes(year));
    else assert.match(year,/^(19|20)\d{2}$/);
-   assert.ok(Object.keys(files).some(k=>['QP','QP1','A','MCQ','Combined','OQ','Micro','I','PaperA','SA','Jan'].includes(k)),id+year);
+   assert.ok(Object.keys(files).some(k=>['GrandTest','QP','QP1','A','MCQ','Combined','OQ','Micro','I','PaperA','SA','Jan'].includes(k)),id+year);
    for(const url of Object.values(files)){
     assert.equal(new URL(url).protocol,'https:');
     assert.doesNotMatch(url,/["<>\s]/);

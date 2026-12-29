@@ -236,3 +236,10 @@ python3 -m http.server 8000 --bind 127.0.0.1
 - 在 `task/physics-papers` 补充 [竞赛中心的 G5 加试](https://chrisyangphysics.github.io/competitions.html?view=g5)。首页下载区的竞赛入口和站内搜索均已接入。专业对照支持 42 个方向和五校速览，切换到练习或加试日历时保留专业。2027 入学资料按学校、课程、学院及录取条件区分，具体招生页优先。
 - G5 专区有 12 项现行考试、选考方案与院系评估及 6 种旧制试卷。核验 338 个 PDF 或 ZIP 资料链接，未托管试卷。18 个 Pearson VUE 机考入口和 LNAT 线上样题可能要求浏览器验证，未自动完成机考。日期及成绩数据需按申请季复核，未公布的考期保留院校通知。
 - 本地通过 111 项自动化测试，另检查 928 组 G5 中英文深浅色布局、专业和 UCAS 检索、校内加试、申请批次、日历导出及原有下载页。运行方法与更新位置见 [README](README.md)。
+
+## 2026-12-29 心理学
+
+- 新增 [心理学概览](https://chrisyangphysics.github.io/#psychology)、[下载](https://chrisyangphysics.github.io/#psychology-files)、[内克尔立方体](https://chrisyangphysics.github.io/#labs-psychology)、星星与四张明信片。保留原五科学科编号和收藏记录，心理学为 5。
+- 试卷目录新增 514 份题卷及配套评分标准。剑桥 244 份含 6 份样卷，Edexcel 154 份，AQA 和 OxfordAQA 111 份含 6 份样卷，IB 5 份。原件由来源站托管。2020 年 6 月剑桥未开考卷单独标注。分数线新增 236 条记录。
+- [IPsyO](https://chrisyangphysics.github.io/competitions.html?view=calendar&subject=psychology) 对接资格截止日期、两个模块、样题及 2025 和 2026 年个人奖牌结果。题库可能需要登录。G5 专业对照补充伦敦政经和 UCL 相关课程的官方链接。
+- Supabase 已应用 `20261229164846_enable_psychology_library_subject.sql`，更新 `library` 的分类校验和 `capabilities`。保留既有管理员验证、行级权限和存储策略。正式环境只读核对资料列表，上传、编辑和下载测试使用隔离数据库。

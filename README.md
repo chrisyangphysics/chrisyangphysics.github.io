@@ -1,12 +1,12 @@
 # Chris’s Utopia
 
-[访问首页](https://chrisyangphysics.github.io/) · [物理课程](https://chrisyangphysics.github.io/#physics) · [化学课程](https://chrisyangphysics.github.io/#chemistry) · [跨学科实验室](https://chrisyangphysics.github.io/#labs) · [IGCSE 物理资料](https://chrisyangphysics.github.io/downloads.html)
+[访问首页](https://chrisyangphysics.github.io/) · [物理课程](https://chrisyangphysics.github.io/#physics) · [化学课程](https://chrisyangphysics.github.io/#chemistry) · [心理学](https://chrisyangphysics.github.io/#psychology) · [跨学科实验室](https://chrisyangphysics.github.io/#labs) · [IGCSE 物理资料](https://chrisyangphysics.github.io/downloads.html)
 
 正式站从 `main` 发布，整合测试使用 `preview`。跨电脑接手请先读 [HANDOFF.md](HANDOFF.md)，再核对远程分支。首页源文件为 `index.html`，旧预览入口 `home.html` 仅负责跳转。
 
 ## 多学科网站结构
 
-- 首页五张插画进入对应学科的概览。数学、物理、化学、生物、经济学共用三个入口。顶部的 A Level 和 IB 菜单提供按阶段查找的快捷方式。
+- 首页六张插画进入对应学科的概览。数学、物理、化学、生物、经济学、心理学共用三个入口。顶部的 A Level 和 IB 菜单提供按阶段查找的快捷方式。
 - 资料下载 `#downloads` 和视频 `#videos` 共用学科和阶段筛选。A Level 下有 IG、AS、A2，IB 下有 SL、HL。按学科进入时可用 `#physics-ig-files`、`#physics-ig-videos` 这样的链接。视频尚未发布。资料页保留原有 9 份 IG 物理 PDF、预览和 ZIP。
 - 实验室 `#labs` 按学科分区，模型与专题演示共用搜索。[物理实验室](https://chrisyangphysics.github.io/#labs-physics)先按力学、热学、光学、电学、磁学、波动、核物理和量子物理分组，再按 [IG](https://chrisyangphysics.github.io/#labs-physics-ig)、[AS](https://chrisyangphysics.github.io/#labs-physics-as)、[A2](https://chrisyangphysics.github.io/#labs-physics-a2) 及主题组合筛选，例如 `#labs-physics-as-optics`。其他学科沿用 `#labs-chemistry` 等学科入口。旧的 `labs.html#all` 转到总览，`labs.html#flow` 等具体实验仍在原地址。
 - 内容只收录负责人提供或明确指定的项目。无内容的栏目显示未发布状态。不要自行生成题目、练习册、视频示例或追加实验。课程内原有练习、复习及旧链接保留。
@@ -26,9 +26,10 @@
 - 核对后运行 `node --test tools/competition-hub.test.mjs tools/papers.test.mjs`，再检查赛区、年度选择、手机布局及导出的日历文件。小程序在单独项目中运行 `node sync.cjs` 和 `node check.cjs`，不会随网站部署自动发布。
 
 - 在 [资料下载](https://chrisyangphysics.github.io/#downloads) 选择 CIE、Edexcel、AQA、IB 或竞赛。试卷入口按学科和阶段生成，原有学习资料、权限和下载限额仍由资料库管理。试卷 PDF 留在来源站，目录只存链接和文件名。
+- [心理学](https://chrisyangphysics.github.io/#psychology-files)的 IGCSE 0266 自 2027 年开考，目前只展示剑桥官方样卷。收录首批历年卷时，同步调整 `paper-catalog.js` 的 `igSpecimen`、首页搜索和 `tools/papers.test.mjs`。9990 的 AS 为 Paper 1、2，A2 为 Paper 3、4。IPsyO 用官网成绩榜中每个奖项的最低分，跨年计分不同，分开展示。
 - [Edexcel](https://chrisyangphysics.github.io/exam-papers.html?board=edexcel) 与 [OxfordAQA](https://chrisyangphysics.github.io/exam-papers.html?board=aqa) 可切换国际或英国课程。维护 `exam-catalog.js` 的课程代码、`edexcel-papers.js` 和 `aqa-papers.js` 的文件清单。样卷日期填 0，国际版单元保留 A、R 等变体。按实际卷面核对科目、考季、卷号和评分标准。
-- [中国考区 A Level 分数线](https://chrisyangphysics.github.io/grade-boundaries.html) 覆盖五科。CIE 按报考组合或单卷显示，Edexcel 和 OxfordAQA 按国际课程单元显示。更新任一试卷清单或 `grade-data.js` 后运行 `node tools/grade-links.mjs`，再运行 `node --test tools/*.test.mjs`。
-- [IB 历年真题](https://chrisyangphysics.github.io/ib-papers.html?subject=physics&level=hl) 按课程和 SL、HL 分开，数学按 AA、AI 分开。在 `ib-catalog.js` 按卷面日期、卷号及评分标准核对 [IBO 公开材料](https://www.ibo.org/en/programmes/diploma-programme/assessment-and-exams/sample-exam-papers/)。目前收录 2025 年 5 月考季的 32 份试卷、31 份评分标准和另外 5 套样卷。经济 Paper 2 为 SL / HL 共用卷。数学 AA HL Paper 3 未核实评分标准，保留 `null`。不要按文件名推断其他资料，部分浏览器会遇到官网验证。运行 `node --test tools/ib-papers.test.mjs` 检查入口。
+- [中国考区 A Level 分数线](https://chrisyangphysics.github.io/grade-boundaries.html) 覆盖六科。CIE 按报考组合或单卷显示，Edexcel 和 OxfordAQA 按国际课程单元显示。更新任一试卷清单或 `grade-data.js` 后运行 `node tools/grade-links.mjs`，再运行 `node --test tools/*.test.mjs`。
+- [IB 历年真题](https://chrisyangphysics.github.io/ib-papers.html?subject=physics&level=hl) 按课程和 SL、HL 分开，数学按 AA、AI 分开。在 `ib-catalog.js` 按卷面日期、卷号及评分标准核对 [IBO 公开材料](https://www.ibo.org/en/programmes/diploma-programme/assessment-and-exams/sample-exam-papers/)。目前收录 2025 年 5 月考季的 37 份试卷、35 份不同的评分标准和另外 5 套样卷。经济 Paper 2 为 SL / HL 共用卷。心理学 Paper 2 分卷，共用评分标准。数学 AA HL Paper 3 未核实评分标准，保留 `null`。不要按文件名推断其他资料，部分浏览器会遇到官网验证。运行 `node --test tools/ib-papers.test.mjs` 检查入口。
 - `paper-catalog.js` 定义学科、大纲代码、AS 与 A2 卷别、赛事名称。`archive-page.js` 在两个页面共用。`papers.html?code=9708&paper=a2` 可附加 `year=2024&series=s&variant=32`。`competitions.html?event=UKChO&year=2025` 可指定竞赛和年份。原物理链接保留参数后跳转。
 - 新增 CIE 试卷时核对来源目录中的科目、考季、卷号和文件名。物理存于 `physics-data.js`，数学存于 `math-papers.js`，其余科目存于 `cie-data.js`。仅收录实际列出或核验过的链接。合卷评分标准用 `ms`，附页用 `in卷号`。9700 的 2020 年 3 月目录原先误列化学卷，改用 Qualified Quest 的独立来源。
 - 竞赛只链接主办方公开材料。物理存于 `competition-data.js`，其余科目存于 `contest-archives.js`。题型标签见 `competitions.js`，NEC 样题按组别展示。更新后运行 `node --test tools/papers.test.mjs`，另用浏览器核对来源文件和预览下载。

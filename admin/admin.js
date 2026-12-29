@@ -1,6 +1,6 @@
 'use strict';
 const api=window.utopiaLibrary, el=id=>document.getElementById(id);
-const subjects=['数学 Mathematics','物理 Physics','化学 Chemistry','生物 Biology','经济学 Economics'];
+const subjects=['数学 Mathematics','物理 Physics','化学 Chemistry','生物 Biology','经济学 Economics','心理学 Psychology'];
 const login=el('login'), edit=el('edit'), fields=edit.elements, panel=el('panel'), upload=el('upload');
 let rows=[],editing=null,queue=[],busy=false;
 function msg(text){el('message').textContent=text}

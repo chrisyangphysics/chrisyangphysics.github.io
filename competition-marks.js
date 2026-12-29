@@ -113,6 +113,10 @@ const competitionMarks=(()=>{
   [2025,151.137,130.583,104.164],[2026,157.054,127.475,99.594]
  ],y=>primary('IEO',y===2026?'https://tools.ieo-official.org/results':
   'https://files.ieo-official.org/'+y+(y<=2023?'/IEO_Results_'+y+'.xlsx':'/IEO_Final_Report_'+y+'.pdf')));
+ // The published lists contain medalists' scores, not announced qualifying thresholds.
+ data('IPsyO','individual',['Individual medals · Lowest published score','个人奖牌 · 榜单最低分'],medals,[
+  [2025,274.67,262.67,239],[2026,346,323,248]
+ ],y=>primary('IPsyO','https://www.ipsyo.org/past-ipsyo/'+y+'_IPsyO_Results_Summary_Web.html'),{separateScales:true});
  const math=typeof module==='undefined'?addMathMarks:require('./math-marks.js');
  math(data,primary,secondary);
  const legends={

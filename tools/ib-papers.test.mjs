@@ -30,12 +30,18 @@ test('IB papers, markschemes and separate specimens have distinct public IB addr
    const prefix=r.level==='both'?'sl-and-hl':r.level;
    assert.equal(q.replace('---economics','--economics'),prefix+'-sample-exam-paper-'+r.number.toLowerCase()+'--'+variant+'.pdf');
    if(!r.mark){assert.equal(r.code,'2225–7108');continue}
+   if(c.key==='psychology'&&r.number==='2'){
+    assert.equal(r.mark,r.question.replace(/(sl|hl)-sample-exam/,'sl-and-hl-mark-scheme'));
+    if(r.level==='sl')add(r.mark);
+    else assert.equal(r.mark,c.papers.find(p=>p.level==='sl'&&p.number==='2').mark);
+    continue;
+   }
    add(r.mark);
    assert.equal(r.mark,r.question.replace('sample-exam','mark-scheme').replace('---economics','--economics'));
   }
  }
- assert.equal(codes.size,32);
- assert.equal(files.size,68);
+ assert.equal(codes.size,37);
+ assert.equal(files.size,77);
 });
 test('IB stage links preserve subject, level and paper order across the two maths tracks',()=>{
  const urls=new Set();
@@ -48,7 +54,7 @@ test('IB stage links preserve subject, level and paper order across the two math
   assert.equal(url.searchParams.get('level'),level);
   assert.deepEqual(ibPapersFor(c,level).map(r=>r.number),[1,2,3].includes(c.i)?['1A','1B','2']:level==='hl'?['1','2','3']:['1','2']);
  }
- assert.equal(urls.size,12);
+ assert.equal(urls.size,14);
 });
 test('Economics SL and HL use the same paper 2 but distinct paper 1 files',()=>{
  const e=subject('economics'),sl=ibPapersFor(e,'sl'),hl=ibPapersFor(e,'hl');

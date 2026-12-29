@@ -117,7 +117,7 @@ header:has(.directory:not([hidden]))::after{content:"";position:fixed;inset:var(
  .directory-side{padding:7px 2%;border-right:0;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1}
  .directory-side>a,.directory-side button .cn{display:none}
  .directory-side>div{display:flex}
- .directory-side button{flex:1;justify-content:center;flex-direction:column;gap:3px;padding:6px 2px;font-size:12px}
+ .directory-side button{flex:1;text-align:center;justify-content:center;flex-direction:column;gap:3px;padding:6px 2px;font-size:12px}
  .directory-side .emblem{width:27px;height:27px}
  .emblem svg{width:17px}
  .directory-main{padding:8px 5% 16px}

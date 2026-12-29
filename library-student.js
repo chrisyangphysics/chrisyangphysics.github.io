@@ -28,7 +28,7 @@
   for(const item of items){
    if(admin&&!item.published)continue;
    const {id,subject,stage,title,chapter,kind,ext,access}=item;
-   if(!/^[a-f0-9-]{36}$/.test(id)||!courseNav.hasStage(stage)||!/^[0-4]$/.test(subject))continue;
+   if(!/^[a-f0-9-]{36}$/.test(id)||!courseNav.hasStage(stage)||!keys[subject]||!/^\d$/.test(subject))continue;
    const r={i:+subject,type:'files',stage,rank:item.rank,sortTitle:title,en:escape(title),zh:escape(chapter),path:'file:'+id,fileId:id,previewable:ext==='pdf'&&access==='open',
     tag:escape(ext.toUpperCase())+(access==='locked'?' · Code '+cn('口令'):admin?' · Public '+cn('公开'):''),keywords:kind+' '+stage+' '+title+' '+chapter};
    files.set(id,item);records.push(r);indexItems.push(indexResource(r));

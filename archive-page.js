@@ -13,8 +13,9 @@ for(const s of (byId('archive')?contestCatalog:paperCatalog))subjectPicker.add(n
 
 function showArchive(s,area){
  const contest=area==='competitions';
- const title=s.en+(contest?' competitions':' past papers');
- const chinese=s.zh+(contest?'竞赛试卷':'历年真题');
+ const specimen=area==='ig'&&s.igSpecimen;
+ const title=s.en+(contest?' competitions':specimen?' specimen papers':' past papers');
+ const chinese=s.zh+(contest?'竞赛试卷':specimen?'官方样卷':'历年真题');
  document.title=dual(title,chinese)+' | Chris’s Utopia';
  byId('heading').innerHTML=title+' <span>'+chinese+'</span>';
  subjectPicker.value=s.key;

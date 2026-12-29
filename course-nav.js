@@ -27,6 +27,7 @@ function createCourseNav(){
    return [[base+'analysis-and-approaches-en.pdf','AA · Analysis and approaches','分析与方法'],
     [base+'applications-and-interpretations-en.pdf','AI · Applications and interpretation','应用与解释']]
   }
+  if(keys[i]==='psychology')return [[ibRoot+'programmes/diploma-programme/curriculum/individuals-and-societies/psychology/','IB Psychology','官方课程简介']];
   return [[ibPDF+(i===4?'programmes/dp/pdfs/'+s+'-economics-en.pdf':
     'recognition/pdfs/dp_sciences_'+keys[i]+'_subject-brief_jan_2022_e.pdf'),'IB subject brief','官方课程简介']]
  }
@@ -36,7 +37,8 @@ function createCourseNav(){
   'M12 12h.01M20.5 3.5c-4-4-21 13-17 17s21-13 17-17ZM3.5 3.5c4-4 21 13 17 17s-21-13-17-17Z',
   groups.labs[2],
   'M4 20 15 9M6 18C-2 5 15 7 20 3c1 13-6 18-14 15ZM10 14h5M10 14v-3',
-  'M3 7c0-4 14-4 14 0S3 11 3 7Zm0 0v5c0 2 4 3 7 3M3 12v4c0 2 3 3 6 3M17 7v3M21 16a5 5 0 1 1-10 0 5 5 0 1 1 10 0Z'
+  'M3 7c0-4 14-4 14 0S3 11 3 7Zm0 0v5c0 2 4 3 7 3M3 12v4c0 2 3 3 6 3M17 7v3M21 16a5 5 0 1 1-10 0 5 5 0 1 1 10 0Z',
+  'M2 12Q12-2 22 12Q12 26 2 12ZM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z'
  ];
  function panelBody(programme,i){
   const ib=programme==='ib',subject=!ib&&paperCatalog.find(s=>s.i===i);
@@ -47,7 +49,10 @@ function createCourseNav(){
     const [en,zh,icon]=groups[kind];
     return '<a href="'+path(i,s,kind)+'">'+graphic(icon)+'<span>'+en+' '+cn(zh)+'</span></a>'
    }).join('');
-   const papers=subject?'<a href="'+paperUrl(subject,s)+'">'+graphic('M5 3h14v18H5zM9 8h6M9 12h6M9 16h4')+'<span>Papers '+cn('真题')+'</span></a>':'';
+   const sample=s==='ig'&&subject?.igSpecimen;
+   const paperLink=(url,en,zh)=>'<a href="'+url+'">'+graphic('M5 3h14v18H5zM9 8h6M9 12h6M9 16h4')+'<span>'+en+' '+cn(zh)+'</span></a>';
+   const papers=subject?paperLink(paperUrl(subject,s),sample?'Specimen':'Papers',sample?'样卷':'真题'):
+    ibCatalog.filter(c=>c.i===i).map(c=>paperLink(ibUrl(c,s),i===0?c.key.slice(-2).toUpperCase():'Papers','真题')).join('');
    const selected=current===i&&currentStage===s;
    return '<div class="level level-'+s+'"><a class="level-head" href="'+target+'"'+
     (selected?' aria-current="page"':'')+'><strong>'+key+'</strong><span>'+

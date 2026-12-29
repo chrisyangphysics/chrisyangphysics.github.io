@@ -27,6 +27,16 @@ test('Competition dates resolve to a catalogue entry, area, valid date and publi
   assert.equal(row.start,undefined);
  }
 });
+test('IPsyO distinguishes qualification from its two July modules',()=>{
+ const rows=when('2026-12-29T09:00Z').filter(r=>r.id==='IPsyO');
+ assert.equal(rows.length,2);
+ const [a,b]=rows;
+ assert(a.qualification&&b.qualify);
+ assert.deepEqual([a.open,a.close,a.start,b.start],['2027-01-01','2027-06-30','2027-07-10','2027-07-31']);
+ const calendar=time.calendar(a,a.id,{open:'Open',close:'Qualify',exam:'A'});
+ for(const day of ['20270101','20270630','20270710'])assert(calendar.includes('DTSTART;VALUE=DATE:'+day));
+ assert(!calendar.includes('20270731'));
+});
 test('China countdown uses Beijing midnight and local exam times; UK dates remain independent',()=>{
  const b=d=>item(d,'BBO');
  assert.equal(b('2026-12-28T17:30Z').days,7);
@@ -114,6 +124,8 @@ test('Score rows have real linked sources, unique years and coherent series',()=
  assert.equal(mark('IPC','online',2026)[0],22);
  assert.equal(mark('BBO','global',2024)[0],58.96);
  assert.equal(mark('IEO','individual',2025)[0],151.137);
+ assert.deepEqual(Array.from(mark('IPsyO','individual',2025)),[274.67,262.67,239]);
+ assert.deepEqual(Array.from(mark('IPsyO','individual',2026)),[346,323,248]);
  assert.equal(mark('AMC10','springA',2021)[0],103.5);
  assert.notEqual(mark('AMC10','springA',2021)[0],mark('AMC10','a',2021)[0]);
 });

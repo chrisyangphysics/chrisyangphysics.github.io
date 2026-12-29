@@ -40,6 +40,9 @@ paperCatalog.push({i:0,key:'mathematics',en:'Mathematics',zh:'数学',ig:'0580',
  ['BMO1','BMO 1','British Mathematical Olympiad · Round 1','英国数学奥林匹克第一轮'],
  ['BMO2','BMO 2','British Mathematical Olympiad · Round 2','英国数学奥林匹克第二轮']
 ]});
+paperCatalog.push({i:5,key:'psychology',en:'Psychology',zh:'心理学',ig:'0266',al:'9990',as:'12',a2:'34',igSpecimen:true,events:[
+ ['IPsyO','IPsyO','International Psychology Olympiad','国际心理学奥林匹克']
+]});
 const contestCatalog=paperCatalog;
 const paperUrl=(s,stage='')=>'papers.html?code='+(stage==='ig'?s.ig:s.al)+(['as','a2'].includes(stage)?'&paper='+stage:'');
 const contestUrl=(s,event=s.events[0][0])=>'competitions.html?event='+event;

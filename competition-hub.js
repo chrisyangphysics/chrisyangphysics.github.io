@@ -26,7 +26,7 @@
   // Keep the additional archive off the critical path of the competition calendar.
   for(const file of ['g5-data','g5-archive','g5-calendar','g5']){
    const script=document.createElement('script');
-   script.async=false;script.src=file+'.js?v=1';
+   script.async=false;script.src=file+'.js?v=2';
    document.head.append(script);
   }
   return;
@@ -58,6 +58,7 @@
  const monthText=m=>byMonth(m+'-01',{year:'numeric',month:'long'});
  const monthOf=d=>d.slice(0,7);
  const register={open:tr('Registration opens','报名开始'),close:tr('Registration deadline','报名截止'),exam:tr('Exam','考试')};
+ const datesFor=r=>r.qualification?{...register,close:tr('Qualification deadline','资格截止')}:register;
  const gradeLink=(id,group)=>'<a href="'+page('marks',id,group)+'">'+tr('Cut-offs','分数线')+'</a>';
  const paperAction=id=>'<a href="'+paperLink(id)+'">'+(id==='NEC'?tr('Samples','样题'):tr('Papers','真题'))+'</a>';
  function restore(){
@@ -98,6 +99,7 @@
   const id=state.id;
   const first=id||choices[0].id;
   $('papersLink').href=paperLink(first);
+  $('g5Link').href='?view=g5'+(event(first).subject.key==='psychology'?'&major=psychology':'');
   const subjectQuery=state.subject?'&subject='+state.subject:'';
   if(marks){
    $('calLink').href=page('calendar',id)+'&region=all'+subjectQuery;
@@ -124,7 +126,7 @@
   if(r.active&&r.time&&!r.time.includes('–'))return tr('Started','已开考');
   if(r.active)return tr('In progress','进行中');
   if(!r.days)return {exam:tr('Today','今天考试'),close:tr('Due today','今天截止'),open:tr('Opens today','今天开放')}[r.kind];
-  const label={close:tr('to register','距报名截止'),open:tr('until registration','距报名开始'),exam:tr('to exam','距考试')}[r.kind];
+  const label={close:r.qualification?tr('to qualify','距资格截止'):tr('to register','距报名截止'),open:tr('until registration','距报名开始'),exam:tr('to exam','距考试')}[r.kind];
   const days='<strong>'+r.days+'</strong> '+tr(r.days===1?'day':'days','天');
   return english?days+' '+label:label+' '+days;
  }
@@ -135,7 +137,7 @@
    r.open?dateText(r.open)+' '+tr('onwards','起'):r.rule?lang(r.rule):r.qualify?tr('By invitation','受邀参加'):tr('See host','见主办方');
   const period=start===end?dateText(start):dateText(start)+' – '+(start.slice(0,4)===end.slice(0,4)?byMonth(end):dateText(end));
   const session=r.label?' · '+lang(r.label):'';
-  const registration=r.close&&!r.open?tr('Register by','报名截止'):tr('Registration','报名');
+  const registration=r.qualification?tr('Registration / Qualification deadline','报名开始 / 资格截止'):r.close&&!r.open?tr('Register by','报名截止'):tr('Registration','报名');
   return '<article class="meeting '+s.key+'">'+
    '<div class="topline"><div class="discipline">'+tr(s.en,s.zh)+' · '+lang(regions[r.region])+session+'</div>'+
    '<div class="count '+(r.ended?'ended':r.kind)+'">'+countdown(r)+'</div></div>'+
@@ -155,8 +157,8 @@
   let calendar=tr(['M','T','W','T','F','S','S'],[...'一二三四五六日']).map(s=>'<small>'+s+'</small>').join('')+'<i></i>'.repeat(pad);
   for(let date=first;monthOf(date)===m;date=shift(date,1)){
    const day=Number(date.slice(-2));
-   const hits=rows.flatMap(r=>milestones(r).filter(([d])=>d===date).map(([,kind])=>({name:short(r.id),kind})));
-   const tag=hits.map(h=>h.name+' '+(register[h.kind]||tr('Last day','考试结束'))).join(' · ');
+   const hits=rows.flatMap(r=>milestones(r).filter(([d])=>d===date).map(([,kind])=>({name:short(r.id),kind,label:datesFor(r)[kind]})));
+   const tag=hits.map(h=>h.name+' '+(h.label||tr('Last day','考试结束'))).join(' · ');
    const dots=[...new Set(hits.map(h=>['open','close'].includes(h.kind)?'reg':'sit'))];
    const num='<b'+(date===today?' aria-current="date"':'')+'>'+day+'</b>';
    calendar+=hits.length?'<button data-focus="day-'+date+'" data-period="'+date+'" aria-pressed="'+(date===state.period)+'" aria-label="'+dateText(date)+' '+tag+'" title="'+tag+'">'+num+'<i>'+dots.map(d=>'<em class="'+d+'"></em>').join('')+'</i></button>':num;
@@ -213,7 +215,7 @@
     const v=r.values[i];
     if(v==null)continue;
     const a=x(r.year),b=y(v);
-    path+=(prev===r.year-1?'L':'M')+a+' '+b;
+    path+=(!group.separateScales&&prev===r.year-1?'L':'M')+a+' '+b;
     prev=r.year;
     dots+='<circle cx="'+a+'" cy="'+b+'" r="4"><title>'+r.year+' · '+lang(legends[k])+' '+v+(percent?'%':'')+'</title></circle>';
    }
@@ -241,7 +243,7 @@
   const show=v=>v==null?'—':v+(percent?'%':'');
   const tabs=options.length===1?'<b class="category">'+lang(group.title)+'</b>':'<div class="switch">'+options.map(g=>'<button data-focus="group-'+g.key+'" data-group="'+g.key+'" aria-pressed="'+(g===group)+'">'+lang(g.title)+'</button>').join('')+'</div>';
   const reversed=rows.slice().reverse(),latest=reversed.find(r=>String(r.year)===state.year)||reversed[0];
-  const previous=rows.find(r=>r.year===latest.year-1);
+  const previous=group.separateScales?null:rows.find(r=>r.year===latest.year-1);
   state.year=String(latest.year);
   const summary=columns.map((k,i)=>{
    const v=latest.values[i],prior=previous?.values[i];
@@ -281,7 +283,7 @@
    const row=agenda(competitionGuide).find(r=>r.index===Number(d.ics));
    const title=[short(row.id),row.label&&lang(row.label),lang(regions[row.region])].filter(Boolean).join(' · ');
    const a=document.createElement('a');
-   a.href=URL.createObjectURL(new Blob([competitionTime.calendar(row,title,register)],{type:'text/calendar;charset=utf-8'}));
+   a.href=URL.createObjectURL(new Blob([competitionTime.calendar(row,title,datesFor(row))],{type:'text/calendar;charset=utf-8'}));
    a.download=[row.id,row.region,row.channel,row.start].filter(Boolean).join('-')+'.ics';
    document.body.append(a);a.click();a.remove();
    setTimeout(()=>URL.revokeObjectURL(a.href),30000);

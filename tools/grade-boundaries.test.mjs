@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 const read=name=>readFileSync(new URL('../'+name+'.js',import.meta.url),'utf8');
 const {T,data,sources,papers}=runInNewContext(['grade-data','grade-trends','grade-links'].map(read).join('\n')+
  '\n({T:gradeTrends,data:boundaryData,sources:gradeSources,papers:gradePapers})',{URLSearchParams});
-test('The three boards have five subjects, dated, ordered grades and identifiable sources',()=>{
+test('The three boards have six subjects, dated, ordered grades and identifiable sources',()=>{
  const all=new Set();
  for(const b of Object.keys(T.boards)){
   for(const s of Object.keys(T.subjects)){
@@ -48,6 +48,15 @@ test('China variants and carried AS marks stay separate from linear entries',()=
  assert.equal(target.searchParams.get('components'),'44,54');
  assert.ok(!data.cie.biology['al-1'].some(v=>v[0]===202511));
  assert.ok(T.calendar('cie','biology','al-1',0).includes(202511));
+ assert.equal(T.select('edexcel','psychology',null,'cf'),'WPS03');
+ assert.equal(T.select('oxfordaqa','psychology',null,'cf'),'PS03');
+ assert.equal(T.select('cie','psychology',null,'cf'),'cf-j');
+ const psych=data.cie.psychology;
+ assert.deepEqual(Array.from(psych['al-main'].at(-1).slice(0,5)),[202606,'12 22 32 42',240,157,141]);
+ assert.equal(psych['cf-j'].at(-1)[1],'32 42 88');
+ assert.equal(psych['cf-n'].at(-1)[1],'32 42 98');
+ assert.equal(data.edexcel.psychology.WPS01.find(row=>row[0]===202506)[4],27);
+ assert.equal(data.oxfordaqa.psychology.PS03.at(-1)[4],64);
  assert.equal(data.edexcel.physics.WPH11.at(-1)[1],'WPH11A');
  assert.equal(data.edexcel.mathematics.WMA11.at(-1)[4],46);
  assert.equal(data.oxfordaqa.physics.PH01.at(-1)[4],60);

@@ -43,6 +43,15 @@ const ibCatalog=(()=>{
     ['hl','1','2025-05-14','5202','hl-sample-exam-paper-1--economics.pdf','hl-mark-scheme-paper-1--economics.pdf'],
     ['hl','3','2025-05-14','5209','hl-sample-exam-paper-3---economics.pdf','hl-mark-scheme-paper-3--economics.pdf']
    ]},
+  {i:5,key:'psychology',en:'Psychology',zh:'心理学',
+   specimen:null,
+   papers:[
+    ['sl','1','2025-05-07','5809','sl-sample-exam-paper-1--psychology.pdf','sl-mark-scheme-paper-1--psychology.pdf'],
+    ['sl','2','2025-05-08','5810','sl-sample-exam-paper-2--psychology.pdf','sl-and-hl-mark-scheme-paper-2--psychology.pdf'],
+    ['hl','1','2025-05-07','5806','hl-sample-exam-paper-1--psychology.pdf','hl-mark-scheme-paper-1--psychology.pdf'],
+    ['hl','2','2025-05-08','5807','hl-sample-exam-paper-2--psychology.pdf','sl-and-hl-mark-scheme-paper-2--psychology.pdf'],
+    ['hl','3','2025-05-08','5803','hl-sample-exam-paper-3--psychology.pdf','hl-mark-scheme-paper-3--psychology.pdf']
+   ]},
   {i:0,key:'math-aa',en:'Mathematics AA',zh:'数学 AA',
    specimen:root+'university-admission/pdfs/dp-mathematics-analysis-and-approaches-specimen-papers-en.pdf',
    papers:[

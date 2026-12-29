@@ -132,7 +132,8 @@ chem.forEach(([en,zh,id,tags])=>register(2)('labs',en,zh,'chemistry.html#'+id,'b
 models.forEach(([, ,en,zh],i)=>{
  register(i,'',i===1?['ig','as']:[])('models',en,zh,'model:'+i,'3D','rotate interactive 三维模型 旋转'+
    (i===1?' atom nucleus nuclear physics 原子结构 原子核 核物理':'')+
-   (i===2?' sodium chloride ionic bonding brittle brittleness repulsion 晶体 离子键 钠离子 氯离子 脆性 易碎 脆裂 相斥':''));
+   (i===2?' sodium chloride ionic bonding brittle brittleness repulsion 晶体 离子键 钠离子 氯离子 脆性 易碎 脆裂 相斥':'')+
+   (i===5?' psychology perception illusion 心理学 视知觉 视觉错觉':''));
 });
 const library=$('courses'), finder=$('finder'), quick=$('quick'), query=$('query');
 const areas=['files','videos','labs'];
@@ -142,7 +143,7 @@ const physicsLevel=s=>physicsLevels.includes(s)?s:'';
 const labPath=(i,stage='',topic='')=>i<0?'#labs':
  ['#labs',keys[i],i===1&&physicsLevel(stage),i===1&&topic].filter(Boolean).join('-');
 const subjectLabel=i=>subjectName(i)[0]+' '+cn(subjectName(i)[1]);
-const folderLinks=models.map(([en,zh],i)=>({i,en,zh,path:'#'+keys[i],type:'subjects',tag:'',keywords:i===1?'9702':i===2?'9701':''}));
+const folderLinks=models.map(([en,zh],i)=>({i,en,zh,path:'#'+keys[i],type:'subjects',tag:'',keywords:i===1?'9702':i===2?'9701':i===5?'心理 psychology psych':''}));
 let current=-1,currentType='files',currentStage='';
 const courseNav=createCourseNav();
 const labEntries=records.filter(r=>r.type==='labs'||r.type==='models');
@@ -166,7 +167,7 @@ function rowItem(r,context=false){
  const contents='<span class="glyph">'+graphic(d)+'</span><span class="rowname">'+r.en+' '+cn(r.zh)+'</span><small>'+info+'</small>';
  return r.path.startsWith('model:')||r.fileId?'<button type="button" class="resource" data-action="'+r.path+'">'+contents+'</button>':'<a class="resource" href="'+r.path+'"'+(!context&&r.type==='files'?' download':'')+'>'+contents+'</a>'
 }
-// All five subjects share this shelf. Switching between downloads and videos
+// All subjects share this shelf. Switching between downloads and videos
 // preserves both filters. Physics also carries its Cambridge stage into labs.
 function options(){
  $('pick').innerHTML=subjectList.map(i=>{
@@ -185,10 +186,10 @@ const resourcesFor=(i,type,stage)=>records.filter(r=>
  !r.hidden&&r.type===type&&(i<0||r.i===i)&&(!stage||r.stage===stage)
 );
 const pastPapers=paperCatalog.flatMap(s=>['ig','al'].map(level=>{
- const ig=level==='ig',title=ig?'IGCSE':'AS & A Level';
+ const ig=level==='ig',sample=ig&&s.igSpecimen,title=ig?'IGCSE':'AS & A Level';
  return {i:s.i,type:'files',levels:ig?['ig']:['as','a2'],tag:s[level],
-  en:title+' '+s.en+' · '+s[level],zh:s.zh+'历年真题',
-  keywords:'CIE Cambridge past papers 试卷 评分标准 答案 '+(ig?'IG':'A Level'),
+  en:title+' '+s.en+' · '+s[level]+(sample?' · Specimen':''),zh:s.zh+(sample?'官方样卷':'历年真题'),
+  keywords:'CIE Cambridge 试卷 评分标准 答案 '+(sample?'样卷 specimen 2027 ':'past papers 真题 ')+(ig?'IG':'A Level'),
   path:paperUrl(s,level)};
 }));
 const gradeSearch=contestCatalog.flatMap(s=>['CIE','Edexcel','OxfordAQA'].map(board=>({
@@ -205,7 +206,7 @@ const ibSearch=ibCatalog.flatMap(s=>['sl','hl'].map(stage=>({
 })));
 const competitionSearch=contestCatalog.flatMap(s=>s.events.map(([id,name,en,zh])=>({
  i:s.i,type:'files',en:en.startsWith(name)?en:name+' · '+en,zh,tag:'Competitions',
- keywords:id+' 竞赛 真题 试卷 答案 competitions '+(id==='NEC'?'全美经济学挑战赛 样题':''),
+ keywords:id+' 竞赛 真题 试卷 答案 competitions '+(id==='NEC'?'全美经济学挑战赛 样题':id==='IPsyO'?'心理学奥赛 心理竞赛 样题':''),
  path:contestUrl(s,id)
 })));
 const boardSearch=[];
@@ -252,7 +253,9 @@ function paperLinks(i,stage,jump=false){
   ):['ig','as','a2'].filter(key=>!stage||stage===key).map(key=>{
    const label={ig:'IGCSE',as:'AS',a2:'A2'}[key];
    const code=key==='ig'?s.ig:s.al;
-   return '<a href="'+paperUrl(s,key)+'" aria-label="'+s.en+' '+label+' '+code+'">'+label+
+   const sample=key==='ig'&&s.igSpecimen;
+   const caption=sample?'<span>IG '+cn('样卷')+'<span class="only-en">specimen</span></span>':label;
+   return '<a href="'+paperUrl(s,key)+'" aria-label="'+s.en+' '+label+' '+code+(sample?' specimen':'')+'">'+caption+
     '<small>'+code+'</small></a>';
   });
   return row(s.i,links);
@@ -281,11 +284,15 @@ function paperLinks(i,stage,jump=false){
    }).filter(Boolean);
    return links.length?row(s.i,links):'';
   }).join('');
-  const domestic=content(true);
+  const domestic=content(true),international=content(false);
+  if(!international){
+   if(domestic)panels.push([board+'Rows',title+' UK','<div class="board-links" data-courses="uk">'+domestic+'</div>']);
+   continue
+  }
   panels.push([board+'Rows',title,
    (domestic?'<div class="board-region" role="group" aria-label="Curriculum · 课程"><button type="button" aria-pressed="true" data-region="international">'+
     (board==='aqa'?'OxfordAQA':'International')+' '+cn('国际')+'</button><button type="button" aria-pressed="false" data-region="uk">'+title+' UK '+cn('英国')+'</button></div>':'')+
-   '<div class="board-links" data-courses="international">'+content(false)+'</div><div class="board-links" data-courses="uk" hidden>'+domestic+'</div>']);
+   '<div class="board-links" data-courses="international">'+international+'</div><div class="board-links" data-courses="uk" hidden>'+domestic+'</div>']);
  }
  if(ib.length){
   const levels=stage?[stage]:['sl','hl'];
@@ -303,7 +310,7 @@ function paperLinks(i,stage,jump=false){
   panels.push(['contestRows',cn('竞赛')+'<span class="only-en">Contests</span>',
    '<div class="archive-options hub-links"><a href="competitions.html?view=calendar'+filter+'">Calendar '+cn('竞赛日历')+'</a>'+
    '<a href="competitions.html?view=marks'+filter+'">Cut-offs '+cn('历年分数线')+'</a>'+
-   '<a href="competitions.html?view=g5">G5 Tests '+cn('英国加试')+'</a></div>'+rows(true)]);
+   '<a href="competitions.html?view=g5'+(keys[i]==='psychology'?'&amp;major=psychology':'')+'">G5 Tests '+cn('英国加试')+'</a></div>'+rows(true)]);
  }
  const active=panels.some(p=>p[0]===archiveView)?archiveView:panels[0][0];
  const tabs=panels.length>1?'<div role="group" aria-label="Paper type · 试卷类型">'+panels.map(([id,label])=>
@@ -352,7 +359,7 @@ function subjectOverview(i,stage){
  const count=labEntries.filter(r=>r.i===i&&(i!==1||supportsLevel(r,physicsLevel(stage)))).length;
  const links=['files','videos'].map(kind=>{
   const [en,zh,icon]=groups[kind],n=resourcesFor(i,kind,stage).length;
-  const status=kind==='files'&&hasPapers(i,stage)?'Past papers '+cn('历年真题')+(n?' · '+n+' files':''):n?n+' '+(kind==='files'?'files '+cn('· '+n+' 份资料'):'videos '+cn('· '+n+' 个视频')):'Not published yet '+cn('暂未发布');
+  const status=kind==='files'&&hasPapers(i,stage)?(stage==='ig'&&paperCatalog.find(s=>s.i===i)?.igSpecimen?'Papers & specimens '+cn('试卷与样卷'):'Past papers '+cn('历年真题'))+(n?' · '+n+' files':''):n?n+' '+(kind==='files'?'files '+cn('· '+n+' 份资料'):'videos '+cn('· '+n+' 个视频')):'Not published yet '+cn('暂未发布');
   return '<a class="subject-section" href="'+courseNav.path(i,stage,kind)+'"><span class="glyph">'+graphic(icon)+'</span>'+
     '<span><strong>'+en+' '+cn(zh)+'</strong><small>'+status+'</small></span></a>'
  }).join('');
@@ -477,7 +484,7 @@ function labModel(r){
   '<span class="specimen-art"><canvas aria-hidden="true" data-preview="'+i+'"></canvas><span>'+cube+' 3D</span></span>'+
   '<span class="specimen-copy"><span class="specimen-subject">'+subjectLabel(i)+'</span>'+
   '<strong>'+en+' '+cn(zh)+'</strong>'+
-  (current>=0?'<span class="specimen-note">'+desc+' '+cn(local)+'</span><span class="open-model">Open model '+cn('打开模型')+arrow+'</span>':arrow)+
+  (current>=0?'<span class="specimen-note">'+desc+' '+cn(local)+'</span><span class="open-model">Open model '+cn('打开模型')+'</span>':'')+
   '</span></button>'
 }
 function labTopic(rows){
@@ -621,6 +628,7 @@ const g5Search=[
 const indexItems=[...pastPapers,...ibSearch,...competitionSearch,...gradeSearch,...boardSearch,...g5Search,...folderLinks,...records,...courseNav.searchItems()].map(indexResource);
 function find(value){
  const g5=value.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+ if(['心理','psych','psy'].includes(g5))return folderLinks.filter(r=>r.path==='#psychology');
  if(/^(?:g5|英国加试|加试|笔试)|(?:g5|加试|笔试)$/.test(g5)){
   const term=g5.replace(/英国|g5|入学考试|加试|笔试|专业要求|专业/g,'');
   const major=[
@@ -630,30 +638,36 @@ function find(value){
    ['law','法律','法学|law'],['biology','生物科学','生物|生物学|biology'],['chemistry','化学','chemistry'],
    ['chemical','化学工程','化工|chemicalengineering'],['mechanical','机械工程','机械|mechanicalengineering'],
    ['electrical','电子与电气工程','电子工程|电气工程|eee'],['finance','金融','finance'],
-   ['data','数据科学','datascience'],['psychology','心理学','psychology']
+   ['data','数据科学','datascience'],['psychology','心理学','psychology|psych|心理']
   ].find(([,zh,aliases])=>zh===term||aliases.split('|').includes(term));
   if(major)return [{...g5Search[0],en:'G5',zh:major[1]+' · 五校对照',path:g5Search[0].path+'&major='+major[0]}];
  }
  const code=g5.toUpperCase().replace(/^(UCAS|G5)/,'');
  if(/^[A-Z\d]{4}$/.test(code)&&/\d/.test(code)&&(/^(ucas|g5)/.test(g5)||
-   'G100 G400 G401 G402 G430 GG14 F300 F303 BCF0 H100 H300 H301 H600 H801 L100 L101 L140 L1N3 LN12 L0V0 A100 A101 M100'.split(' ').includes(code))){
+   'C800 C810 CB86 CB87 C830 CV85 CQ81 G100 G400 G401 G402 G430 GG14 F300 F303 BCF0 H100 H300 H301 H600 H801 L100 L101 L140 L1N3 LN12 L0V0 A100 A101 M100'.split(' ').includes(code))){
   return [{...g5Search[0],en:'UCAS '+code,zh:'G5 专业要求',path:g5Search[0].path+'&q='+code}];
  }
- const unit=value.trim().toUpperCase().match(/^(W(?:MA|PH|BI|EC|CH|ST|ME|DM)\d\d|(?:MA|PH|BL|CH|EC)0\d)(?:\s*\/\s*01)?([AR]?)$/);
+ const unit=value.trim().toUpperCase().match(/^(W(?:MA|PH|PS|BI|EC|CH|ST|ME|DM)\d\d|(?:MA|PH|PS|BL|CH|EC)0\d)(?:\s*\/\s*01)?([AR]?)$/);
  if(unit){
   const c=unit[1],r=boardSearch.find(r=>r.keywords.split(' ').includes(c));
   if(r)return [{...r,en:c+unit[2]+' · '+r.en,path:r.path+'&unit='+c+unit[2]}];
  }
- const filename=value.trim().toLowerCase().match(/^(\d{4})_([msw])(\d{2})_(?:qp|ms|in)_(\d{1,2})(?:\.pdf)?$/);
+ const component=g5.match(/^(\d{4})\/(\d{1,2})$/);
+ if(component){
+  const [,code,n]=component;
+  const row=pastPapers.find(r=>r.tag===code);
+  if(row&&Number(n))return [{...row,en:code+' / '+n+' · '+row.en,path:row.path+'&variant='+n}];
+ }
+ const filename=value.trim().toLowerCase().match(/^(\d{4})_([mswp])(\d{2})_(?:qp|ms|in)_(\d{1,2})(?:\.pdf)?$/);
  if(filename){
   const [,code,series,yy,n]=filename;
   const row=pastPapers.find(r=>r.tag===code);
-  if(row)return [{...row,en:code+' / '+n+' · 20'+yy+' '+({m:'Feb / Mar',s:'May / Jun',w:'Oct / Nov'})[series],
+  if(row)return [{...row,en:code+' / '+n+' · 20'+yy+' '+({m:'Feb / Mar',s:'May / Jun',w:'Oct / Nov',p:'Specimen'})[series],
    path:row.path+'&year=20'+yy+'&series='+series+'&variant='+Number(n)}];
  }
  const terms=value.normalize('NFKC').toLowerCase().trim()
   .replace(/([a-z0-9])([\u3400-\u9fff])|([\u3400-\u9fff])([a-z0-9])/g,'$1$3 $2$4')
-  .replace(/(数学|物理|化学|生物|经济学?|实验室|实验|课程|下载|资料|视频|模型)/g,' $1 ')
+  .replace(/(数学|物理|化学|生物|经济学?|心理学?|实验室|实验|课程|下载|资料|视频|模型)/g,' $1 ')
   .split(/\s+/).map(norm).filter(Boolean);
  if(!terms.length)return [];
  const stageTerms=terms.filter(w=>courseNav.hasStage(w)||w==='ib');

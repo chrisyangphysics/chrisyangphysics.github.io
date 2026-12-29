@@ -20,6 +20,9 @@ button,select{cursor:pointer}
 button:hover,select:hover,.download:hover{border-color:var(--teal)}
 button[aria-pressed=true],.qp{color:var(--paper);background:var(--teal);border-color:var(--teal)}
 form{display:grid;grid-template-columns:1fr 1fr 1.25fr 2fr auto;align-items:end;gap:12px;margin:24px 0}
+form.specimen-only{grid-template-columns:1fr 2fr auto}
+form.specimen-only label:last-of-type{grid-column:auto}
+@media(max-width:560px){form.specimen-only{grid-template-columns:1fr 1fr}form.specimen-only label:last-of-type{grid-column:1/-1;grid-row:2}}
 label,.summary,p,.heading a,.links{font-size:14px;color:var(--dim)}
 input,select{display:block;width:100%;margin-top:6px;font-size:16px;color:var(--ink);min-width:0}
 label{min-width:0}

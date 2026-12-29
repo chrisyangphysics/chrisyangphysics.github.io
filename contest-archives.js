@@ -1,5 +1,17 @@
 // Official competition archives. NEC groups are examples by division, not annual papers.
 const contestArchives = {
+ "IPsyO": {
+  "source": "https://www.ipsyo.org/ipsye.html",
+  "years": {
+   "2025": {
+    "GrandTest": "https://learningfirst.io/collection/6a2bf55aeb5cfb50dd0ac545"
+   }
+  },
+  "resources": {
+   "SampleKey": "https://ap.learningfirst.io/IPsyO/Resource/IPsyO%20Sample%20Paper%2020250220.pdf",
+   "Syllabus": "https://ap.learningfirst.io/IPsyO/Resource/IPsyO%20Syllabus.pdf"
+  }
+ },
  "UKChO": {
   "source": "https://edu.rsc.org/uk-chemistry-olympiad/chemistry-olympiad-past-papers/1641.article",
   "years": {

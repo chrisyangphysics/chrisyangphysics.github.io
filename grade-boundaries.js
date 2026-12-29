@@ -56,7 +56,7 @@
    const series=id[0]==='j'?month(6):month(11);
    const as=t('带入 '+series+' AS','AS from '+series);
    if(sub==='mathematics')return as+' · '+({m:'M1 + P3, S1',s:'S1 + P3, M1',ss:'S1 + P3, S2'}[id.slice(1)]);
-   if(sub==='economics')return as;
+   if(sub==='economics'||sub==='psychology')return as;
    return as+' · P3 '+(id.endsWith('1')?(id[0]==='j'?'33 / 37':'35 / 37'):(id[0]==='j'?'34 / 38':'36 / 38'));
   }
   const codes=boundaryData[board][sub][key].at(-1)[1].split(' ').join(' + ');
@@ -180,7 +180,7 @@
    if(percent&&v>100)continue;
    svg+='<path d="M'+left+' '+y(v)+' H'+right+'" class="rule"/>'+text(left-7,y(v)+4,v+(percent?'%':''),'end');
   }
-  const pivot=points.find(r=>board==='cie'?r.date>=202506:board==='edexcel'&&r.code.endsWith('A'));
+  const pivot=points.find(r=>board==='cie'?sub!=='psychology'&&r.date>=202506:board==='edexcel'&&r.code.endsWith('A'));
   if(pivot&&pivot.i>0){
    const split=(x(pivot.date)+x(points[pivot.i-1].date))/2;
    svg+='<path d="M'+split+' '+(top-4)+' V'+bottom+'" class="split"/>'+text(split-5,14,t('大陆卷启用','New variant'),'end','change-note');

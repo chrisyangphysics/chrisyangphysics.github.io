@@ -8,7 +8,7 @@ const load=(names,expr)=>runInNewContext(
  {URLSearchParams});
 const E=load(['exam-catalog'],'examBoards');
 const {T,marks,links}=load(['grade-data','grade-trends','grade-links'],'({T:gradeTrends,marks:boundaryData,links:gradePapers})');
-const subjects=['physics','chemistry','biology','economics','mathematics'];
+const subjects=['physics','chemistry','biology','economics','mathematics','psychology'];
 for(const board of ['edexcel','aqa']){
  const files=load([board+'-papers'],'examFiles');
  test(board+' catalogue has real sessions for each offered course and distinguishes specimens',()=>{
@@ -25,6 +25,7 @@ for(const board of ['edexcel','aqa']){
    else assert.match(String(date),/^20\d\d(01|06|10|11)$/,id);
    assert.match(form,/^[0-9A-Z]*$/);
    assert.ok(qp,id);
+   if(subject==='psychology')assert.ok(ms,id);
    if(ms){assert.ok(!schemes.has(ms),id);schemes.add(ms)}
    for(const url of row.slice(5)){
     if(url===null)continue;
@@ -95,7 +96,7 @@ test('Each 2019–2025 mainland boundary links to its exact component or set of 
  assert.ok(count>=1645);
 });
 test('Stage selection separates AS and A2, keeping flexible maths units accessible',()=>{
- for(const code of ['WMA12R','WPH13A','WEC12','CH02','PH02'])assert.equal(E.unitStage(code),'as',code);
- for(const code of ['WMA13A','WPH14','WEC13','CH03','MA03','WST02'])assert.equal(E.unitStage(code),'a2',code);
+ for(const code of ['WPS01','WPS02','PS02','WMA12R','WPH13A','WEC12','CH02','PH02'])assert.equal(E.unitStage(code),'as',code);
+ for(const code of ['WPS03','WPS04','PS03','WMA13A','WPH14','WEC13','CH03','MA03','WST02'])assert.equal(E.unitStage(code),'a2',code);
  for(const code of ['WME01','WST01A','WDM11'])assert.equal(E.unitStage(code),'both',code);
 });

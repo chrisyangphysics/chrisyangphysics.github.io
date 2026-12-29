@@ -74,6 +74,7 @@ option{color:var(--ink);background:var(--paper)}
 .chemistry .discipline:before{background:var(--violet)}
 .biology .discipline:before{background:var(--olive)}
 .economics .discipline:before{background:var(--accent)}
+.psychology .discipline:before{background:#b65477}
 .mathematics .discipline:before{background:#5089c5}
 .count{font-weight:550;font-size:14px;color:var(--teal);display:inline-flex;align-items:baseline;gap:4px}
 .count strong{font:bold 22px/1 Georgia,serif}
@@ -174,6 +175,7 @@ td.selected{color:var(--series);font-weight:bold;background:var(--wash)}
  #archive .mast{align-items:stretch}
 }
 @media(max-width:590px){
+ #archive #heading span{display:block;margin-top:4px}
  header{gap:2px;padding:6px 0}
  header button{font-size:12px;padding:0 6px}
  #back span{display:none}
@@ -226,7 +228,8 @@ td.selected{color:var(--series);font-weight:bold;background:var(--wash)}
  .en #disciplines{justify-content:space-evenly}
 }
 @media(max-width:450px){
- .en #filters #disciplines{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+ #filters #disciplines{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+ #filters #disciplines button:first-child{grid-column:1/-1}
 }
 @media(max-width:360px){
  .tools{column-gap:10px}

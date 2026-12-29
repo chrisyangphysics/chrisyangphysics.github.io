@@ -1,6 +1,6 @@
 'use strict';
 const client=window.utopiaLibrary;
-const cloudSubjects=['数学','物理','化学','生物','经济学'];
+const cloudSubjects=['数学','物理','化学','生物','经济学','心理学'];
 let libraryRows=[],filtered=[],scope=-1,lastFetch=0,loading=false;
 const sumCount=rows=>rows.reduce((total,r)=>total+Number(r.count),0);
 const permission=r=>!r.published?'草稿':r.access==='locked'?'口令保护':'公开';

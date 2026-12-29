@@ -131,8 +131,6 @@ svg.campus{width:100%;height:100%;display:block;stroke:none;stroke-width:1;fill:
 #subjects h2{font-size:clamp(30px,2.6vw,37px)}
 .card-title{padding-bottom:2px;border:0}
 .model-link{padding:3px 7% 12px;font-weight:400;color:var(--dim);min-height:40px;gap:3px}
-.model-link svg:last-child{width:18px;color:var(--tone);transform:rotate(45deg)}
-.card:hover .model-link svg:last-child{transform:rotate(90deg)}
 /* The same row component appears in search and on the subject shelves. */
 #courses{background:var(--paper);border-top:1px solid var(--line);min-height:calc(100svh - 160px)}
 .library{display:grid;grid-template-columns:clamp(195px,19vw,259px) minmax(0,1fr);gap:clamp(28px,5.5vw,80px);padding:42px 0 58px;align-items:start}
@@ -210,7 +208,7 @@ svg.campus{width:100%;height:100%;display:block;stroke:none;stroke-width:1;fill:
  .library{grid-template-columns:1fr;gap:24px}
  .rail{position:static}
  .rail-title{display:none}
- #subjectLinks{grid-template-columns:repeat(5,1fr);margin:0}
+ #subjectLinks{grid-template-columns:repeat(3,1fr);margin:0}
  #subjectLinks a{font-size:18px;padding:8px;justify-content:center;text-align:center}
  #subjectLinks .cn{display:block;margin:2px 0 0}
  #subjectLinks svg{display:none}
@@ -267,7 +265,6 @@ svg.campus{width:100%;height:100%;display:block;stroke:none;stroke-width:1;fill:
  .resource small{grid-column:2;font-size:12px;text-align:left}
  .collection h3{font-size:17px}
  .collection .row a,.tail{font-size:13px}
- .subject-entry:last-child .model-link{font-size:13px}
 }
 @media(max-width:392px){
  .shortcuts{gap:10px}
@@ -282,7 +279,6 @@ svg.campus{width:100%;height:100%;display:block;stroke:none;stroke-width:1;fill:
 @media(max-width:360px){
  #lang{white-space:nowrap;font-size:11px}
  #subjects .head h2 .cn{font-size:12px}
- .subject-entry:last-child .model-link{font-size:12px}
  #pick{font-size:13px}
  .rail-title .cn,.tail .cn{display:none}
  .brand{letter-spacing:-.08em}
@@ -333,6 +329,7 @@ svg.campus{width:100%;height:100%;display:block;stroke:none;stroke-width:1;fill:
 #labSubjects a[aria-current] :is(svg,b,.cn){color:inherit}
 #labCount:not(:empty){color:var(--dim);font-size:14px;margin-bottom:14px}
 .specimens,.lab-topics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.4vw,20px)}
+.specimens{grid-template-columns:repeat(6,minmax(0,1fr))}
 .specimen{display:flex;flex-direction:column;min-width:0;border-radius:20px;overflow:hidden;text-align:left;border:1px solid var(--line);background:var(--paper);box-shadow:0 5px 13px -4px var(--shadow);color:var(--ink);transition:transform .2s,border-color .2s}
 .specimen-art{position:relative;display:block;width:100%;aspect-ratio:1.38;background-color:var(--tint);background-image:linear-gradient(#ffffff69 1px,transparent 1px),linear-gradient(90deg,#ffffff69 1px,transparent 1px);background-size:22px 22px}
 .specimen-art canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -390,6 +387,7 @@ svg.campus{width:100%;height:100%;display:block;stroke:none;stroke-width:1;fill:
 }
 
 @media(max-width:1160px){
+ .specimens{grid-template-columns:repeat(3,minmax(0,1fr))}
  #labSubjects a{font-size:14px;gap:5px}
  #labSubjects svg{display:none}
  .specimen-copy{padding:12px}
@@ -404,6 +402,7 @@ svg.campus{width:100%;height:100%;display:block;stroke:none;stroke-width:1;fill:
 @media(max-width:1030px){
  #labSubjects{display:grid;grid-template-columns:repeat(3,1fr)}
  #labSubjects svg{display:block}
+ #labSubjects a:first-child,#subjectLinks a:first-child{grid-column:1/-1}
  .lab-topics,.single-subject .lab-topics{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
  #subjectLinks{grid-template-columns:repeat(3,1fr)}
  .specimen-copy strong{font-size:17px}
@@ -444,7 +443,6 @@ svg.campus{width:100%;height:100%;display:block;stroke:none;stroke-width:1;fill:
 }
 @media(max-width:550px){
  .shortcuts a{gap:4px}
- #labResults:not(.single-subject) .specimen:nth-child(5):last-child{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;align-items:center}
  .specimen-copy strong{font-size:18px}
  .specimen-copy strong .cn{font-size:13px}
  .specimen-art>span{font-size:10px;top:6px;left:6px}
@@ -601,6 +599,7 @@ svg.campus{width:100%;height:100%;display:block;stroke:none;stroke-width:1;fill:
 .board-region button[aria-pressed=true]{color:var(--teal);border-color:var(--teal)}
 .board-links .archive-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .board-links .archive-options a:only-child{grid-column:1/-1}
+.board-links .archive-options:has(a:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
 .board-links .archive-options a{padding-inline:4px}
 @media(max-width:700px){
  .archive-panel .archive-bar [role=group]{min-width:100%;gap:1px;max-width:none;padding:3px}
@@ -669,5 +668,6 @@ svg.campus{width:100%;height:100%;display:block;stroke:none;stroke-width:1;fill:
 }
 @media(max-width:385px){
  #examRows .archive-options a{flex-direction:column;padding:5px;gap:1px}
+ #examRows .archive-options a>span:first-child{white-space:nowrap}
  #ibRows .archive-options a{padding-inline:2px}
 }

@@ -66,6 +66,13 @@ test('Every major resolves to actual courses. Joint courses are opt-in for core 
  assert.deepEqual(codes('cs','ucl'),['TARA required']);
  assert.deepEqual(codes('cs','lse'),[]);
  assert.equal(majors.exclusions('cs','lse').length,0);
+ assert.deepEqual(codes('psychology','oxford'),['TARA required']);
+ assert.deepEqual(codes('psychology','cambridge'),['COLLEGE college']);
+ for(const [uni,ids] of [['ucl',['C800','C810','CB86','CB87']],['lse',['C800']]]){
+  const rows=majors.exclusions('psychology',uni);
+  assert.deepEqual(Array.from(rows,r=>r[6]),ids);
+  assert(rows.every(r=>r[5]===majors.notListed&&new URL(data.sources[r[4]]).hostname==='www.'+uni+'.ac.uk'));
+ }
  assert.equal(majors.exclusions('cs','ucl',true)[0][3],'Philosophy and Computer Science BA');
  assert.deepEqual(codes('maths','cambridge'),['TMUA required','STEP offer']);
  assert.deepEqual(codes('maths','imperial'),['TMUA required','STEP conditional']);

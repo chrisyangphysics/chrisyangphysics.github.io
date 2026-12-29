@@ -25,6 +25,7 @@ const g5Data=(()=>{
   camLaw:cam+'apply/how/law-admission-test',mature:cam+'apply/before/mature-student-applications',
   lseLaw:lse+'llb-bachelor-of-laws',ugaa:lse+'prospective-students/how-to-apply/ugaa',
   lseFinance:lse+'bsc-finance',lseAccounting:lse+'bsc-accounting-and-finance',lsePPE:lse+'bsc-philosophy-politics-and-economics',
+  lsePsych:lse+'bsc-psychological-and-behavioural-science',
   uclMath:ucl+'mathematical-physical-sciences/maths/study-us/bscmsci-mathematics/admissions',
   uclTst:ucl+'arts-humanities/european-international-social-political-studies/study/how-apply',
   uclPharm:ucl+'life-sciences/pharmacy/study/master-pharmacy-mpharm/applications-mpharm-pharmacy',
@@ -39,7 +40,8 @@ const g5Data=(()=>{
   PAT:'https://www.physics.ox.ac.uk/study/undergraduates/how-apply/engineering-and-science-admissions-test-esat/pat-past-papers'
  };
  for(const slug of ['physics-bsc','physics-msci','chemistry-bsc','biological-sciences-bsc','biochemistry-bsc','natural-sciences-bsc',
-  'biomedical-sciences-bsc','psychology-bsc','chemical-engineering-beng','civil-engineering-beng','biomedical-engineering-beng',
+  'biomedical-sciences-bsc','psychology-bsc','psychology-msci','psychology-and-language-sciences-bsc','psychology-and-language-sciences-msci',
+  'chemical-engineering-beng','civil-engineering-beng','biomedical-engineering-beng',
   'philosophy-politics-and-economics-bsc','data-science-bsc','statistics-bsc','geography-bsc','history-ba','english-ba']){
   sources[slug]=ucl+'study/prospective-students/undergraduate/courses/'+slug;
  }
@@ -317,6 +319,7 @@ const g5Majors=(()=>{
   ['finance','lse','金融 BSc','Finance BSc','lseFinance',notListed,'N300'],
   ['finance business','lse','会计与金融 BSc','Accounting and Finance BSc','lseAccounting',notListed,'NN34'],
   ['ppe','lse','哲学、政治与经济 BSc','Philosophy, Politics and Economics BSc','lsePPE',notListed,'L0V0'],
+  ['psychology','lse','心理与行为科学 BSc','Psychological and Behavioural Science BSc','lsePsych',notListed,'C800'],
   ['physics','ucl','物理 BSc','Physics BSc','physics-bsc',notListed,'F300'],
   ['physics','ucl','物理 MSci','Physics MSci','physics-msci',notListed,'F303'],
   ['chemistry','ucl','化学 BSc','Chemistry BSc','chemistry-bsc',notListed,'F100'],
@@ -325,6 +328,9 @@ const g5Majors=(()=>{
   ['natural','ucl','自然科学 BSc','Natural Sciences BSc','natural-sciences-bsc',notListed,'CFG0'],
   ['biomed','ucl','生物医学科学 BSc','Biomedical Sciences BSc','biomedical-sciences-bsc',notListed,'B990'],
   ['psychology','ucl','心理学 BSc','Psychology BSc','psychology-bsc',notListed,'C800'],
+  ['psychology','ucl','心理学 MSci','Psychology MSci','psychology-msci',notListed,'C810'],
+  ['psychology language','ucl','心理学与语言科学 BSc','Psychology and Language Sciences BSc','psychology-and-language-sciences-bsc',notListed,'CB86'],
+  ['psychology language','ucl','心理学与语言科学 MSci','Psychology and Language Sciences MSci','psychology-and-language-sciences-msci',notListed,'CB87'],
   ['chemical','ucl','化学工程 BEng','Chemical Engineering BEng','chemical-engineering-beng',notListed,'H800'],
   ['civil','ucl','土木工程 BEng','Civil Engineering BEng','civil-engineering-beng',notListed,'H200'],
   ['bioengineering','ucl','生物医学工程 BEng','Biomedical Engineering BEng','biomedical-engineering-beng',notListed,'HC60'],
