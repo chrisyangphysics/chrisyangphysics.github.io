@@ -162,7 +162,7 @@ $('labMenu').innerHTML=subjectList.map(i=>'<a href="'+labPath(i)+'">'+
 function rowItem(r,context=false){
  const [en,zh,d]=groups[r.type]||['Subject','学科','M3 6h7l2 2h9v12H3z'];
  const tag=r.levels?.length?r.levels.join(' / ').toUpperCase():r.type==='labs'?'':r.tag;
- const info=context?models[r.i][0]+' · '+en+' '+cn(zh)+(tag?' · '+tag:''):tag;
+ const info=context&&r.g5?'G5 · UK Admissions '+cn('英国加试'):context?models[r.i][0]+' · '+en+' '+cn(zh)+(tag?' · '+tag:''):tag;
  const contents='<span class="glyph">'+graphic(d)+'</span><span class="rowname">'+r.en+' '+cn(r.zh)+'</span><small>'+info+'</small>';
  return r.path.startsWith('model:')||r.fileId?'<button type="button" class="resource" data-action="'+r.path+'">'+contents+'</button>':'<a class="resource" href="'+r.path+'"'+(!context&&r.type==='files'?' download':'')+'>'+contents+'</a>'
 }
@@ -302,7 +302,8 @@ function paperLinks(i,stage,jump=false){
   const filter=i<0?'':'&subject='+contestSubjects[0].key;
   panels.push(['contestRows',cn('竞赛')+'<span class="only-en">Contests</span>',
    '<div class="archive-options hub-links"><a href="competitions.html?view=calendar'+filter+'">Calendar '+cn('竞赛日历')+'</a>'+
-   '<a href="competitions.html?view=marks'+filter+'">Cut-offs '+cn('历年分数线')+'</a></div>'+rows(true)]);
+   '<a href="competitions.html?view=marks'+filter+'">Cut-offs '+cn('历年分数线')+'</a>'+
+   '<a href="competitions.html?view=g5">G5 Tests '+cn('英国加试')+'</a></div>'+rows(true)]);
  }
  const active=panels.some(p=>p[0]===archiveView)?archiveView:panels[0][0];
  const tabs=panels.length>1?'<div role="group" aria-label="Paper type · 试卷类型">'+panels.map(([id,label])=>
@@ -591,13 +592,53 @@ for(const d of [finder,$('model'),$('mailbox')]){
 // A query is matched only in memory. Never echo it as markup or pass it to analytics.
 const norm=x=>x.normalize('NFKC').toLowerCase().replace(/[^a-z0-9\u3400-\u9fff]+/g,'');
 function indexResource(r){
- const names=norm(r.en+r.zh),subject=norm(models[r.i][0]+models[r.i][1]);
+ const names=norm(r.en+r.zh),subject=r.g5?'':norm(models[r.i][0]+models[r.i][1]);
  const kind=groups[r.type]||['subjects','学科'];
  const codes=r.levels?.map(s=>(s==='ig'?'IGCSE ':'A Level ')+courseNav.stageName(r.i,s)).join(' ')||'';
  return {r,names,subject,text:names+subject+norm(kind[0]+kind[1]+(r.type==='labs'?'':r.tag)+r.keywords+codes+(labEntries.includes(r)?' labs 实验室 interactive 可视化':''))}
 }
-const indexItems=[...pastPapers,...ibSearch,...competitionSearch,...gradeSearch,...boardSearch,...folderLinks,...records,...courseNav.searchItems()].map(indexResource);
+const g5Search=[
+ ['G5','英国 G5 加试','英国本科 入学考试 申请 专业要求 牛剑 UCAS 大学 课程 按专业查 专业对照',''],
+ ['G5 calendar','加试日历','报名 考期 考试时间 倒计时 中国考区','&section=calendar'],
+ ['Oxford','牛津大学','Oxon 牛津','&uni=oxford'],['Cambridge','剑桥大学','剑桥','&uni=cambridge'],
+ ['Imperial','帝国理工学院','Imperial College London IC ICL 帝国理工','&uni=imperial'],
+ ['LSE','伦敦政治经济学院','伦政经 伦敦政经','&uni=lse'],['UCL','伦敦大学学院','伦大','&uni=ucl'],
+ ...[
+  ['ESAT','工程与科学','牛津 剑桥 帝国理工 UCL 物理 化学 数学 生物 自然科学 工程 physics'],
+  ['TMUA','数学入学考试','牛津 剑桥 帝国理工 LSE UCL 经济 数学 计算机 Maths Economics'],
+  ['TARA','学术推理','牛津 UCL PPE 计算机 思维 写作 机械工程'],
+  ['STEP','数学进阶考试','剑桥 数学 UCL STEP 2 STEP 3 STEP II STEP III 分数线'],
+  ['UCAT','医学入学考试','牛津 剑桥 UCL 帝国理工 医学 medicine'],
+  ['LNAT','法律入学考试','牛津 剑桥 LSE UCL 法学 law'],['CSAT','剑桥计算机','Peterhouse Trinity'],
+  ['UGAA','伦政经本科入学评估','LSE 经济 数学'],['AEA','数学拓展考试','Pearson 9811 UCL'],
+  ['TST','UCL 思维能力测试','EISPS 社会 政治'],['MPharm','UCL 药学测试','pharmacy 药剂'],
+  ['COLLEGE','剑桥学院加试','剑桥 学院加试 语言学 建筑'],
+  ['MAT','牛津数学旧制真题','Oxford 数学'],['PAT','牛津物理旧制真题','Oxford 物理'],
+  ['TSA','思维能力旧制真题','牛津 Oxford'],['ENGAA','剑桥工程旧制真题','ESAT'],
+  ['NSAA','剑桥自然科学旧制真题','ESAT'],['BMAT','旧制思维题','TARA']
+ ].map(([id,zh,words])=>[id,zh,words+' 历年真题 试卷 考纲 练习 样题 样卷 答案 papers','&section=papers&test='+id])
+].map(([en,zh,words,url])=>({g5:true,i:0,type:'files',en,zh,keywords:'G5 英国加试 笔试 Admissions Tests '+words,tag:'G5',path:'competitions.html?view=g5'+url}));
+const indexItems=[...pastPapers,...ibSearch,...competitionSearch,...gradeSearch,...boardSearch,...g5Search,...folderLinks,...records,...courseNav.searchItems()].map(indexResource);
 function find(value){
+ const g5=value.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+ if(/^(?:g5|英国加试|加试|笔试)|(?:g5|加试|笔试)$/.test(g5)){
+  const term=g5.replace(/英国|g5|入学考试|加试|笔试|专业要求|专业/g,'');
+  const major=[
+   ['maths','数学','math|maths|mathematics'],['cs','计算机科学','计算机|cs|computing|computerscience'],
+   ['physics','物理','物理学|physics'],['economics','经济学','经济|econ|economics'],
+   ['engineering','工程','工程学|engineering'],['medicine','医学','临床医学|medicine'],
+   ['law','法律','法学|law'],['biology','生物科学','生物|生物学|biology'],['chemistry','化学','chemistry'],
+   ['chemical','化学工程','化工|chemicalengineering'],['mechanical','机械工程','机械|mechanicalengineering'],
+   ['electrical','电子与电气工程','电子工程|电气工程|eee'],['finance','金融','finance'],
+   ['data','数据科学','datascience'],['psychology','心理学','psychology']
+  ].find(([,zh,aliases])=>zh===term||aliases.split('|').includes(term));
+  if(major)return [{...g5Search[0],en:'G5',zh:major[1]+' · 五校对照',path:g5Search[0].path+'&major='+major[0]}];
+ }
+ const code=g5.toUpperCase().replace(/^(UCAS|G5)/,'');
+ if(/^[A-Z\d]{4}$/.test(code)&&/\d/.test(code)&&(/^(ucas|g5)/.test(g5)||
+   'G100 G400 G401 G402 G430 GG14 F300 F303 BCF0 H100 H300 H301 H600 H801 L100 L101 L140 L1N3 LN12 L0V0 A100 A101 M100'.split(' ').includes(code))){
+  return [{...g5Search[0],en:'UCAS '+code,zh:'G5 专业要求',path:g5Search[0].path+'&q='+code}];
+ }
  const unit=value.trim().toUpperCase().match(/^(W(?:MA|PH|BI|EC|CH|ST|ME|DM)\d\d|(?:MA|PH|BL|CH|EC)0\d)(?:\s*\/\s*01)?([AR]?)$/);
  if(unit){
   const c=unit[1],r=boardSearch.find(r=>r.keywords.split(' ').includes(c));

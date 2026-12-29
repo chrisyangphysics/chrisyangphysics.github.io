@@ -3,11 +3,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Competitions · 竞赛中心 · Chris’s Utopia</title>
-<meta name="description" content="数学、物理、化学、生物与经济学竞赛日历、报名截止日期、考试倒计时、历年分数线和真题，包括 AMC、AIME、UKMT 与 BMO。">
+<meta name="description" content="数学、物理、化学、生物与经济学竞赛日历、分数线和历年真题。英国 G5 本科加试可按大学及专业查找 ESAT、TMUA、TARA、STEP 等考试的要求、考期和试卷。">
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="brand.css">
 <link rel="stylesheet" href="papers.css?v=2">
-<link rel="stylesheet" href="competition-hub.css?v=2">
+<link rel="stylesheet" href="competition-hub.css?v=3">
 <script defer src="paper-catalog.js?v=3"></script>
 <script defer src="archive-page.js?v=4"></script>
 <script defer src="competition-data.js"></script>
@@ -18,7 +18,7 @@
 <script defer src="competition-marks.js?v=2"></script>
 <script defer src="competition-time.js?v=3"></script>
 <script defer src="competitions.js?v=5"></script>
-<script defer src="competition-hub.js?v=3"></script>
+<script defer src="competition-hub.js?v=4"></script>
 <header><a class="utopia-home" href="index.html"><img src="utopia.svg" alt="Chris’s Utopia"></a>
 <a id="back" href="index.html#downloads">Downloads <span>资料下载</span></a>
 <button id="lang" aria-label="中文辅助">中 / EN</button>
@@ -50,7 +50,9 @@
  <a id="calLink" href="competitions.html">Calendar <span>竞赛日历</span></a>
  <a id="marksLink" href="?view=marks">Cut-offs <span>历年分数线</span></a>
  <a id="papersLink" href="?view=papers">Papers <span>历年真题</span></a>
+ <a id="g5Link" href="?view=g5">G5 Tests <span>英国加试</span></a>
 </nav>
+<div id="g5" hidden></div>
 <div id="hub" hidden>
  <div id="filters">
   <div id="disciplines" role="group" aria-label="Subject · 学科"></div>

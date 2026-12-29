@@ -18,7 +18,16 @@ h1{font-size:clamp(36px,5vw,58px);margin:0;line-height:1.15}
 h1 span{font-size:.47em;color:var(--dim);font-weight:450;letter-spacing:0}
 .cup{width:clamp(120px,18vw,194px);color:var(--ink)}
 .dark .cup{color:#95c7c2}
-#views{gap:clamp(18px,4vw,52px);border-bottom:1px solid var(--line)}
+#views{gap:clamp(12px,2.8vw,42px);border-bottom:1px solid var(--line)}
+#views a{white-space:nowrap}
+@media(min-width:591px) and (max-width:815px){
+ #views{justify-content:space-between;gap:5px}
+ #views a{flex-direction:column;flex:1}
+}
+@media(max-width:369px){
+ body #views a{font-size:13px}
+ body #views span{font-size:12px}
+}
 #views a{padding:12px 4px 14px;gap:.6em;color:var(--dim);position:relative;font-size:17px;min-height:48px}
 #views span{font-size:.84em;font-weight:500}
 #views a:is([aria-current],:hover){color:var(--teal);text-decoration:none}

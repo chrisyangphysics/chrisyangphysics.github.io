@@ -18,6 +18,19 @@
  $('lang').setAttribute('aria-pressed',!english);
  $('lang').onclick=()=>{if(pref('zh',english?'1':'0'))location.reload()};
  if(!$('archive').hidden)return;
+ if(params.get('view')==='g5'){
+  $('g5Link').setAttribute('aria-current','page');
+  const css=document.createElement('link');
+  css.rel='stylesheet';css.href='g5.css?v=1';
+  document.head.append(css);
+  // Keep the additional archive off the critical path of the competition calendar.
+  for(const file of ['g5-data','g5-archive','g5-calendar','g5']){
+   const script=document.createElement('script');
+   script.async=false;script.src=file+'.js?v=1';
+   document.head.append(script);
+  }
+  return;
+ }
  const {checked,regions,partial}=competitionGuide;
  const {agenda,local,shift,milestones,monthsFor,periodMatch}=competitionTime;
  const {legends,resolve}=competitionMarks;

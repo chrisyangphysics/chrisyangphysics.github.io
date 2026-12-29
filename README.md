@@ -17,6 +17,9 @@
 
 ## 试卷目录
 
+- [英国 G5 本科加试](https://chrisyangphysics.github.io/competitions.html?view=g5) 收录 2027 入学要求。可分享 [物理五校对照](https://chrisyangphysics.github.io/competitions.html?view=g5&major=physics)、[数学加试日历](https://chrisyangphysics.github.io/competitions.html?view=g5&section=calendar&major=maths) 或 [STEP 等级线](https://chrisyangphysics.github.io/competitions.html?view=g5&section=scores&test=STEP)。`major` 对应专业方向，`related=1` 包含相关课程。学校和考试可用 `uni`、`test` 筛选。
+- 更新 G5 时先按入学年份核对院校和考试机构的招生页。`g5-data.js` 存专业、课程、考试和官方来源。同一个 UCAS 代码可能指不同学校的课程。更改课程后核查 `g5Majors` 的主修和相关专业归类，保留「未列加试」「未收录」和明确免试的区别。`g5-calendar.js` 记录各考区及申请批次，已公布的具体时刻带时区，未知时刻不补填。`g5-archive.js` 只存公开链接及 STEP 历年分数线。运行 `node --test tools/g5.test.mjs`，更新 `competition-hub.js` 中对应资源版本并在 `competitions.html` 刷新入口版本。
+
 - [竞赛中心](https://chrisyangphysics.github.io/competitions.html) 提供赛历、分数线与历年试卷。默认显示中国区。带有旧参数的 `competitions.html?event=IPC&year=2024` 依然打开指定真题。可分享筛选后的地址，例如 `competitions.html?view=calendar&region=cn&event=Bowl` 或 `competitions.html?view=marks&event=Bowl&group=cn2&year=2025`。
 - 更新赛程时编辑 `competition-guide.js`。先核对主办方地区、组别、时区、考试窗口与报名通知，再修改 `checked`。只有月份的场次放在 `partial` 中。没有明确日程的下一届不从往年外推。日期与成绩是人工维护的快照，倒计时由 `competition-time.js` 计算。
 - 历年成绩由 `competition-marks.js` 按升序记录。每行首项为年份，之后依次对应组内奖项。未核实的数据用 `null`，百分比用 `percent:true`，第三方资料用 `secondary()`。全球排名、晋级线、奖项和榜单最低分分开列示。IEO 以个人榜单各奖牌最低分为准，EO 使用各年总决赛报告链接中的成绩表。PhysicsBowl 全球成绩取 AAPT 个人榜单各组第 100 名。
