@@ -28,6 +28,9 @@ flight.onanimationend=e=>{if(e.animationName==='airmail')flight.classList.remove
 
 // A single resource list supplies the directory, navigation and search.
 const groups={
+ grades:['Grades','分数线','M3 3v18h18M6 15l5-6 4 3 6-8m-5 0h5v5'],
+ contests:['Competitions','竞赛','M7 3v4a5 5 0 0 0 10 0V3H7Zm0 2H3q0 6 6 6m8-6h4q0 6-6 6M12 12v6m-5 3h10m-8 0v-3h6v3'],
+ papers:['Past papers','历年真题','M5 3h10l4 4v14H5zM14 3v5h5M9 12h6M9 16h4'],
  files:['Downloads','资料下载','M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5'],
  videos:['Videos','视频','M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM10 8l6 4-6 4z'],
  labs:['Labs','实验室','M9 3h6M10 3v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M8 14q3-2 8 0'],
@@ -136,28 +139,27 @@ models.forEach(([, ,en,zh],i)=>{
    (i===5?' psychology perception illusion 心理学 视知觉 视觉错觉':''));
 });
 const library=$('courses'), finder=$('finder'), quick=$('quick'), query=$('query');
-const areas=['files','videos','labs'];
+const allIcon='M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z';
 const subjectList=[-1,...models.map((_,i)=>i)];
 const subjectName=i=>models[i]||['All subjects','全部学科'];
 const physicsLevel=s=>physicsLevels.includes(s)?s:'';
-const labPath=(i,stage='',topic='')=>i<0?'#labs':
- ['#labs',keys[i],i===1&&physicsLevel(stage),i===1&&topic].filter(Boolean).join('-');
 const subjectLabel=i=>subjectName(i)[0]+' '+cn(subjectName(i)[1]);
 const folderLinks=models.map(([en,zh],i)=>({i,en,zh,path:'#'+keys[i],type:'subjects',tag:'',keywords:i===1?'9702':i===2?'9701':i===5?'心理 psychology psych':''}));
 let current=-1,currentType='files',currentStage='';
 const courseNav=createCourseNav();
+const {labPath}=courseNav;
 const labEntries=records.filter(r=>r.type==='labs'||r.type==='models');
 const supportsLevel=(r,s)=>!s||r.levels.includes(s);
 const physicsEntries=labEntries.filter(r=>r.i===1);
 const topicNames=new Map(Object.entries(physicsTopics).map(([key,[,zh]])=>[zh,key]));
 const physicsKey=r=>r.type==='models'?'nuclear':r.tag;
+// Use one destination per collection. A subject and level survive the switch.
 function areaLinks(i,stage,active){
- return areas.map(type=>{
+ return ['papers','files','labs'].filter(type=>type!==active).map(type=>{
   const [en,zh,icon]=groups[type],href=type==='labs'?labPath(i,stage):courseNav.path(i,stage,type);
-  return '<a href="'+href+'"'+(type===active?' aria-current="page"':'')+'>'+graphic(icon)+en+' '+cn(zh)+'</a>'
+  return '<a href="'+href+'">'+graphic(icon)+en+' '+cn(zh)+arrow+'</a>'
  }).join('')
 }
-$('shortcuts').innerHTML=areaLinks(-1,'');
 $('labMenu').innerHTML=subjectList.map(i=>'<a href="'+labPath(i)+'">'+
  graphic(i<0?groups.labs[2]:courseNav.symbols[i])+(i<0?'All labs '+cn('全部实验室'):subjectLabel(i))+'</a>').join('');
 function rowItem(r,context=false){
@@ -171,14 +173,19 @@ function rowItem(r,context=false){
 // preserves both filters. Physics also carries its Cambridge stage into labs.
 function options(){
  $('pick').innerHTML=subjectList.map(i=>{
-  const [en,zh]=subjectName(i);
+  const [en,zh]=i<0&&!root.classList.contains('en')?['All','全部学科']:subjectName(i);
   return '<option value="'+i+'">'+en+(root.classList.contains('en')?'':' · '+zh)+'</option>'
  }).join('');
  $('pick').value=current
 }
-$('pick').onchange=()=>{location.hash=courseNav.path(+$('pick').value,currentStage,currentType)};
+$('pick').onchange=()=>{
+ const i=+$('pick').value;
+ location.hash=!currentType&&i<0?'#subjects':courseNav.path(i,currentStage,currentType)
+};
 $('lang').addEventListener('click',()=>{
  options();
+ if(!labBox.hidden)compactFilters();
+ updateFileHint();
  $('labQuery').placeholder=root.classList.contains('en')?'Search labs':'Search labs · 搜索实验和模型'
 });
 if(root.classList.contains('en'))$('labQuery').placeholder='Search labs';
@@ -187,25 +194,25 @@ const resourcesFor=(i,type,stage)=>records.filter(r=>
 );
 const pastPapers=paperCatalog.flatMap(s=>['ig','al'].map(level=>{
  const ig=level==='ig',sample=ig&&s.igSpecimen,title=ig?'IGCSE':'AS & A Level';
- return {i:s.i,type:'files',levels:ig?['ig']:['as','a2'],tag:s[level],
+ return {i:s.i,type:'papers',levels:ig?['ig']:['as','a2'],tag:s[level],
   en:title+' '+s.en+' · '+s[level]+(sample?' · Specimen':''),zh:s.zh+(sample?'官方样卷':'历年真题'),
   keywords:'CIE Cambridge 试卷 评分标准 答案 '+(sample?'样卷 specimen 2027 ':'past papers 真题 ')+(ig?'IG':'A Level'),
   path:paperUrl(s,level)};
 }));
 const gradeSearch=contestCatalog.flatMap(s=>['CIE','Edexcel','OxfordAQA'].map(board=>({
- i:s.i,type:'files',levels:['as','a2'],tag:board,
+ i:s.i,type:'grades',levels:['as','a2'],tag:board,
  en:board+' '+s.en+' · Grade boundaries',zh:s.zh+'中国考区分数线趋势',
  keywords:'alevel A Level 中国大陆 历年分数线 变化 等级 grade thresholds China '+(board==='CIE'?(s.al||'9709'):board==='Edexcel'?'爱德思 IAL':'牛津 AQA'),
  path:'grade-boundaries.html?board='+board.toLowerCase()+'&subject='+s.key
 })));
 const ibSearch=ibCatalog.flatMap(s=>['sl','hl'].map(stage=>({
- i:s.i,type:'files',stage,tag:'IB '+stage.toUpperCase(),en:'IB '+s.en+' '+stage.toUpperCase(),zh:s.zh+'历年真题',
+ i:s.i,type:'papers',stage,tag:'IB '+stage.toUpperCase(),en:'IB '+s.en+' '+stage.toUpperCase(),zh:s.zh+'历年真题',
  keywords:'IBDP past papers 试卷 真题 答案 评分标准 markscheme 2025 M25 '+(s.specimen?'样卷 specimen ':'')+
   (s.key==='math-aa'?'analysis approaches 分析与方法':s.key==='math-ai'?'applications interpretation 应用与解释':''),
  path:ibUrl(s,stage)
 })));
 const competitionSearch=contestCatalog.flatMap(s=>s.events.map(([id,name,en,zh])=>({
- i:s.i,type:'files',en:en.startsWith(name)?en:name+' · '+en,zh,tag:'Competitions',
+ i:s.i,type:'contests',en:en.startsWith(name)?en:name+' · '+en,zh,tag:'',
  keywords:id+' 竞赛 真题 试卷 答案 competitions '+(id==='NEC'?'全美经济学挑战赛 样题':id==='IPsyO'?'心理学奥赛 心理竞赛 样题':''),
  path:contestUrl(s,id)
 })));
@@ -217,7 +224,7 @@ for(const s of contestCatalog)for(const board of ['edexcel','aqa']){
   const title=examBoards.title(board,level),uk=examBoards.uk(level);
   const levels=level==='ial'?['as','a2']:[{ig:'ig',gcse:'ig',as:'as',al:'a2'}[level]];
   const desc=examBoards.labels[level],prefix=title+(uk?' UK':'');
-  boardSearch.push({i:s.i,type:'files',levels,tag:prefix,
+  boardSearch.push({i:s.i,type:'papers',levels,tag:prefix,
    en:prefix+' '+desc+' '+s.en,zh:s.zh+(level==='ig'&&board==='aqa'&&s.key==='economics'?'样卷':'历年真题'),
    keywords:codes+' '+(board==='edexcel'?'Pearson 爱德思':uk?'AQA 英国':'Oxford AQA 牛津')+' '+(uk?'UK 英国':level==='ig'?'IGCSE 国际':'IAL International A Level')+' past papers 试卷 答案 真题',
    path:examBoards.href(board,s.key,level)});
@@ -228,7 +235,7 @@ for(const s of contestCatalog){
   for(const [view,label,cnLabel,keywords] of [
    ['calendar','Calendar','竞赛日历','报名 时间 截止 倒计时 日期 dates'],
    ['marks','Cut-offs','历年分数线','奖项 金奖 银奖 趋势 cutoffs scores']
-  ])competitionSearch.push({i:s.i,type:'files',en:name+' · '+label,zh:cnLabel,tag:'Competitions',
+  ])competitionSearch.push({i:s.i,type:'contests',en:name+' · '+label,zh:cnLabel,tag:'',
    keywords:id+' '+en+' '+zh+' '+keywords,path:'competitions.html?view='+view+'&event='+id+(view==='calendar'?'&region=all':'')});
  }
 }
@@ -237,7 +244,7 @@ function hasPapers(i,stage){
   ((!stage||['sl','hl'].includes(stage))&&ibCatalog.some(s=>i<0||s.i===i));
 }
 let archiveView='examRows';
-function paperLinks(i,stage,jump=false){
+function paperLinks(i,stage){
  if(!hasPapers(i,stage))return '';
  const subjects=paperCatalog.filter(s=>(i<0||s.i===i)&&!['sl','hl'].includes(stage));
  const contestSubjects=contestCatalog.filter(s=>(i<0||s.i===i)&&!['sl','hl'].includes(stage));
@@ -319,8 +326,7 @@ function paperLinks(i,stage,jump=false){
  const gradeLink=contestSubjects.length&&stage!=='ig'?'<a class="grade-link" '+(['contestRows','ibRows'].includes(active)?'hidden ':'')+'href="grade-boundaries.html?board='+boardKey+
   (i>=0?'&amp;subject='+contestSubjects[0].key:'')+(stage?'&amp;stage='+(stage==='as'?'as':'cf'):'')+'">'+
   '<span class="only-en">A Level grade boundaries · Mainland China</span>'+cn('中国考区 A Level 分数线趋势')+'</a>':'';
- const bar=tabs||jump||gradeLink?'<div class="archive-bar">'+tabs+gradeLink+
-  (jump?'<button type="button" data-study-jump>Study files '+cn('学习资料')+'</button>':'')+'</div>':'';
+ const bar=tabs||gradeLink?'<div class="archive-bar">'+tabs+gradeLink+'</div>':'';
  return '<section class="archive-panel'+(i<0?' all-archives':'')+'" aria-label="Exam papers · 查找试卷">'+
   bar+panels.map(([id,,html])=>'<div id="'+id+'"'+(id===active?'':' hidden')+'>'+html+'</div>').join('')+'</section>';
 }
@@ -350,39 +356,87 @@ $('resources').addEventListener('click',e=>{
    grade.href=url.href;
   }
  }
- if(e.target.closest('[data-study-jump]')){
-  $('studyFiles').focus({preventScroll:true});
-  $('studyFiles').scrollIntoView({block:'start'});
- }
 });
+function breadcrumb(i,type){
+ const home='<a href="#top">Home '+cn('首页')+'</a>';
+ const category=type==='labs'?'<a href="#labs">Labs '+cn('实验室')+'</a>':
+  '<a href="#subjects">Subjects '+cn('学科')+'</a>';
+ const subject=i>=0&&type&&type!=='labs'?'<a href="#'+keys[i]+'">'+subjectLabel(i)+'</a>':'';
+ return [home,subject||((i>=0||!type)?category:'')].filter(Boolean).join('<span aria-hidden="true">/</span>')
+}
 function subjectOverview(i,stage){
  const count=labEntries.filter(r=>r.i===i&&(i!==1||supportsLevel(r,physicsLevel(stage)))).length;
- const links=['files','videos'].map(kind=>{
-  const [en,zh,icon]=groups[kind],n=resourcesFor(i,kind,stage).length;
-  const status=kind==='files'&&hasPapers(i,stage)?(stage==='ig'&&paperCatalog.find(s=>s.i===i)?.igSpecimen?'Papers & specimens '+cn('试卷与样卷'):'Past papers '+cn('历年真题'))+(n?' · '+n+' files':''):n?n+' '+(kind==='files'?'files '+cn('· '+n+' 份资料'):'videos '+cn('· '+n+' 个视频')):'Not published yet '+cn('暂未发布');
-  return '<a class="subject-section" href="'+courseNav.path(i,stage,kind)+'"><span class="glyph">'+graphic(icon)+'</span>'+
-    '<span><strong>'+en+' '+cn(zh)+'</strong><small>'+status+'</small></span></a>'
- }).join('');
- const [,,en,zh,tint]=models[i];
- return paperLinks(i,stage)+'<div class="subject-sections">'+links+'<a class="subject-lab" href="'+labPath(i,stage)+'">'+
-  '<span class="specimen-art" style="--tint:'+tint+';--tone:'+models[i][5]+'"><canvas data-preview="'+i+'" aria-hidden="true"></canvas></span>'+
-  '<span class="subject-section"><span><strong>Labs '+cn('实验室')+'</strong><small>'+
-  (count===1?en+' '+cn(zh):count+' activities '+cn('· '+count+' 个互动项目'))+'</small></span></span></a></div>'
+ const [,,en,zh,tint,ink]=models[i];
+ const files=resourcesFor(i,'files',stage).length;
+ const allFiles=resourcesFor(i,'files','').length;
+ const videos=resourcesFor(i,'videos',stage).length;
+ const contest=contestCatalog.find(s=>s.i===i);
+ const link=(url,d,title,zh,status)=>'<a class="entry-link" href="'+url+'"><span class="glyph">'+graphic(d)+'</span>'+
+  '<span><strong>'+title+' '+cn(zh)+'</strong><small>'+status+'</small></span>'+arrow+'</a>';
+ const downloads=allFiles?link(courseNav.path(i,files?stage:'','files'),groups.files[2],'Study files','学习资料',
+  (files||allFiles)+((files||allFiles)===1?' file ':' files ')+cn('· '+(files||allFiles)+' 份资料')+(files?'':' · All stages '+cn('全部阶段'))):'';
+ const video=videos?link(courseNav.path(i,stage,'videos'),groups.videos[2],'Videos','视频',videos+' videos '+cn('个视频')):'';
+ const events=contest?link('competitions.html?view=calendar&subject='+contest.key,groups.contests[2],'Competitions','竞赛','Calendar '+cn('· 竞赛日历')):'';
+ const labs='<a class="entry-link lab-link" href="'+labPath(i,stage)+'" style="--tint:'+tint+';--tone:'+ink+'">'+
+  '<span class="specimen-art"><canvas data-preview="'+i+'" aria-hidden="true"></canvas></span>'+
+  '<span><strong>Labs '+cn('实验室')+'</strong><small>'+
+  (count===1?en+' '+cn(zh):count+' activities '+cn('· '+count+' 项互动'))+'</small></span>'+arrow+'</a>';
+ const papers=paperLinks(i,stage);
+ return '<div class="entry-links">'+labs+downloads+video+events+'</div>'+
+  (papers?'<h2 class="archive-title">Past papers '+cn('真题与样卷')+'</h2>'+papers:'')
 }
 function emptyShelf(type){
- const [en,zh]=type==='videos'?['No videos published yet','暂无已发布的视频']:['No downloads here yet','暂无可下载的资料'];
- return '<div class="shelf-empty">'+graphic(groups[type][2])+'<p>'+en+cn(zh)+'</p></div>'
+ const [en,zh]=type==='videos'?['No videos published yet','暂无已发布的视频']:type==='papers'?
+  ['No papers listed for this level','这个阶段暂无试卷']:['No downloads here yet','这个分类暂时没有可下载的资料'];
+ const reset=currentStage?'<a href="'+courseNav.path(current,'',type)+'">See all stages '+cn('查看全部阶段')+' →</a>':'';
+ return '<div class="shelf-empty">'+graphic(groups[type][2])+'<p>'+en+cn(zh)+'</p>'+reset+'</div>'
 }
+const fileQuery=$('fileQuery');
+function updateFileHint(){
+ fileQuery.placeholder=root.classList.contains('en')?'Filter files by title or code':'Filter files · 文件名或大纲代码'
+}
+updateFileHint();
+// Filter the visible shelf only. Never send the search text with a file request.
+function filterFiles(){
+ const words=fileQuery.value.trim().split(/\s+/).map(norm).filter(Boolean);
+ let matches=0,total=0;
+ for(const section of $('resources').querySelectorAll('.collection')){
+  const heading=section.querySelector('h3').textContent;
+  const order=section.querySelector('.orderOpen');
+  if(order)order.hidden=words.length>0;
+  let visible=0;
+  for(const item of section.querySelectorAll('.resource')){
+   const index=norm(heading+' '+item.textContent);
+   const show=words.every(term=>index.includes(term));
+   (item.closest('.managedRow')||item).hidden=!show;
+   if(show)visible++;
+   total++
+  }
+  matches+=visible;section.hidden=visible===0
+ }
+ $('fileCount').hidden=!words.length||!total;
+ if($('fileCount').hidden)return;
+ $('fileCount').innerHTML='<span>'+(matches?matches+' / '+total+' files '+cn('· 匹配 '+matches+' 份资料'):'No results '+cn('未找到匹配的资料'))+'</span>'+
+  '<button type="button">Clear filter '+cn('清除筛选')+'</button>';
+ $('fileCount').querySelector('button').onclick=()=>{fileQuery.value='';filterFiles();fileQuery.focus()}
+}
+fileQuery.oninput=filterFiles;
 function renderDirectory(i,type,stage){
- $('shelfMail').hidden=i<0;
- $('currentName').innerHTML=subjectLabel(i);
- $('subjectLinks').innerHTML=subjectList.map(k=>
-  '<a href="'+courseNav.path(k,stage,type)+'"'+(k===i?' aria-current="page"':'')+'><span>'+subjectLabel(k)+'</span></a>'
- ).join('');
+ labObserver.disconnect();
+ $('shelfMail').hidden=!!type||i<0;
+ $('findInShelf').hidden=type!=='papers';
+ $('fileSearch').hidden=type!=='files';
+ $('fileCount').hidden=true;
+ $('shelfPath').innerHTML=breadcrumb(i,type);
+ $('currentName').innerHTML=!type?subjectLabel(i):type==='files'?'Library '+cn('学习资料'):groups[type][0]+' '+cn(groups[type][1]);
+ $('subjectLinks').innerHTML=subjectList.map(k=>{
+  const path=!type&&k<0?'#subjects':courseNav.path(k,stage,type);
+  return '<a href="'+path+'"'+(k===i?' aria-current="page"':'')+'>'+
+   graphic(k<0?allIcon:courseNav.symbols[k])+'<span>'+subjectLabel(k)+'</span></a>'
+ }).join('');
  options();
  $('filters').hidden=!type;
  $('accessBar').hidden=type!=='files'||!window.utopiaLibrary?.manager;
- $('stagePicker').hidden=!type&&!stage;
  courseNav.overview(i,stage);
  if(!type){
   $('filters').replaceChildren();
@@ -391,6 +445,10 @@ function renderDirectory(i,type,stage){
   return
  }
  $('filters').innerHTML=areaLinks(i,stage,type);
+ if(type==='papers'){
+  $('resources').innerHTML=paperLinks(i,stage)||emptyShelf(type);
+  return
+ }
  const rows=resourcesFor(i,type,stage);
  const sets=new Map();
  for(const row of rows){
@@ -398,9 +456,9 @@ function renderDirectory(i,type,stage){
   if(!sets.has(key))sets.set(key,[]);
   sets.get(key).push(row)
  }
- const papers=type==='files'?paperLinks(i,stage,rows.length>0):'';
- const filesTitle=papers&&rows.length?'<h3 id="studyFiles" tabindex="-1">Study files '+cn('学习资料')+'</h3>':'';
- $('resources').innerHTML=papers+filesTitle+[...sets.values()].map(items=>{
+ // Keep collection headings in the same order as the rail, preserving all manual file ranks.
+ const ordered=[...sets.values()].sort(([a],[b])=>a.i-b.i||courseNav.stageIndex(a.stage)-courseNav.stageIndex(b.stage));
+ $('resources').innerHTML=ordered.map(items=>{
   if(type==='files')items.sort(window.utopiaLibrary.compareFiles);
   const first=items[0],label=subjectLabel(first.i)+' · '+courseNav.stageName(first.i,first.stage);
   const order=type==='files'&&window.utopiaLibrary.manager&&items.filter(r=>r.fileId).length>1?
@@ -418,6 +476,7 @@ function renderDirectory(i,type,stage){
     return '<div class="managedRow">'+link+action+'</div>'
    }).join('')+'</section>'
  }).join('')||emptyShelf(type);
+ if(type==='files')filterFiles()
 }
 
 const labBox=$('labSpace'),labQuery=$('labQuery'),labResults=$('labResults');
@@ -430,12 +489,25 @@ const labObserver=new ResizeObserver(entries=>{
 $('theme').addEventListener('click',()=>{
  for(const canvas of document.querySelectorAll('canvas[data-preview]'))paint(canvas,+canvas.dataset.preview,1.2,true)
 });
+function compactFilters(){
+ const option=(key,[en,zh])=>'<option value="'+key+'">'+en+(root.classList.contains('en')?'':' · '+zh)+'</option>';
+ $('labPick').innerHTML=subjectList.map(k=>option(k,subjectName(k))).join('');
+ $('labPick').value=current;
+ $('topicPick').parentElement.hidden=current!==1;
+ if(current!==1)return;
+ $('topicPick').innerHTML=option('',['All topics','全部分类'])+Object.entries(physicsTopics)
+  .filter(([key])=>physicsEntries.some(r=>physicsKey(r)===key&&supportsLevel(r,currentStage)))
+  .map(([key,[en,zh]])=>option(key,[en.replace(/ physics$/,''),zh])).join('');
+ $('topicPick').value=activeTopic
+}
+$('labPick').onchange=()=>{location.hash=labPath(+$('labPick').value)};
+$('topicPick').onchange=()=>{location.hash=labPath(1,currentStage,$('topicPick').value)};
 function labFilters(i){
  $('labSubjects').innerHTML=subjectList.map(k=>{
   const count=k<0?labEntries.length:labEntries.filter(r=>r.i===k).length;
   const label=k<0?'All '+cn('全部'):subjectLabel(k);
   return '<a href="'+labPath(k)+'"'+(i===k?' aria-current="page"':'')+'>'+
-   graphic(k<0?'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z':courseNav.symbols[k])+
+   graphic(k<0?allIcon:courseNav.symbols[k])+
    '<span>'+label+'</span><b>'+count+'</b></a>'
  }).join('')
 }
@@ -503,7 +575,8 @@ function renderLabs(){
  const physics=current===1;
  const entries=labEntries.filter(r=>(current<0||r.i===current)&&(!matches||matches.has(r))&&
   (!physics||(supportsLevel(r,currentStage)&&(!activeTopic||physicsKey(r)===activeTopic))));
- $('labCount').innerHTML=term?entries.length+' '+(entries.length===1?'result':'results')+' '+cn('条结果'):'';
+ $('labHeading').querySelector('small').textContent=entries.length;
+ $('labCount').innerHTML=term?entries.length+' '+(entries.length===1?'result':'results')+' '+cn('· '+entries.length+' 条结果'):'';
  labResults.classList.toggle('single-subject',current>=0);
  if(physics){
   const sections=Object.keys(physicsTopics).map(key=>entries.filter(r=>physicsKey(r)===key)).filter(rows=>rows.length);
@@ -527,36 +600,37 @@ const homeTitle=document.title;
 const saltLink='#labs-chemistry-nacl';
 function route(scroll=true){
  if($('model').open&&location.hash!==saltLink)$('model').close();
- const hash=location.hash.slice(1),[part,second,third,fourth]=hash.split('-');
- let i=keys.indexOf(part),stage=courseNav.hasStage(second)?second:'';
- const filter=stage?third:second;
- const inLab=part==='labs'||part==='models'||(i>=0&&['labs','models','lessons'].includes(filter));
- if(part==='labs')i=keys.indexOf(second);
- const isShelf=!inLab&&(i>=0||['downloads','videos','resources','courses','files','practice','revision'].includes(part));
- const physics=inLab&&i===1;
+ const hash=location.hash.slice(1);
+ const {view,type,i,stage,topic}=courseNav.read(hash);
+ const inLab=view==='labs',isShelf=view==='shelf',physics=inLab&&i===1;
  const refining=physics&&!labBox.hidden&&current===1;
- current=inLab||isShelf?i:-1;
- currentStage=physics?physicsLevel(part==='labs'?third:stage):isShelf?stage:'';
- if(inLab)currentType='labs';
- else if(part==='videos'||filter==='videos')currentType='videos';
- else if(i>=0&&filter!=='files')currentType='';
- else currentType='files';
+ if(type!=='files'||currentType!==type||current!==i||currentStage!==stage)fileQuery.value='';
+ current=i;currentType=type;currentStage=stage;
  courseNav.close();
  for(const link of document.querySelectorAll('[data-area]')){
-  if((isShelf||inLab)&&link.dataset.area===currentType)link.setAttribute('aria-current','page');
+  if((isShelf||inLab)&&link.dataset.area===(currentType||'subjects'))link.setAttribute('aria-current','page');
   else link.removeAttribute('aria-current')
  }
- const wasLab=!labBox.hidden;
  labBox.hidden=!inLab;
- for(const el of [document.querySelector('.hero'),$('subjects'),library])el.hidden=inLab;
+ library.hidden=!isShelf;
+ $('homeContent').hidden=inLab||isShelf;
  const skip=document.querySelector('.skip');
- skip.href=inLab?'#labs':'#subjects';
- skip.innerHTML=inLab?'Skip to labs '+cn('进入实验室'):'Skip to subjects '+cn('进入学科目录');
+ skip.href=inLab||isShelf?'#'+hash:'#subjects';
+ skip.innerHTML=inLab||isShelf?'Skip to content '+cn('跳到正文'):'Skip to subjects '+cn('进入学科目录');
+ skip.onclick=e=>{
+  e.preventDefault();
+  const target=$(inLab?'labHeading':isShelf?'currentName':'subjects');
+  target.focus({preventScroll:true});target.scrollIntoView({block:'start'})
+ };
  document.title=inLab||isShelf?((current<0?'':models[current][0]+' · ')+(currentType?groups[currentType][0]+' · ':'')+'Chris’s Utopia'):homeTitle;
  if(inLab){
   courseNav.overview(current,currentStage);
+  $('labPath').innerHTML=breadcrumb(i,'labs');
+  $('labHeading').innerHTML=(i<0?'Labs '+cn('实验室'):models[i][0]+' labs '+cn(models[i][1]+'实验'))+
+   ' <small></small>';
   $('physicsFilters').hidden=!physics;
-  if(physics)physicsFilters(part==='labs'&&!currentStage?third:fourth);
+  if(physics)physicsFilters(topic);
+  compactFilters();
   if(!refining){
    labQuery.value='';
    labFilters(current)
@@ -568,14 +642,16 @@ function route(scroll=true){
  }
  labObserver.disconnect();
  labResults.replaceChildren();
- renderDirectory(current,currentType,currentStage);
+ if(isShelf)renderDirectory(current,currentType,currentStage);
  if(!scroll)return;
- if(isShelf){
-  $('currentName').focus({preventScroll:true});
-  library.scrollIntoView({block:'start',behavior:wasLab?'instant':'auto'})
- }else if(wasLab||hash==='top'||hash==='subjects'){
-  (hash==='subjects'?$('subjects'):$('top')).scrollIntoView({behavior:wasLab?'instant':'auto'})
+ const anchor=['subjects','classroom'].includes(hash)?$(hash):null;
+ if(anchor){
+  anchor.focus({preventScroll:true});
+  anchor.scrollIntoView({block:'start'});
+  return
  }
+ if(isShelf)$('currentName').focus({preventScroll:true});
+ window.scrollTo({top:0,behavior:'instant'})
 }
 
 function openModel(i){
@@ -624,7 +700,7 @@ const g5Search=[
   ['TSA','思维能力旧制真题','牛津 Oxford'],['ENGAA','剑桥工程旧制真题','ESAT'],
   ['NSAA','剑桥自然科学旧制真题','ESAT'],['BMAT','旧制思维题','TARA']
  ].map(([id,zh,words])=>[id,zh,words+' 历年真题 试卷 考纲 练习 样题 样卷 答案 papers','&section=papers&test='+id])
-].map(([en,zh,words,url])=>({g5:true,i:0,type:'files',en,zh,keywords:'G5 英国加试 笔试 Admissions Tests '+words,tag:'G5',path:'competitions.html?view=g5'+url}));
+].map(([en,zh,words,url])=>({g5:true,i:0,type:'contests',en,zh,keywords:'G5 英国加试 笔试 Admissions Tests '+words,tag:'G5',path:'competitions.html?view=g5'+url}));
 const indexItems=[...pastPapers,...ibSearch,...competitionSearch,...gradeSearch,...boardSearch,...g5Search,...folderLinks,...records,...courseNav.searchItems()].map(indexResource);
 function find(value){
  const g5=value.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
@@ -665,7 +741,7 @@ function find(value){
   if(row)return [{...row,en:code+' / '+n+' · 20'+yy+' '+({m:'Feb / Mar',s:'May / Jun',w:'Oct / Nov',p:'Specimen'})[series],
    path:row.path+'&year=20'+yy+'&series='+series+'&variant='+Number(n)}];
  }
- const terms=value.normalize('NFKC').toLowerCase().trim()
+ const terms=value.normalize('NFKC').toLowerCase().trim().replace(/\bmaths\b/g,'math')
   .replace(/([a-z0-9])([\u3400-\u9fff])|([\u3400-\u9fff])([a-z0-9])/g,'$1$3 $2$4')
   .replace(/(数学|物理|化学|生物|经济学?|心理学?|实验室|实验|课程|下载|资料|视频|模型)/g,' $1 ')
   .split(/\s+/).map(norm).filter(Boolean);
@@ -687,8 +763,9 @@ function listing(data,short=false){
 }
 function displayResults(){
  const term=query.value.trim();
- const data=term?find(term):folderLinks;
- $('resultCount').innerHTML=term?data.length+' results '+cn('条结果'):'Subjects '+cn('学科');
+ const archive=currentType==='papers';
+ const data=term?find(term):archive?pastPapers:folderLinks;
+ $('resultCount').innerHTML=term?data.length+(data.length===1?' result ':' results ')+cn('· '+data.length+' 条结果'):archive?'Syllabus codes '+cn('大纲代码'):'Subjects '+cn('学科');
  $('results').innerHTML=listing(data);
  $('results').scrollTop=0
 }
@@ -725,7 +802,7 @@ document.addEventListener('click',e=>{
  if(e.target.closest('[data-expand]')){openFinder(quick.value);return}
  const target=e.target.closest('a,[data-action]');
  if(!$('lookup').contains(e.target)||target)collapse();
- if(!target)return;
+ if(!target||e.defaultPrevented)return;
  if(finder.open)finder.close();
  const command=target.dataset.action;
  if(command){

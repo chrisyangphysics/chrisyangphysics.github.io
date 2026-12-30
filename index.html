@@ -19,7 +19,7 @@ legacyLesson();
 addEventListener('hashchange',legacyLesson);
 </script>
 <link rel="stylesheet" href="pdf-viewer.css?v=1">
-<script defer src="site-stats.js?v=13"></script>
+<script defer src="site-stats.js?v=14"></script>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#f9f7ef;--paper:#fffef9;--ink:#122f32;--dim:#486362;--line:#cdd2c6;--teal:#006963;--accent:#bd4622;--grid:#28595913;--serif:Georgia,'Times New Roman',SimSun,serif;--mono:Consolas,monospace;color-scheme:light}
@@ -193,32 +193,42 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
 }
 
 </style>
-<link rel="stylesheet" href="study-hub.css?v=18">
+<link rel="stylesheet" href="study-hub.css?v=19">
 <link rel="stylesheet" href="nacl.css?v=1">
 <link rel="stylesheet" href="postcards.css?v=2">
-<link rel="stylesheet" href="course-nav.css?v=6">
+<link rel="stylesheet" href="course-nav.css?v=7">
+<link rel="stylesheet" href="home-desk.css?v=1">
 </head>
 <body>
 <a href="#subjects" class="skip">Skip to subjects <span class="cn">进入学科目录</span></a>
 <header><div class="wrap row">
 <a class="brand utopia-home" href="#top"><img src="utopia.svg?v=1" width="222" height="32" alt="Chris’s Utopia"></a>
-<div id="pathways" role="navigation" aria-label="Courses by programme · 课程体系">
- <div class="menu programme">
-  <button aria-expanded="false" aria-controls="cambridge">A Level <span>IG · AS · A2</span><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></button>
-  <div id="cambridge" class="directory" hidden></div>
+<button id="navToggle" class="icon" aria-expanded="false" aria-label="Navigation · 导航" aria-controls="nav">
+ <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 17h18"/></svg>
+</button>
+<nav id="nav" aria-label="Main navigation · 主导航">
+ <div class="menu">
+  <button type="button" data-area="subjects" aria-expanded="false" aria-controls="subjectMenu">Subjects <span class="cn">学科</span><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></button>
+  <div id="subjectMenu" class="pop" hidden></div>
  </div>
- <div class="menu programme">
-  <button aria-expanded="false" aria-controls="ib">IB <span>SL · HL</span><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></button>
-  <div id="ib" class="directory" hidden></div>
- </div>
-</div>
-<nav id="nav" aria-label="Learning resources · 学习资源">
- <a href="competitions.html" data-area="competitions" aria-label="Competitions · 竞赛中心"><b>Competitions</b><i>Contests</i><span class="cn">竞赛中心</span></a>
- <a href="#downloads" data-area="files">Downloads <span class="cn">资料下载</span></a>
- <a href="#videos" data-area="videos">Videos <span class="cn">视频</span></a>
- <div class="menu lab-menu">
+ <a href="#papers" data-area="papers">Past papers <span class="cn">真题</span></a>
+ <a href="#downloads" data-area="files">Library <span class="cn">资料</span></a>
+ <div class="menu">
   <a href="#labs" data-area="labs" aria-expanded="false" aria-controls="labMenu">Labs <span class="cn">实验室</span><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></a>
   <div class="pop" id="labMenu" hidden></div>
+ </div>
+ <div class="menu">
+  <a href="competitions.html" data-area="competitions" aria-expanded="false" aria-controls="eventMenu">Competitions <span class="cn">竞赛</span><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></a>
+  <div class="pop" id="eventMenu" hidden>
+   <a href="competitions.html?view=calendar">Calendar <span class="cn">竞赛日历</span></a>
+   <a href="competitions.html?view=marks">Cut-offs <span class="cn">竞赛分数线</span></a>
+   <a href="competitions.html?view=g5">G5 admissions <span class="cn">英国加试</span></a>
+  </div>
+ </div>
+ <div class="mobile-menu-extra">
+  <a href="grade-boundaries.html">Grade boundaries <span class="cn">分数线趋势</span></a>
+  <a href="#classroom">Classroom picks <span class="cn">课堂演示</span></a>
+  <a href="#videos">Videos <span class="cn">视频</span></a>
  </div>
 </nav>
 <div class="tools"><button class="icon" id="search" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
@@ -228,10 +238,11 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
 </div>
 </div></header>
 <main id="top">
+<div id="homeContent">
 <section class="hero" aria-labelledby="welcome">
 <div class="wrap stage">
  <div class="copy">
-  <div class="label">IGCSE · A Level · IB Diploma</div>
+  <div class="label">IGCSE &nbsp; / &nbsp; A Level &nbsp; / &nbsp; IB Diploma</div>
   <h1 id="welcome">Chris’s <em>Utopia</em></h1>
   <p class="slogan">A place for every curious mind.<span class="cn">让每一个好奇的学生，都能自由探索。</span></p>
   <form id="lookup" role="search">
@@ -242,7 +253,12 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
    </div>
    <div id="matches" role="dialog" aria-label="Suggestions" hidden></div>
   </form>
-  <div class="shortcuts" id="shortcuts"></div>
+  <div class="shortcuts" id="shortcuts">
+   <span>Try <span class="cn">试试</span></span>
+   <button data-term="9702">9702</button>
+   <button data-term="IB Maths">IB Maths</button>
+   <button data-term="optics">Optics <span class="cn">光学</span></button>
+  </div>
  </div>
  <div id="island">
   <button id="fly" aria-label="Fly the paper plane · 放飞纸飞机" title="Click to fly · 点击放飞纸飞机"></button>
@@ -251,10 +267,17 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
  </div>
 </div>
 </section>
-<section id="subjects" class="wrap">
+<section class="wrap quick-panel" aria-label="Shortcuts · 快捷入口">
+ <div id="perspective" role="group" aria-label="Quick links for · 选择常用入口">
+  <button type="button" aria-pressed="true" aria-controls="quickLinks" data-mode="student">Student <span class="cn">学生</span></button>
+  <button type="button" aria-pressed="false" aria-controls="quickLinks" data-mode="teacher">Teacher <span class="cn">教师</span></button>
+ </div>
+ <div id="quickLinks" aria-live="polite"></div>
+</section>
+<section id="subjects" class="wrap" tabindex="-1">
 <div class="head"><h2>Explore subjects<span class="cn">学科探索</span></h2>
 <div class="keepsakes">
- <button id="postBtn" aria-haspopup="dialog" aria-controls="mailbox"><span class="mail-icon"></span>Postcards <span class="cn">明信片册</span><b id="totalCards">0 / 24</b></button>
+ <button id="postBtn" title="Postcards · 明信片册" aria-haspopup="dialog" aria-controls="mailbox"><span class="mail-icon"></span>Postcards <span class="cn">明信片册</span><b id="totalCards">0 / 24</b></button>
  <button id="starBtn" aria-haspopup="dialog" aria-controls="album" title="Collect the six hidden stars"></button>
 </div></div>
 <div id="cards" class="grid"></div>
@@ -262,14 +285,35 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
 <dialog id="album" aria-labelledby="starTitle"><div class="head"><h2 id="starTitle">Star book<span class="cn">星星册</span></h2><button id="albumClose" class="icon" aria-label="Close star book"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M6 18L18 6"/></svg></button></div>
 <div id="bonus"><img id="postcard" alt="Stay curious. The little cat rests on books beneath six stars."><button id="saveCard">Save souvenir <span class="cn">下载纪念明信片</span></button></div><p id="albumIntro"></p><div id="pages"></div></dialog>
 </section>
+<section id="classroom" class="wrap" tabindex="-1" aria-labelledby="picksTitle">
+ <div class="head">
+  <h2 id="picksTitle">Classroom picks<span class="cn">课堂演示</span></h2>
+  <a href="#labs">All labs <span class="cn">全部实验</span> <span aria-hidden="true">→</span></a>
+ </div>
+ <div class="demo-layout">
+  <div id="featured" aria-live="polite"></div>
+  <div id="demoList" role="group" aria-label="Choose a demonstration · 选择演示"></div>
+ </div>
+</section>
+</div>
 <section id="labSpace" class="wrap" aria-labelledby="labHeading" hidden>
+ <div class="rail">
+  <div class="rail-title"><a href="#subjects">Subjects <span class="cn">学科</span></a></div>
+  <div id="labSubjects" role="navigation" aria-label="Labs by subject · 按学科浏览实验室"></div>
+ </div>
+ <div id="labMain">
  <div class="lab-top">
-  <h1 id="labHeading" tabindex="-1">Labs <span class="cn">实验室</span></h1>
+  <div class="page-heading"><div class="context-path" id="labPath"></div>
+   <h1 id="labHeading" tabindex="-1">Labs <span class="cn">实验室</span></h1>
+  </div>
   <label class="lab-search"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
    <input type="search" id="labQuery" autocomplete="off" aria-label="Search labs · 搜索实验和模型" placeholder="Search labs · 搜索实验和模型">
   </label>
  </div>
- <div id="labSubjects" role="navigation" aria-label="Labs by subject · 按学科浏览实验室"></div>
+ <div class="compact-filters">
+  <label class="compact-subject"><select id="labPick" aria-label="Lab subject · 选择实验学科"></select></label>
+  <label class="compact-topic"><select id="topicPick" aria-label="Physics topic · 选择物理主题"></select></label>
+ </div>
  <div id="physicsFilters" hidden>
   <div id="physicsTopic" role="navigation" aria-label="Physics by topic · 按类别浏览物理实验"></div>
   <div class="physics-tools">
@@ -280,19 +324,27 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
  <div id="labCount" role="status"></div>
  <div id="labResults"></div>
  <div class="tail"><a href="#subjects">← Subjects <span class="cn">返回学科</span></a><a href="#labs">All labs <span class="cn">全部实验室</span> ↑</a></div>
+ </div>
 </section>
-<div id="courses">
+<div id="courses" hidden>
  <div class="wrap library">
   <div class="rail">
    <div class="rail-title"><a href="#subjects">Subjects <span class="cn">学科</span></a></div>
    <div id="subjectLinks"></div>
-   <label class="choose"><select id="pick" aria-label="Choose subject"></select><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></label>
+   <label class="choose"><select id="pick" aria-label="Choose subject · 选择学科"></select><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></label>
   </div>
   <div id="shelf">
-   <div id="libraryTop" class="row"><h2 tabindex="-1" id="currentName"></h2><button id="shelfMail" aria-haspopup="dialog" aria-controls="mailbox" aria-label="Subject postcards · 学科明信片"><span class="mail-icon"></span><span>Postcards <span class="cn">明信片</span></span></button><button id="findInShelf" class="icon" aria-label="Search resources"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button></div>
-   <div id="filters" aria-label="Resource types · 资源类型" role="navigation"></div>
+   <div id="libraryTop" class="row">
+    <div class="page-heading"><div class="context-path" id="shelfPath"></div><h1 tabindex="-1" id="currentName"></h1></div>
+    <button id="shelfMail" aria-haspopup="dialog" aria-controls="mailbox" aria-label="Subject postcards · 学科明信片"><span class="mail-icon"></span><span>Postcards <span class="cn">明信片</span></span></button>
+    <button id="findInShelf" aria-label="Search by syllabus code · 按大纲代码查找"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Search by code <span class="cn">按代码搜索</span></button>
+    <label id="fileSearch" class="lab-search" hidden>
+     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+     <input type="search" id="fileQuery" autocomplete="off" aria-label="Filter files · 筛选资料" placeholder="Filter files · 筛选资料" aria-controls="resources">
+    </label>
+   </div>
    <div id="stagePicker" role="group" aria-label="Study level · 学习阶段"></div>
-   <div id="stageInfo"></div>
+   <div id="stageInfo" hidden></div>
    <div id="accessBar" hidden>
     <strong>Admin <span class="cn">管理员</span></strong>
     <a href="stats.html">Dashboard <span class="cn">数据看板</span></a>
@@ -301,8 +353,10 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
     <button id="accessLogout">Sign out <span class="cn">退出</span></button>
    </div>
    <div id="libraryStatus" role="status" hidden></div>
+   <div id="fileCount" role="status" hidden></div>
    <div id="resources"></div>
-   <div class="tail"><a href="#subjects">All subjects <span class="cn">返回学科</span></a><a href="#top">Back to top <span class="cn">回到顶部</span></a></div>
+   <div id="filters" aria-label="Resource types · 资源类型" role="navigation"></div>
+   <div class="tail"><a href="#subjects">All subjects <span class="cn">返回学科</span></a><a href="#top">Home <span class="cn">首页</span> ↗</a></div>
   </div>
  </div>
 </div>
@@ -335,7 +389,10 @@ svg.painting{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-w
 </figure>
 </dialog>
 </main>
-<footer><div class="wrap row"><span>Chris’s Utopia &nbsp; / &nbsp; Chris Yang</span><a id="staffFooter" href="admin/">Admin <span class="cn">管理员登录</span></a><a data-path="privacy.html">Privacy <span class="cn">隐私说明</span> ↗</a></div></footer>
+<footer><div class="wrap row"><a class="footer-name" href="#top">Chris’s Utopia</a>
+<a href="#videos">Videos <span class="cn">视频</span></a>
+<a href="grade-boundaries.html">Grade boundaries <span class="cn">分数线</span></a>
+<a href="competitions.html?view=g5">G5 <span class="cn">英国加试</span></a><a id="staffFooter" href="admin/">Admin <span class="cn">管理员登录</span></a><a data-path="privacy.html">Privacy <span class="cn">隐私说明</span> ↗</a></div></footer>
 <dialog id="accessPanel" aria-labelledby="accessTitle">
  <form id="accessForm">
   <div class="row"><strong id="accessTitle">Download settings <span class="cn">下载要求设置</span></strong><button type="button" class="icon" aria-label="Close" data-dismiss>×</button></div>
@@ -419,7 +476,7 @@ $('cards').innerHTML=models.map(([en,zh],i)=>{
   '<a class="card" href="#'+keys[i]+'">'+
   '<span class="scene">'+subjectArt(i)+'</span>'+
   '<span class="card-title">'+en+cn(zh)+'</span>'+
-  '<span class="model-link">Browse '+cn('进入学科')+'</span></a>'+
+  '<span class="model-link" aria-hidden="true">'+arrow+'</span></a>'+
   '<button class="secret" aria-expanded="false" aria-controls="starNote" style="left:clamp(23px,'+x+'%,100% - 23px);top:max(23px,'+y+'cqw)">'+starIcon+'</button></article>'
 }).join('');
 const album=$('album'),starBtn=$('starBtn'),entries=[...document.querySelectorAll('.subject-entry')];
@@ -928,8 +985,8 @@ document.addEventListener('visibilitychange',animate);
 reduce.onchange=()=>play(!reduce.matches);
 function pref(key,v){try{key='caie.9702.22.'+key;if(v!=null)localStorage.setItem(key,v);return localStorage.getItem(key)}catch{}}
 function setHint(){
- const en=root.classList.contains('en'),wide=$('quick').clientWidth>305;
- $('quick').placeholder=en?(wide?'Search topics, labs & notes':'Search study materials'):(wide?'Search topics, labs & notes · 搜索学习资料':'Search · 搜索学习资料')
+ const en=root.classList.contains('en'),width=$('quick').clientWidth,wide=width>305;
+ $('quick').placeholder=en?(wide?'Search papers, resources and labs':'Search the library'):(wide?'Search papers, resources & labs · 搜索全站':width>213?'Search · 搜索真题、资料和实验':'Search · 搜索全站')
 }
 new ResizeObserver(setHint).observe($('quick'));
 function language(en){root.classList.toggle('en',en);$('lang').setAttribute('aria-pressed',!en);$('lang').textContent=en?'中文':'中 / EN';setHint()}
@@ -942,11 +999,12 @@ play(run);
 <script src="paper-catalog.js?v=4"></script>
 <script src="ib-catalog.js?v=2"></script>
 <script src="exam-catalog.js?v=2"></script>
-<script src="course-nav.js?v=9"></script>
+<script src="course-nav.js?v=10"></script>
 <script src="nacl.js?v=1"></script>
 <script src="library-api.js?v=5"></script>
 <script src="pdf-viewer.js?v=2"></script>
-<script src="study-hub.js?v=31"></script>
+<script src="study-hub.js?v=32"></script>
+<script src="home-desk.js?v=1"></script>
 <script src="library-student.js?v=8"></script>
 <script src="postcards-mathematics.js?v=1"></script>
 <script src="postcards-physics-chemistry.js?v=1"></script>

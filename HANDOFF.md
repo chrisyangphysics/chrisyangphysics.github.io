@@ -243,3 +243,10 @@ python3 -m http.server 8000 --bind 127.0.0.1
 - 试卷目录新增 514 份题卷及配套评分标准。剑桥 244 份含 6 份样卷，Edexcel 154 份，AQA 和 OxfordAQA 111 份含 6 份样卷，IB 5 份。原件由来源站托管。2020 年 6 月剑桥未开考卷单独标注。分数线新增 236 条记录。
 - [IPsyO](https://chrisyangphysics.github.io/competitions.html?view=calendar&subject=psychology) 对接资格截止日期、两个模块、样题及 2025 和 2026 年个人奖牌结果。题库可能需要登录。G5 专业对照补充伦敦政经和 UCL 相关课程的官方链接。
 - Supabase 已应用 `20261229164846_enable_psychology_library_subject.sql`，更新 `library` 的分类校验和 `capabilities`。保留既有管理员验证、行级权限和存储策略。正式环境只读核对资料列表，上传、编辑和下载测试使用隔离数据库。
+
+## 2026-12-30 · 首页和学习目录发布
+
+- 负责人已确认发布。本地预览对应 `task/utopia-layout` 的 `e84d0f6`，基于 `main@19d80de`。以[正式分支提交记录](https://github.com/chrisyangphysics/chrisyangphysics.github.io/commits/main/)及 [Pages 部署记录](https://github.com/chrisyangphysics/chrisyangphysics.github.io/actions)为准。正式站验收入口为[首页](https://chrisyangphysics.github.io/)、[资料库](https://chrisyangphysics.github.io/#downloads)、[真题](https://chrisyangphysics.github.io/#papers)、[课堂演示](https://chrisyangphysics.github.io/#classroom)及[物理实验](https://chrisyangphysics.github.io/#labs-physics)。
+- `home-desk.js` 和 `home-desk.css` 管理师生快捷入口、课堂演示和首页排版。`course-nav.js` 内的 `createStudyPaths` 统一解释新旧链接。首页、真题、资料、学科概览和实验目录分别显示，真题可直接打开 `#papers` 或 `#physics-as-papers`。
+- 资料只在当前目录中筛选，保留组内排序、权限和预览规则。统计仅将新公开页面地址加入原有白名单，不记录角色选择或搜索词。未改动实验内容、后台或数据库。
+- 本地运行 `node --test tools/*.test.mjs` 通过 118 项，含 5 项路径和统计测试。浏览器检查 96 组双语浅色、40 组英文深色布局，并验证键盘导航、中文搜索、IB 数学检索、物理筛选与 NaCl 旧链接。独立预览文件只含公开目录信息，不参与部署。

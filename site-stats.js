@@ -10,10 +10,10 @@
   // Never forward raw URLs, arbitrary fragments, form values, searches or answers.
   const subjects=['mathematics','physics','chemistry','biology','economics','psychology'];
   const stages=['','-ig','-as','-a2','-sl','-hl'];
-  const directory=['','subjects','courses','resources','labs','labs-chemistry-nacl',
+  const directory=['','subjects','classroom','courses','resources','labs','labs-chemistry-nacl',
     ...subjects.map(s=>'labs-'+s),
-    ...stages.flatMap(stage=>['downloads'+stage,'videos'+stage,
-      ...subjects.flatMap(s=>['','-files','-videos'].map(type=>s+stage+type))])];
+    ...stages.flatMap(stage=>['downloads'+stage,'papers'+stage,'videos'+stage,
+      ...subjects.flatMap(s=>['','-files','-papers','-videos'].map(type=>s+stage+type))])];
   const routes = new Map([
     ['/', directory],
     ['/circuits.html', ['dc','ac','halfwave','fullwave','circuitjs']],

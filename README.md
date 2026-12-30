@@ -6,8 +6,8 @@
 
 ## 多学科网站结构
 
-- 首页六张插画进入对应学科的概览。数学、物理、化学、生物、经济学、心理学共用三个入口。顶部的 A Level 和 IB 菜单提供按阶段查找的快捷方式。
-- 资料下载 `#downloads` 和视频 `#videos` 共用学科和阶段筛选。A Level 下有 IG、AS、A2，IB 下有 SL、HL。按学科进入时可用 `#physics-ig-files`、`#physics-ig-videos` 这样的链接。视频尚未发布。资料页保留原有 9 份 IG 物理 PDF、预览和 ZIP。
+- 首页六张插画进入对应学科概览。顶部 Subjects 菜单按学科和阶段排列。学生与教师切换只改变首页常用入口和区块顺序，不建立账号或记录身份。课堂演示 `#classroom` 复用现有实验，复制的链接指向正式站。
+- 资料库 `#downloads`、真题 `#papers` 和视频 `#videos` 共用学科和阶段筛选。资料库可以按文件名或大纲代码在本地筛选。A Level 下有 IG、AS、A2，IB 下有 SL、HL。按学科进入时可用 `#physics-ig-files`、`#physics-ig-videos` 这样的链接。视频尚未发布。资料页保留原有 9 份 IG 物理 PDF、预览和 ZIP。
 - 实验室 `#labs` 按学科分区，模型与专题演示共用搜索。[物理实验室](https://chrisyangphysics.github.io/#labs-physics)先按力学、热学、光学、电学、磁学、波动、核物理和量子物理分组，再按 [IG](https://chrisyangphysics.github.io/#labs-physics-ig)、[AS](https://chrisyangphysics.github.io/#labs-physics-as)、[A2](https://chrisyangphysics.github.io/#labs-physics-a2) 及主题组合筛选，例如 `#labs-physics-as-optics`。其他学科沿用 `#labs-chemistry` 等学科入口。旧的 `labs.html#all` 转到总览，`labs.html#flow` 等具体实验仍在原地址。
 - 内容只收录负责人提供或明确指定的项目。无内容的栏目显示未发布状态。不要自行生成题目、练习册、视频示例或追加实验。课程内原有练习、复习及旧链接保留。
 - 物理实验室只提供实验装置、操作说明、读数、记录与数据分析。不要主动添加题目、测验、判分或通关条件。与课程共用的电容、量子和核物理页面从实验目录进入时使用 `?view=lab`，保留独立的课程入口。
@@ -25,8 +25,8 @@
 - 历年成绩由 `competition-marks.js` 按升序记录。每行首项为年份，之后依次对应组内奖项。未核实的数据用 `null`，百分比用 `percent:true`，第三方资料用 `secondary()`。全球排名、晋级线、奖项和榜单最低分分开列示。IEO 以个人榜单各奖牌最低分为准，EO 使用各年总决赛报告链接中的成绩表。PhysicsBowl 全球成绩取 AAPT 个人榜单各组第 100 名。
 - 核对后运行 `node --test tools/competition-hub.test.mjs tools/papers.test.mjs`，再检查赛区、年度选择、手机布局及导出的日历文件。小程序在单独项目中运行 `node sync.cjs` 和 `node check.cjs`，不会随网站部署自动发布。
 
-- 在 [资料下载](https://chrisyangphysics.github.io/#downloads) 选择 CIE、Edexcel、AQA、IB 或竞赛。试卷入口按学科和阶段生成，原有学习资料、权限和下载限额仍由资料库管理。试卷 PDF 留在来源站，目录只存链接和文件名。
-- [心理学](https://chrisyangphysics.github.io/#psychology-files)的 IGCSE 0266 自 2027 年开考，目前只展示剑桥官方样卷。收录首批历年卷时，同步调整 `paper-catalog.js` 的 `igSpecimen`、首页搜索和 `tools/papers.test.mjs`。9990 的 AS 为 Paper 1、2，A2 为 Paper 3、4。IPsyO 用官网成绩榜中每个奖项的最低分，跨年计分不同，分开展示。
+- 在 [真题目录](https://chrisyangphysics.github.io/#papers) 选择 CIE、Edexcel、AQA、IB 或竞赛。支持通过 `#physics-as-papers` 这样的链接指定学科和阶段。试卷入口按学科和阶段生成，原有学习资料、权限和下载限额仍由资料库管理。试卷 PDF 留在来源站，目录只存链接和文件名。
+- [心理学](https://chrisyangphysics.github.io/#psychology-papers)的 IGCSE 0266 自 2027 年开考，目前只展示剑桥官方样卷。收录首批历年卷时，同步调整 `paper-catalog.js` 的 `igSpecimen`、首页搜索和 `tools/papers.test.mjs`。9990 的 AS 为 Paper 1、2，A2 为 Paper 3、4。IPsyO 用官网成绩榜中每个奖项的最低分，跨年计分不同，分开展示。
 - [Edexcel](https://chrisyangphysics.github.io/exam-papers.html?board=edexcel) 与 [OxfordAQA](https://chrisyangphysics.github.io/exam-papers.html?board=aqa) 可切换国际或英国课程。维护 `exam-catalog.js` 的课程代码、`edexcel-papers.js` 和 `aqa-papers.js` 的文件清单。样卷日期填 0，国际版单元保留 A、R 等变体。按实际卷面核对科目、考季、卷号和评分标准。
 - [中国考区 A Level 分数线](https://chrisyangphysics.github.io/grade-boundaries.html) 覆盖六科。CIE 按报考组合或单卷显示，Edexcel 和 OxfordAQA 按国际课程单元显示。更新任一试卷清单或 `grade-data.js` 后运行 `node tools/grade-links.mjs`，再运行 `node --test tools/*.test.mjs`。
 - [IB 历年真题](https://chrisyangphysics.github.io/ib-papers.html?subject=physics&level=hl) 按课程和 SL、HL 分开，数学按 AA、AI 分开。在 `ib-catalog.js` 按卷面日期、卷号及评分标准核对 [IBO 公开材料](https://www.ibo.org/en/programmes/diploma-programme/assessment-and-exams/sample-exam-papers/)。目前收录 2025 年 5 月考季的 37 份试卷、35 份不同的评分标准和另外 5 套样卷。经济 Paper 2 为 SL / HL 共用卷。心理学 Paper 2 分卷，共用评分标准。数学 AA HL Paper 3 未核实评分标准，保留 `null`。不要按文件名推断其他资料，部分浏览器会遇到官网验证。运行 `node --test tools/ib-papers.test.mjs` 检查入口。
@@ -56,7 +56,7 @@
 | 范围 | 主要文件 |
 | --- | --- |
 | 网站标志 | `utopia.svg` 为横排字标，`brand.css` 控制尺寸和深色模式，`favicon.svg` 为小尺寸专用图标。新增页头时沿用 `index.html` 或 `motion.js` 的 `utopia-home` 链接。 |
-| 多学科首页、目录、插画和旧入口 | `index.html`、`course-nav.js`、`course-nav.css`、`study-hub.js`、`study-hub.css`、`subject-art.js`、`home.html` |
+| 多学科首页、目录、插画和旧入口 | `index.html`、`home-desk.js`、`home-desk.css`、`course-nav.js`、`course-nav.css`、`study-hub.js`、`study-hub.css`、`subject-art.js`、`home.html` |
 | [认识荔枝](https://chrisyangphysics.github.io/lychee.html) | `lychee.html`、`lychee-art.js`、`lychee.js`、`lychee-storybook.png` |
 | 明信片册与插画 | `postcards.js`、`postcards.css`、`postcard-print.js`、`postcards-mathematics.js`、`postcards-physics-chemistry.js`、`postcards-biology-economics.js` |
 | 化学 | `chemistry.html`、`chemistry.js`、`chemistry-more.js`、`chemistry-studio.js`、`chemistry.css` |
