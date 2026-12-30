@@ -162,10 +162,34 @@ function areaLinks(i,stage,active){
 }
 $('labMenu').innerHTML=subjectList.map(i=>'<a href="'+labPath(i)+'">'+
  graphic(i<0?groups.labs[2]:courseNav.symbols[i])+(i<0?'All labs '+cn('全部实验室'):subjectLabel(i))+'</a>').join('');
+// The homepage reads the local summary without loading the timetable bundle.
+function nextExam(){
+ const target=$('nextExam');
+ if(!target)return;
+ target.textContent='2027';
+ try{
+  const items=JSON.parse(localStorage.getItem('utopia.exams.next.v1'))?.events;
+  if(!Array.isArray(items))return;
+  const now=Date.now(),en=root.classList.contains('en');
+  const active=items.filter(p=>p.until>now&&Number.isFinite(p.at)&&Number.isFinite(p.offset));
+  const open=p=>Number(Boolean(p.end)&&p.at<=now);
+  const p=active.sort((a,b)=>open(a)-open(b)||a.at-b.at)[0];
+  if(!p)return;
+  const today=new Date(now+p.offset*60000).toISOString().slice(0,10);
+  const days=(Date.parse(p.start+'T00:00:00Z')-Date.parse(today+'T00:00:00Z'))/86400000;
+  const left=days>0?days+(en?(days===1?' day':' days'):' 天'):p.end?(en?'Window open':'窗口开放中'):(en?'Today':'今天');
+  target.textContent=p.code+' · '+left;
+ }catch{}
+}
+nextExam();
+window.addEventListener('pageshow',nextExam);
+window.addEventListener('storage',e=>{if(e.key==='utopia.exams.next.v1')nextExam()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)nextExam()});
+setInterval(()=>{if(!document.hidden)nextExam()},60000);
 function rowItem(r,context=false){
  const [en,zh,d]=groups[r.type]||['Subject','学科','M3 6h7l2 2h9v12H3z'];
  const tag=r.levels?.length?r.levels.join(' / ').toUpperCase():r.type==='labs'?'':r.tag;
- const info=context&&r.g5?'G5 · UK Admissions '+cn('英国加试'):context?models[r.i][0]+' · '+en+' '+cn(zh)+(tag?' · '+tag:''):tag;
+ const info=r.exam?'2027 · Countdown '+cn('倒计时'):context&&r.g5?'G5 · UK Admissions '+cn('英国加试'):context?models[r.i][0]+' · '+en+' '+cn(zh)+(tag?' · '+tag:''):tag;
  const contents='<span class="glyph">'+graphic(d)+'</span><span class="rowname">'+r.en+' '+cn(r.zh)+'</span><small>'+info+'</small>';
  return r.path.startsWith('model:')||r.fileId?'<button type="button" class="resource" data-action="'+r.path+'">'+contents+'</button>':'<a class="resource" href="'+r.path+'"'+(!context&&r.type==='files'?' download':'')+'>'+contents+'</a>'
 }
@@ -183,6 +207,7 @@ $('pick').onchange=()=>{
  location.hash=!currentType&&i<0?'#subjects':courseNav.path(i,currentStage,currentType)
 };
 $('lang').addEventListener('click',()=>{
+ nextExam();
  options();
  if(!labBox.hidden)compactFilters();
  updateFileHint();
@@ -704,6 +729,9 @@ const g5Search=[
 const indexItems=[...pastPapers,...ibSearch,...competitionSearch,...gradeSearch,...boardSearch,...g5Search,...folderLinks,...records,...courseNav.searchItems()].map(indexResource);
 function find(value){
  const g5=value.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+ if(/^(?:2027)?(?:考试日历|考试时间表|考试安排|考试倒计时|日历|倒计时|考期|examcalendar|examcountdown|examtimetable|examschedule|calendar|countdown)(?:2027)?$/.test(g5)){
+  return [{exam:true,type:'files',en:'Exam calendar',zh:'考试日历',path:'exam-calendar.html',tag:'2027'}];
+ }
  if(['心理','psych','psy'].includes(g5))return folderLinks.filter(r=>r.path==='#psychology');
  if(/^(?:g5|英国加试|加试|笔试)|(?:g5|加试|笔试)$/.test(g5)){
   const term=g5.replace(/英国|g5|入学考试|加试|笔试|专业要求|专业/g,'');

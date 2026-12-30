@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Exam calendar · 考试日历 · Chris’s Utopia</title>
+<meta name="description" content="2027 年考试日历。按考试局、科目、考区和具体试卷选择考试，查看个人倒计时，导出日历、高清图片、PDF 和备忘录。">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="brand.css?v=1">
+<link rel="stylesheet" href="exam-calendar.css?v=1">
+<script>
+try{const r=document.documentElement;r.classList.toggle('dark',localStorage.getItem('caie.9702.22.theme')==='dark');r.classList.toggle('en',localStorage.getItem('caie.9702.22.zh')==='0')}catch{}
+</script>
+<script defer src="exam-calendar-data.js?v=20261230-1"></script>
+<script defer src="exam-plan.js?v=1"></script>
+<script defer src="exam-export.js?v=1"></script>
+<script defer src="exam-calendar.js?v=1"></script>
+</head>
+<body>
+<header class="frame">
+ <a class="utopia-home" href="index.html"><img src="utopia.svg" alt="Chris’s Utopia"></a>
+ <nav>
+  <button id="sources" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6q-5-4-10-1v14q6-3 10 1 4-4 10-1V5q-5-3-10 1v14"/></svg><span>Sources</span><span class="cn">官方考期</span></button>
+  <button id="lang">中 / EN</button>
+  <button id="theme" aria-label="切换主题 · Theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.2 13.6A9.5 9.5 0 0 1 10.4 2.8a9.5 9.5 0 1 0 10.8 10.8Z"/></svg></button>
+ </nav>
+</header>
+<main class="frame">
+ <div class="headline">
+  <div><div class="edition">2027</div><h1>Exam <em>calendar</em><span class="cn">考试日历</span></h1></div>
+  <svg class="desk" viewBox="0 0 250 110" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+   <path d="M10 98H239"/><path d="M14 60q-5 26 31 34h26M197 94q32-2 35-33"/>
+   <path fill="#9fc9a8" d="M20 78Q4 75 8 57q13 9 12 21ZM29 87Q9 94 4 79q17-2 25 8ZM30 86q-11-17 2-26 5 16-2 26ZM48 94q-18-4-10-20 13 7 10 20ZM203 94q7-22 17-16-1 15-17 16ZM224 86q9-16 22-12-11 16-22 12ZM230 73q-3-18 12-21-2 17-12 21Z"/>
+   <path d="M82 18h90q7 0 9 8l15 67H87Z" fill="#25766a"/><path d="M65 88h127l-3 9H61Z" fill="#e9bd80"/>
+   <g transform="translate(77 17) skewX(-12)" stroke="#153e3f">
+    <rect width="100" height="76" rx="5" fill="#fffaf0"/><path fill="#e79164" d="M0 19V5q0-5 5-5h90q5 0 5 5v14Z"/>
+    <path d="M18 8V-2q0-7 6-7t6 7M45 8V-2q0-7 6-7t6 7M72 8V-2q0-7 6-7t6 7" stroke-width="3"/>
+    <path d="M15 32h6m13 0h6m13 0h6m13 0h6M15 46h6m13 0h6m13 0h6m13 0h6M15 60h6m13 0h6m13 0h6m13 0h6" stroke-width="4" stroke="#527975"/>
+    <circle cx="56" cy="46" r="10" stroke="#ba4b2e" stroke-width="2.5"/>
+   </g>
+   <g transform="translate(209 29) rotate(36)" stroke="#153e3f"><path d="M-5 0h11v59L0 73l-5-14Z" fill="#f8cf7f"/><path d="M-5 0V-4q5-6 11 0v4" fill="#e49783"/><path d="M-5 59H6M0 59V9M-5 9H6M-2 68h4"/></g>
+   <path d="M41 20q1 10 9 11-8 1-9 11-2-10-10-11 8-1 10-11Zm148-15v11m-5-6h10M57 49h6m-3-3v6"/>
+  </svg>
+ </div>
+ <p id="loading" role="status">Loading timetables… <span class="cn">正在加载考试时间表…</span></p>
+ <noscript>请开启 JavaScript 查看考试安排。 Enable JavaScript to view the timetable.</noscript>
+ <div id="app" hidden>
+  <div class="tools">
+   <div class="switch">
+    <button id="browseTab">Papers <span class="cn">选试卷</span></button>
+    <button id="planTab">My exams <span class="cn">我的日程</span><b id="num">0</b></button>
+   </div>
+   <button id="location" aria-haspopup="dialog"></button>
+  </div>
+  <p id="notice" class="notice" role="status" hidden></p>
+  <section id="pick">
+   <div class="boardline">
+    <div id="boards" role="group" aria-label="Exam boards · 考试局"></div>
+    <label class="multi"><input id="multi" type="checkbox"><span id="multitext"></span></label>
+   </div>
+   <div id="filters" class="filters"></div>
+   <div class="querybar">
+    <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="query" autocomplete="off"></label>
+    <button id="codes" class="lite" aria-haspopup="dialog"></button><button id="reset" class="quiet"></button>
+   </div>
+   <div id="pending"></div>
+   <div class="listtop"><h2 id="found" aria-live="polite"></h2><button class="quiet" id="order"></button></div>
+   <div id="papers"></div><button class="lite" id="more" hidden></button>
+  </section>
+  <section id="plan" hidden>
+   <div id="overview"></div>
+   <div id="exports"></div>
+   <div id="planTools" class="listtop"></div>
+   <div id="schedule"></div>
+  </section>
+  <div id="bottom" hidden></div>
+ </div>
+</main>
+<footer class="frame"><span id="saved"></span><button id="sourceDate" class="quiet" aria-haspopup="dialog"></button></footer>
+<dialog id="picker" aria-labelledby="dialogTitle">
+ <div class="dialog-head"><h2 id="dialogTitle"></h2><button id="close" aria-label="Close · 关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <div id="finder"></div><div id="dialogBody"></div><div id="actions"></div>
+</dialog>
+<div id="toast" hidden role="status"></div>
+</body></html>
