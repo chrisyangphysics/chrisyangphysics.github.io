@@ -34,17 +34,20 @@ test('private library lifecycle in a disposable local database',async t=>{
  const json=async(...args)=>{
   const res=await call(...args);assert.equal(res.status,200);return res.json()
  };
+ assert.equal((await json('capabilities')).psychology,true);
  const {session}=await json('login',{email:'admin@localhost.test',pass});
- const form={title:'Test',subject:'1',stage:'ig',chapter:'',kind:'Notes',access:'locked',published:false,pass:crypto.randomUUID()};
+ const form={title:'Test',subject:'5',stage:'ig',chapter:'',kind:'Notes',access:'locked',published:false,pass:crypto.randomUUID()};
  const pdf=new File(['%PDF-1.4\n%%EOF'],'test.pdf');
  const create={...form,file:pdf};
  assert.equal((await call('save',create)).status,401);
  assert.equal((await call('save',create,session,'https://example.org')).status,403);
  assert.equal((await call('save',{...form,file:new File(['bad'],'x.pdf')},session)).status,400);
  assert.equal((await call('save',{...create,pass:''},session)).status,400);
+ assert.equal((await call('save',{...create,subject:'6'},session)).status,400);
  const {id}=await json('save',create,session);
  const read=async()=> (await json('manage',{},session))[0];
  const draft=await read();
+ assert.equal(draft.subject,'5');
  assert.equal((await call('preview',{id})).status,403);
  assert.equal((await call('preview',{id},session)).status,200);
  assert.deepEqual(await json('list'),[]);

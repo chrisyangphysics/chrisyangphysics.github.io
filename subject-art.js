@@ -1,4 +1,4 @@
-/* Original miniature illustrations for the five subjects.
+/* Original miniature illustrations for the subject cards.
    The same little scholar visits each scene. All coordinates are in a 300 x 280 viewBox. */
 const subjectArt=(()=>{
  const ink='#39374a', light='#fff9e6', warm='#874837', red='#ef5834', gold='#ffbe38';
@@ -247,16 +247,32 @@ const subjectArt=(()=>{
    leaves(1,290,1.27,17,'#245f4a','#4a9544')+leaves(302,308,1.4,-12,'#245f4a','#4a9544')+leaves(329,282,1.1,-47,'#83a836','#478641')+
    flower(29,249,1.2)+flower(53,273,.91)+flower(280,248,1)+spark(181,101,.8)+spark(72,88,.62)+spark(230,141,1)+spark(165,241,.6)
  }
- const skies=[['#80bde9','#d3edff','#ffe89c'],['#18184b','#394e9b','#f2999d'],['#8d7bc8','#ecbdf3','#fbdfc0'],['#7bc99f','#fffbc1','#649e69'],['#56b7d9','#fff4c9','#ffe57c']];
+ function psychology(){
+  const hillside=dot(196,57,129,url('sunbeam'))+powder(53,121,'#fff5ce88',0,173)+
+   clouds(29,117,.92,'#ffeedb96')+clouds(275,82,1.04,'#fff9e37a')+birds(101,51,.65,'#813961')+
+   path('M0 169Q61 121 139 173Q245 110 300 141V280H0','#c07994')+
+   path('M0 156Q58 153 130 193Q230 139 300 176V280H0','#965982')+
+   forest(230,19,.91,'#65446d',54)+path('M0 214Q145 189 300 226V280H0','#583d6b');
+  const idea=dot(210,65,54,url('glow'))+dot(210,65,42,'#fff9eadd','#fffaf6',2)+
+   dot(177,103,7,'#fff9eae8')+dot(164,116,3.7,light)+
+   at(210,65,1,line('M-23-9H9V23H-23ZM-9-23H23V9H-9ZM-23-9L-9-23M9-9 23-23M9 23 23 9M-23 23-9 9','#983e6a',2.8));
+  const kitten=at(131,143,1.22,tail()+body()+scarf()+at(0,0,1,head({look:3}),-9)+paw(-31,71,1.07,15)+paw(25,39,1.12,23));
+  return hillside+oval(146,249,100,10,'#36254c85')+book(158,245,1.21,'#ae506d',-4)+
+   book(145,227,1.12,'#ffd37c',4)+kitten+idea+anim('butterfly',butterfly(58,128,.78,'#ffd16c'))+
+   leaves(11,291,1.2,6,'#314566','#4c8d87')+leaves(288,300,1.4,-12,'#2c4962','#489582')+
+   flower(36,244,1.3)+flower(62,267,.9)+flower(267,250,1.21)+spark(73,73,.81)+spark(266,41,.74)+spark(241,143)+spark(220,185,.52)
+ }
+ const skies=[['#80bde9','#d3edff','#ffe89c'],['#18184b','#394e9b','#f2999d'],['#8d7bc8','#ecbdf3','#fbdfc0'],['#7bc99f','#fffbc1','#649e69'],['#56b7d9','#fff4c9','#ffe57c'],['#b879ae','#ffbfbb','#ffe6b6']];
  function picture(i){
   const defs=gradient('sky',skies[i])+gradient('fur',['#fffef5','#fff7df','#ffe2bb'],'angle')+
    [gradient('ruler',['#fff3a8','#ffc13b','#ff8c25']),
    gradient('saturn',['#fff5ab','#ffac56','#c84e46'])+gradient('helmet',['#beedff','#72c7e878','#91baff55'],'angle')+gradient('moon',['#fbdbc6','#b5abea','#848bc7']),
    gradient('sunrise',['#ffc3bf','#fff4c3','#f3b7d2'])+gradient('worktop',['#f4ac87','#b55a63'])+gradient('glass',['#fddfffcc','#ffffff99','#cda2e7de'],'across')+gradient('potion',['#67fbda','#04bebd','#147ca1']),
    gradient('cap',['#ffad4d','#fa5f35','#d6382b']),
-   gradient('cloud',['#fffff6','#fffcdf','#dfedf3'])+gradient('pig',['#ffd3b1','#ff988b','#ef736a'])+gradient('coin',['#ffed89','#ffbd18','#ffc847'],'angle')][i]+
+   gradient('cloud',['#fffff6','#fffcdf','#dfedf3'])+gradient('pig',['#ffd3b1','#ff988b','#ef736a'])+gradient('coin',['#ffed89','#ffbd18','#ffc847'],'angle'),
+   gradient('glow',['#fff5cbcc','#fff3cf00'],'glow')][i]+
    gradient('sunbeam',['#fffbd5cc','#fff8cc00'],'glow');
-  const layers=[maths,physics,chemistry,biology,economics][i]();
+  const layers=[maths,physics,chemistry,biology,economics,psychology][i]();
   return ('<svg class="painting" viewBox="0 0 300 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs>'+defs+'</defs>'+rect(0,0,300,280,url('sky'))+layers+'</svg>').replaceAll('@','subj'+i+'-')
  }
  // Self-contained so the same artwork can be printed or saved offline.
@@ -264,7 +280,7 @@ const subjectArt=(()=>{
   const defs=gradient('sky',['#17295c','#48579b','#d68594','#ffcf86'])+
    gradient('fur',['#fffef2','#fff1cf','#ffcd9a'],'angle')+
    gradient('glow',['#ffe18699','#ffd28300'],'glow');
-  const stars=[[338,83],[379,39],[420,68],[464,47],[503,90]];
+  const stars=[[306,46],[338,83],[379,39],[420,68],[464,47],[503,90]];
   const constellation=line('M'+stars.map(p=>p.join(' ')).join('L'),'#ffde9a99',1.3)+
    stars.map(([x,y],i)=>dot(x,y,24,url('glow'))+at(x,y,.69,path(starShape,'#ffd269','#fff6c5',1.8),11*i-22)).join('');
   const sky=rect(0,0,600,300,url('sky'))+powder(91,81,'#fff8ca9c',0,180)+

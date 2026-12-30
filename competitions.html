@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Competitions · 竞赛中心 · Chris’s Utopia</title>
+<meta name="description" content="数学、物理、化学、生物、经济学与心理学竞赛日历、分数线和历年真题。英国 G5 本科加试可按大学及专业查找 ESAT、TMUA、TARA、STEP 等考试的要求、考期和试卷。">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="brand.css">
+<link rel="stylesheet" href="papers.css?v=3">
+<link rel="stylesheet" href="competition-hub.css?v=4">
+<script defer src="paper-catalog.js?v=4"></script>
+<script defer src="archive-page.js?v=5"></script>
+<script defer src="competition-data.js"></script>
+<script defer src="contest-archives.js?v=2"></script>
+<script defer src="math-archives.js?v=1"></script>
+<script defer src="competition-guide.js?v=5"></script>
+<script defer src="math-marks.js?v=1"></script>
+<script defer src="competition-marks.js?v=3"></script>
+<script defer src="competition-time.js?v=4"></script>
+<script defer src="competitions.js?v=7"></script>
+<script defer src="competition-hub.js?v=6"></script>
+<header><a class="utopia-home" href="index.html"><img src="utopia.svg" alt="Chris’s Utopia"></a>
+<a id="back" href="index.html#downloads">Downloads <span>资料下载</span></a>
+<button id="lang" aria-label="中文辅助">中 / EN</button>
+<button id="theme" aria-label="Switch theme · 切换主题"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9.3 9.3 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z"/></svg></button></header>
+<p id="loading" role="status">Loading… <span>正在加载…</span></p>
+<script>
+ const loadTimer=setTimeout(()=>{
+  const message=document.getElementById('loading');
+  if(message)message.innerHTML='Still loading. <span>加载时间较长。</span> <a href="">Reload <span>重新加载</span></a>';
+ },15000);
+</script>
+<main hidden>
+<div class="hero"><h1>Competitions <span>竞赛中心</span></h1>
+<svg class="cup" viewBox="0 0 204 88" aria-hidden="true">
+ <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M30 79h144M63 67C45 64 28 48 28 28m105 39c19-3 35-19 36-39"/>
+ <path fill="var(--leaf)" d="M29 38Q15 35 19 16Q31 24 29 38Zm7 14Q19 52 12 39Q30 39 36 52Zm15 12Q34 72 24 60Q38 56 51 64Zm-9-7Q37 41 49 33Q51 47 42 57Zm128-19q14-3 10-22-12 8-10 22Zm-7 14q17 0 24-13-18 0-24 13Zm-15 12q17 8 27-4-14-4-27 4Zm9-7q5-16-7-24-2 14 7 24Z"/>
+ <path stroke-width="3" d="M78 18H63q2 26 22 26m37-26h15q-2 26-22 26"/>
+ <path fill="#eeb560" d="M96 47h8c-1 11-1 15 7 20H89c8-5 8-9 7-20Z"/>
+ <path fill="#f7cd80" d="M76 10h48q-2 40-24 43Q78 50 76 10Z"/>
+ <path stroke="#fff3c6" stroke-width="3" d="M83 19q2 19 12 26"/>
+ <path fill="#fff4cb" d="m100 20 3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z"/>
+ <rect x="73" y="8" width="54" height="6" rx="3" fill="#f7cd80"/>
+ <path fill="var(--leaf)" d="M80 79V68h40v11"/>
+ <path d="M49 11v10m-5-5h10m92-10v8m-4-4h8m36 50v10m-5-5h10M8 60v6m-3-3h6"/>
+ </g>
+</svg></div>
+<nav id="views" aria-label="Competitions · 竞赛中心">
+ <a id="calLink" href="competitions.html">Calendar <span>竞赛日历</span></a>
+ <a id="marksLink" href="?view=marks">Cut-offs <span>历年分数线</span></a>
+ <a id="papersLink" href="?view=papers">Papers <span>历年真题</span></a>
+ <a id="g5Link" href="?view=g5">G5 Tests <span>英国加试</span></a>
+</nav>
+<div id="g5" hidden></div>
+<div id="hub" hidden>
+ <div id="filters">
+  <div id="disciplines" role="group" aria-label="Subject · 学科"></div>
+  <select id="contestPicker" aria-label="Competition · 竞赛"></select>
+  <select id="region" aria-label="Region · 赛区"></select>
+ </div>
+ <div id="content"></div>
+ <footer></footer>
+</div>
+<div id="archive" hidden>
+<div class="mast"><h2 id="heading"></h2>
+<label class="subject">Subject <span>学科</span><select id="subject"></select></label></div>
+<nav hidden class="courses" aria-label="Archive · 试卷类型"></nav>
+<div id="events" role="group" aria-label="Competition · 竞赛"></div>
+<div class="summary"><div><h2 id="title"></h2><a id="source" target="_blank" rel="noopener noreferrer">Official archive <span>主办方</span></a></div>
+<label><b id="groupLabel"></b><select id="year"></select></label></div>
+<div id="results" aria-live="polite"></div>
+</div>
+</main>
+</html>

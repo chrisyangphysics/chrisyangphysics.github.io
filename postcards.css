@@ -16,7 +16,7 @@
 .mail-head h2{font-size:33px}
 .mail-head h2 span{font:16px 'Microsoft YaHei',sans-serif;color:var(--dim);letter-spacing:0;margin-left:4px;white-space:nowrap}
 .mail-head button{margin-left:auto;border-radius:50%;background:var(--wash);width:44px;height:44px;flex:none}
-#mailSubjects{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--line);border-radius:13px;background:var(--sheet)}
+#mailSubjects{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--line);border-radius:13px;background:var(--sheet)}
 #mailSubjects button{flex-direction:column;gap:2px;border-radius:9px;min-height:61px;font-size:15px;font-weight:500;line-height:1.2;padding:6px 0}
 #mailSubjects button[aria-pressed=true],#drawPost{background:var(--teal);color:var(--paper)}
 #mailSubjects .cn,#mailSubjects small{font-size:12px;font-weight:400}
@@ -50,6 +50,7 @@
  @keyframes postcardIn{0%{opacity:.3;transform:translateY(16px) rotate(-3deg) scale(.88)}66%{transform:translateY(-3px) rotate(1deg)}}
 }
 @media(max-width:760px){
+ #mailSubjects{grid-template-columns:repeat(3,minmax(0,1fr))}
  #shelfMail span:not(.mail-icon){display:none}
  #libraryTop{gap:5px}
  .keepsakes{gap:14px}
@@ -65,8 +66,8 @@
  .mail-head{padding:10px 0 9px;gap:9px}
  .mail-head h2{font-size:26px}
  .mail-head h2 span{font-size:13px}
- #mailSubjects{gap:1px;padding:3px}
- #mailSubjects button{font-size:13px;min-height:52px}
+ #mailSubjects{gap:2px;padding:3px}
+ #mailSubjects button{font-size:13px;min-height:48px}
  #mailSubjects button>span:first-child{display:none}
  #mailSubjects .short-name{display:inline}
  #mailScene{margin:14px 0 11px}

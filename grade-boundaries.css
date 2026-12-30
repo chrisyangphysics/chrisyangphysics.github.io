@@ -1,0 +1,122 @@
+body.boundaries{width:min(1020px,92%);font-variant-numeric:tabular-nums}
+.boundaries [hidden]{display:none!important}
+.boundaries .mast{margin-bottom:18px;flex-direction:row;align-items:end}
+.boundaries .mast .subject{width:auto}
+.boundaries h1{font-size:clamp(28px,3.4vw,40px);letter-spacing:-.02em}
+.boundaries .kicker{display:block;font-size:12px;letter-spacing:.09em;margin-bottom:4px}
+.boundaries label b{font-weight:500}
+.boundaries .courses{display:flex;gap:8px;border-bottom:1px solid var(--line)}
+.boundaries .courses a{font-weight:650;border:0;border-radius:0;border-bottom:3px solid transparent;color:var(--dim);background:none;padding-inline:18px}
+.boundaries .courses a[aria-current]{color:var(--teal);border-color:var(--teal)}
+#options{grid-template-columns:1fr 1.8fr .9fr;margin:18px 0 22px}
+#options.units{grid-template-columns:2fr 1fr}
+#options label{grid-column:auto}
+.boundaries .plot{padding-top:20px;margin-bottom:26px;overflow:hidden}
+.plot-actions,.reading,.plot-links,.table-title{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.plot-actions [role=group]{display:flex;gap:4px}
+.plot-actions button{font-size:15px;min-width:44px;min-height:42px;padding:6px 9px;font-weight:600}
+#scale{background:var(--bg);border-radius:9px;padding:3px;gap:0}
+#scale button{font-size:13px;border:0;min-height:36px;color:var(--dim);background:transparent}
+#scale [aria-pressed=true]{background:var(--paper);box-shadow:0 1px 4px #122f3224;color:var(--teal)}
+.reading{margin-top:22px;align-items:center}
+#plot-title{font:500 14px/1.4 system-ui,sans-serif;color:var(--dim);letter-spacing:0}
+.score{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.score strong{font:600 38px/1.22 Georgia,serif;color:var(--teal);font-variant-numeric:lining-nums tabular-nums}
+.score small{font-size:17px;color:var(--dim)}
+.score b{font-size:13px;color:var(--accent);font-weight:550;margin-left:4px}
+.context{text-align:right;font-size:15px}
+.context small{color:var(--dim);display:block;margin-top:4px}
+#chart{width:100%;position:relative;margin:6px 0 0;isolation:isolate;outline-offset:4px}
+#chart svg{display:block;width:100%;overflow:visible}
+#chart text{font:12px system-ui,sans-serif;fill:var(--dim)}
+#chart .rule{stroke:var(--line);stroke-width:1;stroke-dasharray:3 4}
+#chart .trace{stroke:var(--teal);stroke-linejoin:round;stroke-linecap:round;stroke-width:2.6;fill:none}
+#chart .dot{fill:var(--paper);stroke:var(--teal);stroke-width:2}
+#chart [aria-pressed=true] .dot{fill:var(--teal);stroke:var(--paper)}
+#chart .cursor{fill:var(--teal);opacity:.11}
+#chart .pointer{stroke:var(--teal);stroke-dasharray:3 3;opacity:.5}
+#chart g[role=button]{cursor:pointer;outline:0}
+#chart g[role=button]:focus-visible .dot,#chart g[role=button]:hover .dot{stroke:var(--accent)}
+#chart .split{stroke:var(--accent);opacity:.65;stroke-dasharray:4 4}
+#chart .change-note{fill:var(--accent);font-size:11px}
+.plot-links{border-top:1px solid var(--line);min-height:54px;flex-wrap:wrap;padding:8px 0;gap:8px;color:var(--dim)}
+.plot-links .links{gap:15px}
+.plot-links .links a{display:flex;align-items:center;min-height:32px}
+.table-title{margin:0 0 12px}
+.table-title small{color:var(--dim)}
+.table-panel{padding:4px 16px}
+.boundaries table{width:100%;border-collapse:collapse;font-size:15px;text-align:center}
+.boundaries th,.boundaries td{padding:14px 5px;font-weight:500}
+.boundaries thead th{font-size:13px;color:var(--dim)}
+.boundaries tbody tr{border-top:1px solid var(--line)}
+.boundaries th:first-child,.boundaries td:first-child{text-align:left}
+.boundaries th:last-child,.boundaries td:last-child{text-align:right}
+.boundaries td small{display:block;color:var(--dim);font-size:12px}
+.boundaries td a{display:inline-block;margin-left:13px;font-size:14px}
+.boundaries th button{border:0;min-height:32px;background:transparent;padding:2px;color:var(--ink);font-size:15px}
+.boundaries tr.current th button{color:var(--teal);text-decoration:underline;text-underline-offset:5px}
+.boundaries table .highlight{background:color-mix(in srgb,var(--teal) 8%,transparent);color:var(--teal);font-weight:700}
+.boundaries :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:760px){
+ .boundaries header{margin-bottom:14px}
+ .boundaries .mast{gap:10px;margin-bottom:12px}
+ .boundaries .mast h1{font-size:25px}
+ .boundaries .subject select{width:auto;min-width:130px;max-width:100%;margin-top:0}
+ .boundaries .subject b{position:absolute;clip-path:inset(50%)}
+ .boundaries .courses a{flex:1;padding-inline:3px;font-size:14px}
+ #options{grid-template-columns:1.15fr 1fr;margin:13px 0;gap:8px}
+ #options #route-filter{grid-column:1/-1;grid-row:2}
+ #options.units{grid-template-columns:1.7fr 1fr}
+ #options.units #route-filter{grid-row:1;grid-column:1}
+ .plot-actions{gap:5px}
+ .plot-actions button{font-size:14px;min-width:34px;min-height:40px;padding:6px}
+ #scale button{font-size:12px;min-width:36px}
+ .boundaries .plot{padding:12px 12px 0;margin-bottom:20px}
+ .reading{gap:7px;margin-top:14px;flex-wrap:wrap}
+ .score{gap:4px}
+ .score strong{font-size:32px}
+ .score small{font-size:15px}
+ .score b{font-size:12px}
+ .context{font-size:13px}
+ #plot-title{font-size:13px}
+ #chart text{font-size:11px}
+ .plot-links{min-height:46px;gap:3px;padding-block:5px}
+ .plot-links small,.plot-links .links a{font-size:12px}
+ .plot-links .links{gap:12px}
+ .table-panel{padding:2px 10px}
+ .boundaries table,.boundaries thead,.boundaries tbody{display:block}
+ .boundaries tr{display:grid;grid-template-columns:1.95fr 1.1fr repeat(var(--grades,6),1fr);align-items:center}
+ .boundaries th,.boundaries td{padding:7px 0;font-size:13px;min-width:0}
+ .boundaries th button{font-size:13px}
+ .boundaries thead th{font-size:12px;padding:10px 0}
+ .boundaries thead th:nth-child(2),.boundaries thead th:last-child{display:none}
+ .boundaries td:nth-child(2){grid-column:1/5;grid-row:2;text-align:left;color:var(--dim);font-size:12px}
+ .boundaries td:last-child{grid-column:5/-1;grid-row:2}
+ .boundaries td:nth-child(2),.boundaries td:last-child{padding-top:0;white-space:nowrap}
+ .boundaries td a{margin-left:9px;font-size:12px;padding:4px 0}
+ .table-title h2{font:600 19px system-ui,sans-serif}
+}
+@media(max-width:470px){
+ .boundaries .mast .kicker{font-size:11px}
+ .boundaries .mast .subject select{width:130px;font-size:13px}
+ .boundaries .mast h1{font-size:23px}
+ .boundaries .mast .subject{max-width:100%}
+ .en .boundaries .mast .subject,.en .boundaries .mast .subject select{width:100%}
+ #options select{font-size:14px}
+ .plot-actions button{min-width:0;width:100%}
+ #grades{flex:1}
+ #scale button{width:auto;min-width:32px;padding:5px}
+ .context{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;text-align:left;width:100%}
+ .context small{margin:0}
+ .boundaries .plot-actions{flex-wrap:wrap}
+ .boundaries .table-title small{font-size:12px}
+}
+@media(max-width:360px){
+ .boundaries .mast h1{font-size:21px}
+ .boundaries .mast .subject select{min-width:112px;width:112px}
+ .boundaries .courses{gap:2px}
+ .boundaries .courses a{font-size:13px}
+ .boundaries td a{margin-left:6px}
+ .plot-actions [role=group]{gap:2px}
+ #scale button{font-size:11px;min-width:26px}
+}

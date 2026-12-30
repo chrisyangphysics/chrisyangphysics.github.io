@@ -196,3 +196,57 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 - 负责人已确认将实验室版本 `ff6a83a` 发布到正式站。基于 `a733fef`，本次包含物理目录、交直流电路与 CRO、光路、IG 与测量实验，以及实验和课程练习分开显示。此前各阶段的未发布说明仅代表当时的状态。
 - 发布前 35 项程序测试通过。以 [Pages 部署记录](https://github.com/chrisyangphysics/chrisyangphysics.github.io/deployments/github-pages) 和[正式站物理目录](https://chrisyangphysics.github.io/index.html#labs-physics)核实部署结果。
+
+## 2026-12-29 · 竞赛中心与 IB 试卷
+
+- 竞赛中心 `task/competition-hub` 的 `3ac6c31` 已发布。[部署记录](https://github.com/chrisyangphysics/chrisyangphysics.github.io/actions/runs/52418007982) 和正式站已核对。首页、下载区、全站搜索均可进入，旧赛事试卷链接保持有效。
+- [日历](https://chrisyangphysics.github.io/competitions.html) 与[分数线](https://chrisyangphysics.github.io/competitions.html?view=marks) 涵盖 4 科 17 项，含轮次。分数线、排名数据和赛历为人工核实的快照，地区与来源保留在 `competition-guide.js`、`competition-marks.js` 中。请根据主办方新公告更新。
+- IB 目录 `task/ib-papers` 的 `9aee476` 与本次记录一起按日常流程发布到 `main`。[试卷页](https://chrisyangphysics.github.io/ib-papers.html) 在下载区、学科页及站内搜索有入口。只列官网已核实链接，2025 年 5 月考季以外的卷、数学 AA HL 第三卷评分标准待核实。部分浏览器会要求通过 IBO 的访问验证。
+- 85 项程序测试通过。Chrome 检查了双语、深色模式、筛选与分享地址、同年真题、日历文件导出和手机布局。小程序本地原型已同步编译，未真机验证或发布。最终发布状态以 [Pages 记录](https://github.com/chrisyangphysics/chrisyangphysics.github.io/deployments/github-pages) 为准。
+- [IB 目录部署](https://github.com/chrisyangphysics/chrisyangphysics.github.io/actions/runs/52420027007) 已成功，线上核对了 12 组课程与级别、68 个文件入口、搜索、CIE 分卷和竞赛导航。竞赛日历后续补充按赛区导出开考、截止时刻的功能。加拿大 CCC 公告在 12 月使用 EDT / HAE，按公告偏移量保留。只有开考时间的场次不填结束时间。86 项程序测试和竞赛页 364 组布局检查通过。
+
+## 2026-12-29 数学竞赛与 CIE 试卷来源
+
+- [数学竞赛](https://chrisyangphysics.github.io/competitions.html?event=AMC10) 增加 AMC 8 / 10 / 12、AIME、JMC、IMC、SMC、BMO 1 / 2 的赛历、分数线和试卷入口。数学目录共收录 814 个 PDF 链接，按考试实际发生年份分类，保留 2021 年 AMC 两季和 AIME 的两种报名渠道。奖项、晋级线、指数与按成绩表统计的最低获奖分按来源分别标注。
+- 美国数学资料来自 [LIVE](https://live.poshenloh.com/past-contests)，英国数学资料来自 UKMT 与 BMOS。维护 math-archives.js、math-marks.js 时请逐份核实新卷和答案，单独核对考季、奖项规则与年份。
+- cie-sources.js 按具体文件选用已核验的替代来源，原有来源仍可访问。第一批含 2,548 个链接，主要覆盖 2026 年及 2002–2012 年的旧卷。没有修改或重新托管 PDF，未核实的文件保留原路径。
+- 首批在本地通过 89 项程序测试，Chrome 核对了 780 次页面布局、数学竞赛检索与日历，以及全部 2,548 个替代地址。任务分支 task/physics-papers。小程序暂缓。
+
+## 2026-12-29 中国大陆考区 A Level 分数线
+
+- 数学竞赛及 CIE 替代来源提交 e3191ce 已通过 [Pages 部署](https://github.com/chrisyangphysics/chrisyangphysics.github.io/actions/runs/52480138100)，手机端线上复核 AMC 10 春秋卷、分数线、赛历与 9702 的主备地址。
+- [分数线页](https://chrisyangphysics.github.io/grade-boundaries.html) 按考试局、学科、考季和等级分享筛选状态，绘图与表格共用 grade-data.js 中的 130 份来源、2,154 行数据。CIE 2025 年 6 月起按大陆专用卷号，旧考季按当时对应的卷号组合。A2 合分包含带入的 AS，末位代码不能作试卷下载。2025 年 11 月 9700 含 37 的全考组合原表未列，保留缺口。Edexcel 和 OxfordAQA 按单元原始分显示，a* 或 A* 为换算点。
+- 更新 grade-data.js 时加对应原表，核实封面、科目、考季、组合和满分。执行 node tools/grade-links.mjs 重新生成存在真题的组合，再执行 node --test tools/grade-boundaries.test.mjs。本次本地通过 93 项测试及中英文、深浅色 156 次布局检查。
+
+## 2026-12-29 五科真题与分数线互跳
+
+- 分数线提交 fbdd203 已通过 [Pages 部署](https://github.com/chrisyangphysics/chrisyangphysics.github.io/actions/runs/52483355842)。正式站已验证考季、等级、折线图、AS 带入与试卷互跳。
+- 资料下载增加 Edexcel、AQA 两个入口，国际与英国课程独立。Edexcel 共 1,467 份历年真题，OxfordAQA 和英国 AQA 共 772 份历年真题及 36 份样卷，均配有评分标准。两库收录至 2025 年，不保证每门课程各考季齐全。OxfordAQA 国际 GCSE 经济 9214 现有两份公开样卷。目录按考试局分别加载，仅发布已核对的公开链接。
+- CIE 数学 0580、9709 从 2020 年 3 月到 2026 年 6 月共 448 份试题，均配有评分标准。0580_s21_ms_33.pdf 原件页眉标为 31，核对各题内容后确认对应 33 卷。0580_s26_ms_41.pdf 使用单独的 Dynamic Papers 地址。
+- 本次通过 101 项自动化测试，检查两家考试局 228 个布局、分数线 156 个布局、竞赛与 CIE 780 个布局、IB 与首页 474 个布局。另核对站内搜索 WPH14/01A 和 CH03、样卷切换、分数线与对应卷别的往返。具体更新命令见 README.md。
+
+## 2026-12-29 补全 2019–2025 年分数线对应试卷
+
+- f29c4e2 已通过 [Pages 部署](https://github.com/chrisyangphysics/chrisyangphysics.github.io/actions/runs/52487410965)，在正式站检查了手机下载、卷号搜索、样卷、分数线和数学竞赛入口。中英文、深浅色布局在本地检查。
+- 补入 CIE 9708 2024 年 6 月 12 卷及评分标准，使用单卷来源。新增 42 份 Edexcel 数学和生物真题及对应答案。Edexcel 共 1,509 份历年真题，AQA 系列共 772 份历年真题和 36 份样卷，均配有答案。两库还收录 1,620 个考官报告链接及 176 个附页链接。
+- 2019–2025 年已收录的 1,645 行大陆分数线都有对应试题。回归测试按科目、考季、单元及组合校验。2017–2018 年 OxfordAQA 仍有 12 行缺少对应真题，2026 年 Edexcel 和 OxfordAQA 暂仅收录分数线。没有试题时仍可查看分数线原表。现有 102 项测试通过。
+
+## 2026-12-29 英国 G5 本科加试与专业对照
+
+- 在 `task/physics-papers` 补充 [竞赛中心的 G5 加试](https://chrisyangphysics.github.io/competitions.html?view=g5)。首页下载区的竞赛入口和站内搜索均已接入。专业对照支持 42 个方向和五校速览，切换到练习或加试日历时保留专业。2027 入学资料按学校、课程、学院及录取条件区分，具体招生页优先。
+- G5 专区有 12 项现行考试、选考方案与院系评估及 6 种旧制试卷。核验 338 个 PDF 或 ZIP 资料链接，未托管试卷。18 个 Pearson VUE 机考入口和 LNAT 线上样题可能要求浏览器验证，未自动完成机考。日期及成绩数据需按申请季复核，未公布的考期保留院校通知。
+- 本地通过 111 项自动化测试，另检查 928 组 G5 中英文深浅色布局、专业和 UCAS 检索、校内加试、申请批次、日历导出及原有下载页。运行方法与更新位置见 [README](README.md)。
+
+## 2026-12-29 心理学
+
+- 新增 [心理学概览](https://chrisyangphysics.github.io/#psychology)、[下载](https://chrisyangphysics.github.io/#psychology-files)、[内克尔立方体](https://chrisyangphysics.github.io/#labs-psychology)、星星与四张明信片。保留原五科学科编号和收藏记录，心理学为 5。
+- 试卷目录新增 514 份题卷及配套评分标准。剑桥 244 份含 6 份样卷，Edexcel 154 份，AQA 和 OxfordAQA 111 份含 6 份样卷，IB 5 份。原件由来源站托管。2020 年 6 月剑桥未开考卷单独标注。分数线新增 236 条记录。
+- [IPsyO](https://chrisyangphysics.github.io/competitions.html?view=calendar&subject=psychology) 对接资格截止日期、两个模块、样题及 2025 和 2026 年个人奖牌结果。题库可能需要登录。G5 专业对照补充伦敦政经和 UCL 相关课程的官方链接。
+- Supabase 已应用 `20261229164846_enable_psychology_library_subject.sql`，更新 `library` 的分类校验和 `capabilities`。保留既有管理员验证、行级权限和存储策略。正式环境只读核对资料列表，上传、编辑和下载测试使用隔离数据库。
+
+## 2026-12-30 · 首页和学习目录发布
+
+- 负责人已确认发布。本地预览对应 `task/utopia-layout` 的 `e84d0f6`，基于 `main@19d80de`。以[正式分支提交记录](https://github.com/chrisyangphysics/chrisyangphysics.github.io/commits/main/)及 [Pages 部署记录](https://github.com/chrisyangphysics/chrisyangphysics.github.io/actions)为准。正式站验收入口为[首页](https://chrisyangphysics.github.io/)、[资料库](https://chrisyangphysics.github.io/#downloads)、[真题](https://chrisyangphysics.github.io/#papers)、[课堂演示](https://chrisyangphysics.github.io/#classroom)及[物理实验](https://chrisyangphysics.github.io/#labs-physics)。
+- `home-desk.js` 和 `home-desk.css` 管理师生快捷入口、课堂演示和首页排版。`course-nav.js` 内的 `createStudyPaths` 统一解释新旧链接。首页、真题、资料、学科概览和实验目录分别显示，真题可直接打开 `#papers` 或 `#physics-as-papers`。
+- 资料只在当前目录中筛选，保留组内排序、权限和预览规则。统计仅将新公开页面地址加入原有白名单，不记录角色选择或搜索词。未改动实验内容、后台或数据库。
+- 本地运行 `node --test tools/*.test.mjs` 通过 118 项，含 5 项路径和统计测试。浏览器检查 96 组双语浅色、40 组英文深色布局，并验证键盘导航、中文搜索、IB 数学检索、物理筛选与 NaCl 旧链接。独立预览文件只含公开目录信息，不参与部署。

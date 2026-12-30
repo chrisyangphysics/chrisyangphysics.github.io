@@ -75,7 +75,7 @@ footer .note{margin:8px 0}
 #fileTable+.note{margin:14px 0 0}
 @media(max-width:750px){.pickers{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pickers input,select{font-size:16px}#fileTable td,#fileTable th{padding:8px 4px}#fileStatus{font-size:14px}#files small{font-size:11px}}
 #check{padding-top:10vh;max-width:500px;text-align:center}#checkMsg{margin-bottom:24px}
-#subjectBars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:18px 0}
+#subjectBars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:18px 0}
 #subjectBars button{display:grid;gap:5px;text-align:left;padding:10px 12px;font-size:14px}
 #subjectBars b{font-size:20px}#subjectBars i{display:block;height:4px;background:currentColor;border-radius:3px}
 #ranking td:first-child{white-space:normal;overflow-wrap:anywhere;min-width:155px}
@@ -89,7 +89,7 @@ footer .note{margin:8px 0}
  #ranking td:nth-child(4):before{content:"授权　"}#ranking td:last-child:before{content:"预览　"}
 }#ranking td:last-child{font-weight:bold;color:var(--mint)}
 #current .note{margin:14px 0 0}.history{margin:36px 0 16px;font-size:22px}
-@media(max-width:680px){#subjectBars{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){#subjectBars{grid-template-columns:repeat(3,minmax(0,1fr))}#subjectBars button:first-child{grid-column:1/-1}}
 #hourChart{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:clamp(1px,.48vw,7px);margin:12px 0 10px}
 #hourChart button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:156px;padding:21px 0 0;border:0;border-radius:4px;position:relative;background:linear-gradient(transparent calc(100% - 1px),var(--edge) 1px) left 0 bottom 24px/100% 34px repeat-y;cursor:pointer}
 #hourChart i{display:block;background:var(--mint);width:74%;max-width:32px;border-radius:5px 5px 0 0;min-height:2px;position:relative}
@@ -498,6 +498,6 @@ function saveCSV(csv,label){
 </script>
 <script src="hourly.js?v=1"></script>
 <script src="pdf-viewer.js?v=2"></script>
-<script src="dashboard.js?v=3"></script>
+<script src="dashboard.js?v=4"></script>
 </body>
 </html>

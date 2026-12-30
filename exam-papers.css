@@ -1,0 +1,48 @@
+#boards{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px;border-bottom:1px solid var(--line)}
+#boards a{display:flex;align-items:center;justify-content:center;padding:10px 12px;min-height:44px;border-bottom:3px solid transparent;color:var(--dim)}
+#boards a[aria-current]{border-color:var(--teal);color:var(--teal)}
+.exam h1{font-size:clamp(27px,3.6vw,40px)}
+.exam #unit-text{font-weight:400}
+.exam #more{margin-top:4px}
+.exam .actions{grid-template-columns:repeat(2,minmax(92px,1fr));gap:9px}
+.exam .row{display:grid;grid-template-columns:minmax(170px,1fr) minmax(158px,auto) minmax(200px,28%);gap:14px}
+.exam .ident{gap:5px 12px}
+.exam .ident small,.exam .ident i{font-size:13px;color:var(--dim);font-style:normal}
+.exam .ident i{font-weight:600;color:var(--accent)}
+.exam .links{justify-content:flex-end;gap:8px 16px}
+.exam .links a{font-size:13px;padding:8px 0}
+.exam .missing{text-align:center;padding:8px 0}
+.exam .num{letter-spacing:.03em}
+.exam .heading{justify-content:flex-start}
+.exam .heading small{font-size:13px;color:var(--dim)}
+.exam .courses{display:flex}
+.exam .courses a{min-width:82px}
+.exam .courses a[aria-current]{font-weight:600}
+.exam a:focus-visible,.exam button:focus-visible,.exam select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:760px){
+ #boards{display:grid;grid-template-columns:1.08fr 1.36fr 1fr .9fr;gap:3px;margin:0 0 16px}
+ #boards a{padding:6px 1px;font-size:clamp(11px,3.2vw,14px);white-space:nowrap}
+ .exam .mast{display:flex;flex-direction:row;flex-wrap:wrap;margin-bottom:15px;align-items:center}
+ .exam .mast .kicker{display:block;font-size:11px;margin-bottom:4px;letter-spacing:.05em}
+ .exam .mast .subject{width:100%;display:flex;align-items:center;gap:5px}
+ .exam .subject select{width:65%;margin:0 0 0 auto;min-width:0}
+ .exam .courses a{flex:1;min-width:0;padding:8px 4px}
+ .exam .row{grid-template-columns:1fr auto;gap:6px;padding:11px 0}
+ .exam .row .ident{width:auto;justify-content:flex-start;gap:4px 8px}
+ .exam .row .num{font-size:15px}
+ .exam .actions{grid-column:1/-1;grid-template-columns:1fr 1fr;width:100%}
+ .exam .links{gap:3px 10px}
+ .exam .links a{padding:4px 0;font-size:12px}
+ .exam .links a span{display:none}
+ .exam .ident small,.exam .ident i{font-size:12px}
+ .exam form{grid-template-columns:1fr 1fr 1.25fr}
+ .exam form label:last-of-type{grid-column:span 2}
+ .exam .heading{padding:12px 0}
+}
+@media(max-width:390px){
+ .exam form{grid-template-columns:1fr 1fr}
+ .exam #unit-label{grid-column:1/-1}
+ .exam form label:last-of-type{grid-column:auto}
+ .exam .row .num{font-size:14px}
+ .exam .links{max-width:110px}
+}

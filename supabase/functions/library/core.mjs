@@ -40,7 +40,7 @@ export function library(db,origin){
   const code=form.get('pass')||'';
   if(typeof code!=='string'||code.length>128)fail(400,'口令过长');
   const bearer=req.headers.get('authorization')?.replace(/^Bearer /,'');
-  if(action==='capabilities')return Response.json({downloadLimits:true,pdfPreview:true});
+  if(action==='capabilities')return Response.json({downloadLimits:true,pdfPreview:true,psychology:true});
   if(action==='list')return Response.json((await db.list(false)).map(r=>expose(r,false)));
   if(action==='login'){
    if(!await db.allow('login',12))fail(429,'登录尝试过多，请稍后再试');
@@ -99,7 +99,7 @@ export function library(db,origin){
    size:file?.size||old?.size,ext:file?validateFile(file):old.ext,
    object:file?crypto.randomUUID():old.object
   };
-  if(!/^[0-4]$/.test(row.subject)||!['ig','as','a2','sl','hl'].includes(row.stage)||
+  if(!/^[0-5]$/.test(row.subject)||!['ig','as','a2','sl','hl'].includes(row.stage)||
     !['Notes','Slides','Worksheet','Answers','Other'].includes(row.kind)||!['locked','open'].includes(row.access))fail(400,'分类或权限无效');
   if(row.access==='locked'){
    if(code&&code.trim().length<8)fail(400,'口令至少 8 位');

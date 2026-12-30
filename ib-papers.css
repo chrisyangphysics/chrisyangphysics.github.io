@@ -1,0 +1,36 @@
+.ib-tools,.ib-sample,.ib-paper{display:flex;align-items:center;gap:16px;justify-content:space-between}
+.ib-tools{margin:0 0 22px}
+.courses{display:flex}
+.courses a{min-width:88px;min-height:44px;justify-content:center;font-size:16px}
+#official{font-size:14px}
+.heading strong,.ib-paper small,.ib-sample span{font-size:14px;font-weight:400;color:var(--dim)}
+.ib-paper .num{min-width:96px;letter-spacing:0}
+.ib-paper small{font-variant-numeric:tabular-nums}
+.actions{width:min(50%,450px)}
+.actions a{display:flex;align-items:center;justify-content:center;gap:5px;font-size:14px;padding-inline:4px}
+.actions a:only-child{grid-column:1/-1}
+.ib-sample{padding-block:16px}
+.ib-sample .download{font-size:14px;flex:none}
+@media(max-width:860px){
+ .actions{width:55%}
+ .ib-paper{flex-direction:column;align-items:start;gap:3px}
+ .actions a{font-size:13px}
+}
+@media(max-width:700px){
+ .ib-tools{margin-bottom:15px}
+ .courses a{min-width:72px}
+ .row{padding-block:14px}
+ .ib-paper{width:100%;flex-direction:row;align-items:center;flex-wrap:wrap}
+ .ib-paper .num{font-size:16px;min-width:0}
+ .heading h2,.ib-sample h2{font-size:21px}
+ .heading strong,.ib-sample span{font-size:13px}
+ .ib-paper small{font-size:12px}
+ .actions{width:100%;grid-template-columns:2fr 3fr;gap:6px}
+ .ib-sample{gap:5px;flex-wrap:wrap}
+ .ib-sample .download{font-size:13px;padding-inline:8px}
+}
+@media(max-width:370px){
+ .actions a{flex-direction:column;gap:1px;padding-block:4px}
+ .actions a span{font-size:12px}
+ .ib-sample h2{font-size:18px}
+}

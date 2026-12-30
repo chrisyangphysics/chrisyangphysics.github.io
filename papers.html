@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CIE 历年真题 · Chris’s Utopia</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="brand.css">
+<link rel="stylesheet" href="papers.css?v=4">
+<script defer src="paper-catalog.js?v=4"></script>
+<script defer src="archive-page.js?v=5"></script>
+<script defer src="physics-data.js"></script>
+<script defer src="cie-data.js?v=4"></script>
+<script defer src="math-papers.js?v=1"></script>
+<script defer src="cie-sources.js?v=1"></script>
+<script defer src="papers.js?v=7"></script>
+<header><a class="utopia-home" href="index.html"><img src="utopia.svg" alt="Chris’s Utopia"></a><a id="back" href="index.html#downloads">Downloads <span>资料下载</span></a></header>
+<p id="loading" role="status">Loading papers… <span>正在加载试卷目录…</span></p>
+<script>
+ const loadTimer=setTimeout(()=>{
+  const message=document.getElementById('loading');
+  if(message)message.innerHTML='Still loading. <span>加载时间较长。</span> <a href="">Reload <span>重新加载</span></a>';
+ },15000);
+</script>
+<main hidden>
+<div class="mast"><div><div class="kicker">CAMBRIDGE INTERNATIONAL</div><h1 id="heading">Past papers <span>历年真题</span></h1></div>
+<label class="subject">Subject <span>学科</span><select id="subject"></select></label></div>
+<nav class="courses" aria-label="Archive · 试卷类型"></nav>
+<a id="boundaries" hidden></a>
+<form>
+<label>Year <span>年份</span><select id="year"></select></label>
+<label>Series <span>考季</span><select id="series"><option value="">All · 全部</option><option value="m">Feb / Mar</option><option value="s">May / Jun</option><option value="w">Oct / Nov</option></select></label>
+<label>Paper <span>卷别</span><select id="paper"></select></label>
+<label>Find <span>卷号或文件名</span><input type="search" id="query" placeholder="22, s24, 9702_s24_qp_22" autocomplete="off"></label>
+<button type="reset">Reset <span>重置</span></button>
+</form>
+<div class="summary"><strong id="count" aria-live="polite"></strong><a id="official" target="_blank" rel="noopener noreferrer">Cambridge <span>官方样卷</span></a></div>
+<div id="results"></div>
+<button id="more">Show more <span>加载更多考季</span></button>
+</main>
+</html>

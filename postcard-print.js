@@ -28,14 +28,20 @@ const mailArt=(()=>{
    ['Market Day','晨光市集','What if everyone wants the last pear?','如果大家都想要最后一个梨呢？'],
    ['Port of Trade','贸易港湾','What will the next ship bring?','下一艘商船，会带来什么货物？'],
    ['Savings Tree','储蓄之树','A little saved today can grow.','今天存下的一点，来日也能生息。']
+  ],[
+   ['Two Views','两种视角','Which face is closer?','哪一面离你更近？'],
+   ['In the Clouds','云中遐想','Do you see a rabbit too?','你也看见了一只兔子吗？'],
+   ['Memory Lane','记忆小径','Which pair belongs together?','哪两张卡片是一对？'],
+   ['The Same Moon','同一轮月','Both golden circles are equal.','两个金色圆盘一样大。']
   ]
  ];
  const tones=[
   ['#225c91','#c6e6fc','#86bde5'],['#363e82','#dfdfff','#aca7e1'],
-  ['#85407c','#f5def1','#d7a8cb'],['#28674f','#d5efd6','#90caa1'],['#9a451a','#ffe4b1','#f4b97f']
+  ['#85407c','#f5def1','#d7a8cb'],['#28674f','#d5efd6','#90caa1'],['#9a451a','#ffe4b1','#f4b97f'],
+  ['#903052','#ffe2e6','#e9a2b2']
  ];
  const ink='#163f45',paper='#fff9e9',gold='#ffbd44';
- const letters=['MA','PH','CH','BI','EC'];
+ const letters=['MA','PH','CH','BI','EC','PS'];
  const serif='Georgia,Times New Roman,serif',sans='Arial,Microsoft YaHei,sans-serif';
  const label=(s,x,y,size,color=ink,font=sans,attrs='')=>'<text x="'+x+'" y="'+y+'" font-family="'+font+'" font-size="'+size+'" fill="'+color+'" '+attrs+'>'+s+'</text>';
  const fur=gradient('fur',['#fffef5','#fff7df','#ffe2bb'],'angle');
@@ -48,7 +54,8 @@ const mailArt=(()=>{
   repeat(3,k=>at(0,0,1,oval(0,0,5.5,13,'none',c,1.3),k*60))+dot(0,0,2.7,gold,c,1),
   path('M-4-10v8L-11 9Q-12 11-9 11H9Q12 11 11 9L4-2V-10Z','none',c,1.7)+path('M-5 2Q0-1 5 2L9 9H-9Z',gold)+line('M-6-10H6',c,1.9)+dot(8,-6,1.7,c),
   path('M-9 8Q-14-10 10-12Q13 11-9 8Z','none',c,1.8)+line('M-12 12 6-7M-4 3v-7M0-1h5',c,1.7),
-  dot(0,0,12,gold,c,1.7)+dot(0,0,9.3,'none',c,1)+at(0,0,.58,path(starShape,paper,c,1.8))
+  dot(0,0,12,gold,c,1.7)+dot(0,0,9.3,'none',c,1)+at(0,0,.58,path(starShape,paper,c,1.8)),
+  line('M-13 0Q0-17 13 0Q0 17-13 0Z',c,1.8)+dot(0,0,5,gold,c,1.4)+dot(0,0,2,c)
  ][i];
  function stamp(i){
   const [tone,pale]=tones[i];
