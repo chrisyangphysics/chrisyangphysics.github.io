@@ -30,7 +30,6 @@ function enable(bankData,imported){
  document.querySelectorAll('[data-code]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.code===code)));
  $('mode').textContent=local?(bank.example?'本地示例 · 非真题':'本地题库 · 仅本机'):'原创演示 · 非真题';
  $('info').textContent=bank.rows.length+' 题'+(bank.example?' · 年份与考季为模拟值':' · 内容由导入者核验');
- $('unload').hidden=!local;
  const ig=code==='0625';
  options('level',ig?'全部级别':'AS + A2',course.levels.map(v=>[v,levelName[v]]));
  const ch=course.names.map((s,i)=>[i+1,(i+1)+' '+s]);
@@ -52,11 +51,68 @@ function enable(bankData,imported){
  $('ratioText').textContent=ig?'全卷 · D1 至 D5':'选择题 · D1 至 D5';$('wlabel').hidden=ig;
  $('countHelp').textContent=ig?'按题型给出题数，可填 0。旧制卷号保留在出处。':'按卷型填写题数，可填 0。选择题和解答题分别设置难度。';
  $('more').open=false;$('ratios').open=false;
- reset();
+ reset();showStorage();
 }
-function canSwitch(){return !busy&&(!(chosen.length||local)||confirm('切换会清空已选题并卸载当前题库。继续吗？'))}
+const slots=new Map(),saved=new Set();
+let storing=false;
+function showStorage(){
+ const current=slots.get(code);
+ $('unload').hidden=!current||current.saved;
+ $('save').hidden=!current||current.saved;
+ $('forget').hidden=!saved.has(code);
+ $('open').textContent=current?'重新导入':'导入本地题库';
+ $('device').textContent=(current?.saved?'本课程已保存。重开此浏览器可恢复。':current?'本课程临时使用，刷新后清除。'+(saved.has(code)?'已保存的旧版本仍在。':''):'可分别保存两门课程。')+'仅限本设备的当前浏览器，不跨设备同步。请保留原文件。';
+ for(const b of document.querySelectorAll('[data-code]')){
+  const item=slots.get(b.dataset.code);
+  b.querySelector('small')?.remove();
+  if(item)b.append(el('small',item.data.rows.length+' 题 · '+(item.saved?'已保存':'临时')));
+ }
+}
+function lockStorage(on){
+ storing=on;
+ document.querySelector('main').inert=on;
+ $('loadStatus').setAttribute('aria-busy',String(on));
+}
+function switchCourse(c){
+ const entry=slots.get(c);
+ enable(entry?entry.data:validate(demo(c)),!!entry);
+}
+async function restore(preferred){
+ lockStorage(true);
+ $('loadStatus').textContent='正在检查此浏览器已保存的题库…';
+ let message='';
+ try{
+  const list=await deviceBanks.load();
+  saved.clear();
+  for(const record of list){
+   saved.add(record.code);
+   if(slots.has(record.code))continue;
+   try{
+    const file=deviceBanks.fileOf(record),data=await readBank(file);
+    check(data.code===record.code);
+    slots.set(record.code,{data,file,saved:true});
+   }catch{message+=record.code+' 副本无法读取，请清除后重新导入。'}
+  }
+  switchCourse(preferred||slots.keys().next().value||'0625');
+ }catch{message='无法读取设备存储。仍可临时导入，关闭页面后需要重新选择文件。';switchCourse(preferred||'0625')}
+ finally{lockStorage(false);$('loadStatus').textContent=message}
+}
+async function keep(entry){
+ const c=entry.data.code;
+ if(saved.has(c)&&!confirm('替换此浏览器已保存的 '+c+' 题库？原文件不受影响。'))return;
+ lockStorage(true);
+ $('loadStatus').textContent='正在本机保存 '+c+'，约 '+Math.ceil(entry.file.size/1048576)+' MiB。完成前请勿关闭页面。';
+ try{
+  await deviceBanks.save(c,entry.file);
+  entry.saved=true;saved.add(c);
+  $('loadStatus').textContent=c+' 已保存到此浏览器，共 '+entry.data.rows.length+' 题。';
+ }catch(e){
+  $('loadStatus').textContent='未保存。'+e.message+'。本次仍可临时组卷，重新打开后请再次导入。';
+ }finally{lockStorage(false);showStorage()}
+}
+function canSwitch(){return !busy&&!storing&&(!chosen.length||confirm('切换会清空当前试卷中的已选题。继续吗？'))}
 for(const b of document.querySelectorAll('[data-code]'))b.onclick=()=>{
- if(b.dataset.code!==code&&canSwitch())enable(validate(demo(b.dataset.code)),false);
+ if(b.dataset.code!==code&&canSwitch())switchCourse(b.dataset.code);
 };
 $('help').onclick=()=>$('guide').showModal();
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
@@ -65,19 +121,35 @@ $('sample').onclick=()=>{
  a.href=URL.createObjectURL(new Blob([JSON.stringify(demo(code),null,2)],{type:'application/json'}));
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 };
-$('unload').onclick=()=>{if(canSwitch())enable(validate(demo(code)),false)};
+$('save').onclick=()=>keep(slots.get(code));
+$('forget').onclick=async()=>{
+ if(busy||storing||!confirm('清除此浏览器中 '+code+' 的本机副本和当前选题？原文件及另一门课程不受影响。'))return;
+ lockStorage(true);
+ try{
+  await deviceBanks.remove(code);saved.delete(code);
+  if(slots.get(code)?.saved)slots.delete(code);
+  switchCourse(code);$('loadStatus').textContent=code+' 已清除本机副本。';
+ }catch{$('loadStatus').textContent='清除失败，请检查浏览器存储设置。'}
+ finally{lockStorage(false)}
+};
+$('unload').onclick=()=>{
+ if(!canSwitch())return;
+ slots.delete(code);
+ if(saved.has(code))restore(code);else switchCourse(code);
+};
 $('open').onclick=()=>$('file').click();
 $('file').onchange=async()=>{
  const file=$('file').files[0];$('file').value='';
- if(!file||busy)return;
- $('open').disabled=true;$('loadStatus').textContent='正在本机检查题库…';
+ if(!file||busy||storing||!canSwitch())return;
+ lockStorage(true);$('loadStatus').textContent='正在本机检查题库…';
  try{
   const next=await readBank(file);
-  $('loadStatus').textContent='';
-  if(!$('printing').hidden||$('preview').open||!canSwitch())return;
-  enable(next,true);
+  const entry={data:next,file,saved:false};
+  slots.set(next.code,entry);
+  switchCourse(next.code);
+  if($('remember').checked)await keep(entry);
  }catch(e){$('loadStatus').textContent='未更换题库。'+e.message}
- finally{$('open').disabled=false}
+ finally{lockStorage(false)}
 };
 function topics(){
  options('topic','添加专题…',[...course.topics].filter(([t])=>!tags.has(t)&&(!$('chapter').value||chapterOf(t)===+$('chapter').value)).map(([t,s])=>[t,t+' '+s]));
@@ -230,7 +302,7 @@ $('quick').onsubmit=e=>{
  $('feedback').textContent='已按大纲排序，共 '+chosen.length+' 题，'+setTotal(chosen)+' 分。';
 };
 $('quick').oninput=()=>{$('feedback').textContent=''};
-enable(validate(demo('0625')),false);
+restore();
 
 const blobs=new Set();
 let generation=0;
@@ -378,9 +450,10 @@ async function compose(side){
 }
 $('qp').onclick=()=>compose('qp');$('ms').onclick=()=>compose('ms');
 window.addEventListener('pagehide',()=>{
- if(!local)return;
+ if(!slots.size)return;
  if(!$('printing').hidden)closePrint();
  if($('preview').open)$('preview').close();
  release();$('qView').replaceChildren();$('aView').replaceChildren();$('reveal').onclick=null;
- enable(validate(demo(code)),false);
+ slots.clear();saved.clear();enable(validate(demo(code)),false);
 });
+window.addEventListener('pageshow',e=>{if(e.persisted)restore(code)});

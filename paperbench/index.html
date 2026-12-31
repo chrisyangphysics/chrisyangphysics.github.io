@@ -11,7 +11,8 @@
 <script defer src="courses.js"></script>
 <script defer src="solver.js"></script>
 <script defer src="reader.js"></script>
-<script defer src="desk.js?v=2"></script>
+<script defer src="storage.js?v=1"></script>
+<script defer src="desk.js?v=3"></script>
 </head>
 <body>
 <div id="workspace">
@@ -25,8 +26,10 @@
   </div>
  </section>
  <section class="source">
-  <div><b id="mode">原创演示 · 非真题</b><span id="info"></span><p>真题库尚未开放。仅导入有权使用的文件，内容在本页处理，不上传。刷新即清除。</p></div>
-  <div class="actions"><input hidden type="file" id="file" accept=".json,.pbpack"><button id="open">导入本地题库</button><button id="help">格式说明</button><button id="unload" hidden>卸载题库</button></div>
+  <div><b id="mode">原创演示 · 非真题</b><span id="info"></span><p>真题库未公开。只导入有权使用的文件，题库在此设备处理，不上传。</p></div>
+  <div class="actions"><input hidden type="file" id="file" accept=".json,.pbpack"><button id="open">导入本地题库</button><button id="help">格式说明</button><button id="save" hidden>保存到此浏览器</button><button id="unload" hidden>卸载临时题库</button><button id="forget" hidden>清除本机副本</button></div>
+  <div><div class="actions"><input type="checkbox" id="remember" autocomplete="off"><label for="remember">导入时记住题库 · 仅在个人设备勾选</label></div>
+   <p id="device">可分别保存两门课程。仅限本设备的当前浏览器，不跨设备同步。请保留原文件。</p></div>
  </section>
  <p role="status" id="loadStatus"></p>
  <noscript>请启用 JavaScript 后使用本地组卷。</noscript>
@@ -83,11 +86,13 @@
    </section>
   </aside>
  </div>
- <footer>PaperBench · 本机处理 &nbsp; / &nbsp; 不保存题库和选题记录</footer>
+ <footer>PaperBench · 题库仅在本机处理 &nbsp; / &nbsp; 选题记录不保存</footer>
 </main>
 </div>
 <dialog id="guide"><div class="bar"><h2>导入本地题库</h2><button data-close>关闭</button></div>
- <p>选用本地整理的 .pbpack 图文包，或按示例填写 UTF-8 JSON。一次加载一门课程，成功切换后清空原选题。不会读取相邻文件。</p>
+ <p>选用本地整理的 .pbpack 图文包，或按示例填写 UTF-8 JSON。两门课程各导入一次，切换课程会清空已选题。不会读取相邻文件。</p>
+ <p>勾选「导入时记住题库」或导入后点击保存，可在当前浏览器重新打开时自动恢复。未保存的题库只在本页有效。网站数据可被此设备上使用相同浏览器配置的人访问，不要在公用电脑保存。隐私模式、清理网站数据或浏览器回收空间会导致副本丢失。</p>
+ <p>切换到相应课程，点击「清除本机副本」可单独移除该课程，原文件不受影响。重新导入同课程并保存可更新本机副本。存储空间不足时仍可临时使用。</p>
  <p>JSON 顶层包含 version（1）、course（课程代码字符串）与 questions 数组。每题使用唯一 id、year、season（m / s / w）、paper、level、marks、tags、difficulty、question 与 solution。题面及答案只接受纯文本，材料与小问须完整。请先自行核对配对、版权和考纲。</p>
  <p>0625 的 paper 用 2 表示选择、4 表示结构，原卷号可另填 source。9702 的 1、2 属于 AS，4 属于 A2。选择题均为 1 分。9702 解答题用基础、标准、进阶，其余用 D1 至 D5。</p>
  <p>示例仅供练习。自编题库请移除 example 标记，按下方专题编码填写 tags。只在可信设备上使用，离开前可手动卸载。</p>
