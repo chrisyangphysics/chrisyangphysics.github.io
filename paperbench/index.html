@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob: 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>物理组卷 · PaperBench | Chris’s Utopia</title>
+<link rel="icon" href="../favicon.svg">
+<link rel="stylesheet" href="desk.css">
+<script defer src="courses.js"></script>
+<script defer src="solver.js"></script>
+<script defer src="reader.js"></script>
+<script defer src="desk.js"></script>
+</head>
+<body>
+<div id="workspace">
+<header><nav><a href="../"><img src="../utopia.svg" alt="Chris’s Utopia 首页"></a><span>PaperBench</span><a href="../">← 返回首页</a></nav></header>
+<main>
+ <section class="mast">
+  <div><p class="kicker">PHYSICS &nbsp; / &nbsp; PAPERBENCH</p><h1>物理组卷</h1></div>
+  <div id="courses" role="group" aria-label="物理课程">
+   <button data-code="0625" aria-pressed="true">IGCSE <strong>0625</strong></button>
+   <button data-code="9702" aria-pressed="false">AS &amp; A Level <strong>9702</strong></button>
+  </div>
+ </section>
+ <section class="source">
+  <div><b id="mode">原创演示 · 非真题</b><span id="info"></span><p>真题库尚未开放。仅导入有权使用的文件，内容在本页处理，不上传。刷新即清除。</p></div>
+  <div class="actions"><input hidden type="file" id="file" accept=".json,.pbpack"><button id="open">导入本地题库</button><button id="help">格式说明</button><button id="unload" hidden>卸载题库</button></div>
+ </section>
+ <p role="status" id="loadStatus"></p>
+ <noscript>请启用 JavaScript 后使用本地组卷。</noscript>
+ <div class="grid">
+  <section>
+   <section class="card">
+    <div class="bar"><h2>筛选题目</h2><button class="link" id="clear">重置筛选</button><a class="jump" href="#quick">快速组卷 ↓</a></div>
+    <div class="fields" id="filters">
+     <label>课程范围<select id="level"></select></label>
+     <label>教学进度<select id="pace"><option value="through">累计学到该章</option><option value="only">仅归属该章</option></select></label>
+     <label>进度章节<select id="limit"></select></label>
+     <label>考查章节<select id="chapter"></select></label>
+     <label>选择专题 · 可多选<select id="topic"></select></label>
+     <label>单题范围<select id="mix"><option value="">允许跨专题</option><option value="single">仅单专题 · 新课</option><option value="multi">仅综合题 · 复习</option><option value="within">仅同章综合</option><option value="cross">仅跨章综合</option></select></label>
+    </div>
+    <div id="tags" class="actions"></div>
+    <p class="note">按最高考查章判断进度。选中多个专题时，命中任一即可。切换筛选保留已选题。</p>
+    <details id="more"><summary>卷型、难度、分值与考试时间 <span id="extra"></span></summary>
+     <div class="fields" id="advanced">
+      <label>卷型 / 题型<select id="paper"></select></label><label>难度 · 教学估计<select id="difficulty"></select></label><label>单题分值<select id="mark"></select></label>
+      <label>开始年份<select id="from"></select></label><label>起始考季<select id="start"></select></label><label>只看考季<select id="season"></select></label>
+      <label>结束年份<select id="to"></select></label><label>截止考季<select id="end"></select></label>
+     </div>
+     <p class="note">含起止考季。演示年份和考季为模拟数据。</p>
+    </details>
+   </section>
+   <section class="card list" id="results"><div class="bar"><h2>可选题目 <span id="hits"></span></h2><a href="#tray" id="shortcut">查看试卷</a></div>
+    <div id="rows"></div><div id="pager" class="bar"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div>
+   </section>
+  </section>
+  <aside>
+   <form class="card" id="quick" autocomplete="off">
+    <div class="bar"><h2>快速组卷</h2><a class="jump" href="#results">返回选题 ↑</a></div><p class="note" id="countHelp"></p>
+    <div class="fields" id="quotas"></div>
+    <label>目标总分 · 可留空<input id="target" type="number" min="1" step="1" placeholder="按配额计分"></label>
+    <details id="ratios"><summary>难度比例 · 可选</summary>
+     <label id="dlabel"><span id="ratioText">D1 至 D5</span><input id="ratio" placeholder="如 1:2:2:1:0" maxlength="45"></label>
+     <label id="wlabel">解答题 · 基础 / 标准 / 进阶<input id="wr" placeholder="如 1:2:1" maxlength="30"></label>
+     <p class="note">按题数分配整数比例，余数优先补给小数部分较大的档位。</p>
+    </details>
+    <button class="primary wide" id="generate" type="submit">按当前筛选组卷</button>
+    <p id="feedback" role="status"></p>
+   </form>
+   <section class="card" id="tray">
+    <div class="bar"><h2>我的试卷</h2><button id="empty" class="link">清空</button></div>
+    <div id="total" aria-live="polite"></div>
+    <div class="actions" id="exports"><button class="primary" id="qp">学生卷 PDF</button><button id="ms">答案卷 PDF</button></div>
+    <p id="warning" role="status"></p>
+    <div class="bar"><span id="order">按大纲排序</span><button class="link" id="resort">按大纲重排</button></div>
+    <ol id="selected"></ol>
+   </section>
+  </aside>
+ </div>
+ <footer>PaperBench · 本机处理 &nbsp; / &nbsp; 不保存题库和选题记录</footer>
+</main>
+</div>
+<dialog id="guide"><div class="bar"><h2>导入本地题库</h2><button data-close>关闭</button></div>
+ <p>选用本地整理的 .pbpack 图文包，或按示例填写 UTF-8 JSON。一次加载一门课程，成功切换后清空原选题。不会读取相邻文件。</p>
+ <p>JSON 顶层包含 version（1）、course（课程代码字符串）与 questions 数组。每题使用唯一 id、year、season（m / s / w）、paper、level、marks、tags、difficulty、question 与 solution。题面及答案只接受纯文本，材料与小问须完整。请先自行核对配对、版权和考纲。</p>
+ <p>0625 的 paper 用 2 表示选择、4 表示结构，原卷号可另填 source。9702 的 1、2 属于 AS，4 属于 A2。选择题均为 1 分。9702 解答题用基础、标准、进阶，其余用 D1 至 D5。</p>
+ <p>示例仅供练习。自编题库请移除 example 标记，按下方专题编码填写 tags。只在可信设备上使用，离开前可手动卸载。</p>
+ <button class="primary" id="sample">下载当前课程示例 JSON</button>
+ <details><summary>当前课程专题编码</summary><div id="codes"></div></details>
+</dialog>
+<dialog id="preview"><div class="bar"><h2 id="pTitle">题目预览</h2><button data-close>关闭</button></div><p id="pMeta"></p><div id="qView" class="content"></div><button id="reveal">查看答案</button><div id="aView" class="content" hidden></div></dialog>
+<div id="printing" hidden>
+ <div class="tools"><button id="back">← 返回组卷</button><span id="printHelp">选择 A4，保存为 PDF，关闭页眉和页脚</span><button class="primary" id="print">打印 / 保存 PDF</button></div>
+ <div id="sheets"></div>
+</div>
+</body></html>
