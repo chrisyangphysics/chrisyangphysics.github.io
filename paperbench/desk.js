@@ -35,10 +35,9 @@ function enable(bankData,imported){
  options('level',ig?'全部级别':'AS + A2',course.levels.map(v=>[v,levelName[v]]));
  const ch=course.names.map((s,i)=>[i+1,(i+1)+' '+s]);
  options('limit','不限进度',ch);options('chapter','全部章节',ch);
- options('paper','全部卷型',Object.entries(course.papers));
- options('difficulty','全部难度',pairs(ig?bands:bands.concat(tiers)));
+ options('paper','全部卷型',Object.entries(course.papers).concat(ig?[]:[['written','P2 + P4 解答题']]));
+ $('bandLabel').textContent=ig?'难度 · 教学估计':'选择题难度';
  const values=k=>pairs([...new Set(bank.rows.map(q=>q[k]))].sort((a,b)=>a-b));
- options('mark','全部分值',values('marks'));
  for(const k of ['from','to'])options(k,'不限年份',values('year'));
  for(const k of ['start','end','season'])options(k,'不限考季',Object.entries(terms));
  $('codes').replaceChildren(...[...course.topics].map(([t,s])=>el('div',t+' '+s)));
@@ -46,10 +45,12 @@ function enable(bankData,imported){
  for(const [k,name] of Object.entries(course.papers)){
   const label=el('label',name),input=el('input');
   input.type='number';input.min='0';input.step='1';input.id='n'+k;input.placeholder='0';
-  input.value=k==='4'&&!ig?1:2;label.append(input);$('quotas').append(label);
+  input.value=k==='4'&&!ig?1:2;
+  const available=el('small');available.id='available'+k;
+  label.append(input,available);$('quotas').append(label);
  }
  $('ratioText').textContent=ig?'全卷 · D1 至 D5':'选择题 · D1 至 D5';$('wlabel').hidden=ig;
- $('countHelp').textContent=ig?'按题型给出题数，可填 0。旧制卷号保留在出处。':'各卷独立指定题数。仅选 AS 请将 P4 设为 0，仅选 A2 请将 P1、P2 设为 0。';
+ $('countHelp').textContent=ig?'按题型给出题数，可填 0。旧制卷号保留在出处。':'按卷型填写题数，可填 0。选择题和解答题分别设置难度。';
  $('more').open=false;$('ratios').open=false;
  reset();
 }
@@ -96,20 +97,63 @@ function inScope(q){
  const lim=+$('limit').value,l=$('level').value;
  return (!lim||($('pace').value==='only'?q.high===lim:q.high<=lim))&&(!l||q.level===l);
 }
+function showField(id,visible){
+ const field=$(id);
+ field.parentElement.hidden=field.disabled=!visible;
+ if(!visible)field.value='';
+}
+function syncRatios(){
+ const ig=code==='0625';
+ const active=k=>!$('n'+k).disabled&&+$('n'+k).value>0;
+ showField('ratio',ig?active(2)||active(4):active(1));
+ showField('wr',!ig&&(active(2)||active(4)));
+ $('ratios').hidden=$('ratio').disabled&&$('wr').disabled;
+}
+function syncPapers(){
+ const ig=code==='0625',level=$('level').value;
+ const possible=k=>ig?level!=='Common'||k==='2':!level||(level==='A2')===(k==='4');
+ for(const opt of $('paper').options)opt.disabled=!!opt.value&&(opt.value==='written'?!!level:!possible(opt.value));
+ if($('paper').selectedOptions[0]?.disabled)$('paper').value='';
+ const paper=$('paper').value,allowed=new Set();
+ for(const k of Object.keys(course.papers)){
+  const active=possible(k)&&(!paper||paper===k||paper==='written'&&k!=='1');
+  const input=$('n'+k);
+  if(active)allowed.add(+k);
+  if(!active&&!input.disabled){input.dataset.previous=input.value;input.value='0'}
+  if(active&&input.disabled)input.value=input.dataset.previous??'0';
+  input.parentElement.hidden=input.disabled=!active;
+ }
+ for(const [id,list,visible] of [['difficulty',bands,ig||allowed.has(1)],['theoryDifficulty',tiers,!ig&&(allowed.has(2)||allowed.has(4))]]){
+  const prev=$(id).value;
+  options(id,'全部难度',visible?pairs(list):[]);
+  if(visible&&list.includes(prev))$(id).value=prev;
+  showField(id,visible);
+ }
+ const prev=$('mark').value;
+ const marks=[...new Set(bank.rows.filter(q=>allowed.has(q.paper)&&(!level||level===q.level)).map(q=>q.marks))].sort((a,b)=>a-b);
+ options('mark','全部分值',pairs(marks));
+ if(marks.includes(+prev))$('mark').value=prev;
+ syncRatios();
+ return allowed;
+}
+$('quotas').oninput=syncRatios;
 let filterHint='';
 function filter(){
+ const allowed=syncPapers();
  const val=k=>$(k).value;
  const start=stamp(+val('from')||1900,val('start')||'m'),end=stamp(+val('to')||2100,val('end')||'w');
  const invalid=val('start')&&!val('from')||val('end')&&!val('to');
  filterHint=invalid?'请同时填写对应的起止年份。':start>end?'起始考季不能晚于截止考季。':'';
  const mix=val('mix');
- pool=filterHint?[]:bank.rows.filter(q=>inScope(q)&&
+ const difficulty=q=>val(code==='9702'&&q.paper!==1?'theoryDifficulty':'difficulty');
+ pool=filterHint?[]:bank.rows.filter(q=>allowed.has(q.paper)&&inScope(q)&&
   (!val('chapter')||q.tags.some(t=>chapterOf(t)===+val('chapter')))&&
   (!tags.size||q.tags.some(t=>tags.has(t)))&&
   (!mix||(mix==='multi'?q.kind!=='single':mix===q.kind))&&
-  (!val('paper')||q.paper===+val('paper'))&&(!val('difficulty')||q.difficulty===val('difficulty'))&&
+  (!difficulty(q)||q.difficulty===difficulty(q))&&
   (!val('mark')||q.marks===+val('mark'))&&(!val('season')||q.season===val('season'))&&
   q.when>=start&&q.when<=end);
+ for(const k of allowed)$('available'+k).textContent='可选 '+pool.filter(q=>q.paper===k).length+' 题';
  const n=[...document.querySelectorAll('#advanced select')].filter(x=>x.value).length;
  $('extra').textContent=n?'· 已启用 '+n+' 项':'';
  page=0;$('feedback').textContent='';render();

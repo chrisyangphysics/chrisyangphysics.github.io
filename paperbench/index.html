@@ -11,7 +11,7 @@
 <script defer src="courses.js"></script>
 <script defer src="solver.js"></script>
 <script defer src="reader.js"></script>
-<script defer src="desk.js"></script>
+<script defer src="desk.js?v=2"></script>
 </head>
 <body>
 <div id="workspace">
@@ -35,6 +35,10 @@
    <section class="card">
     <div class="bar"><h2>筛选题目</h2><button class="link" id="clear">重置筛选</button><a class="jump" href="#quick">快速组卷 ↓</a></div>
     <div class="fields" id="filters">
+     <label>卷型 / 题型<select id="paper"></select></label>
+     <label><span id="bandLabel">难度 · 教学估计</span><select id="difficulty"></select></label>
+     <label hidden>解答题难度<select id="theoryDifficulty"></select></label>
+     <label>单题分值<select id="mark"></select></label>
      <label>课程范围<select id="level"></select></label>
      <label>教学进度<select id="pace"><option value="through">累计学到该章</option><option value="only">仅归属该章</option></select></label>
      <label>进度章节<select id="limit"></select></label>
@@ -44,9 +48,8 @@
     </div>
     <div id="tags" class="actions"></div>
     <p class="note">按最高考查章判断进度。选中多个专题时，命中任一即可。切换筛选保留已选题。</p>
-    <details id="more"><summary>卷型、难度、分值与考试时间 <span id="extra"></span></summary>
+    <details id="more"><summary>考试时间 <span id="extra"></span></summary>
      <div class="fields" id="advanced">
-      <label>卷型 / 题型<select id="paper"></select></label><label>难度 · 教学估计<select id="difficulty"></select></label><label>单题分值<select id="mark"></select></label>
       <label>开始年份<select id="from"></select></label><label>起始考季<select id="start"></select></label><label>只看考季<select id="season"></select></label>
       <label>结束年份<select id="to"></select></label><label>截止考季<select id="end"></select></label>
      </div>
